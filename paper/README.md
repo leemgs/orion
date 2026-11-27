@@ -18,6 +18,25 @@ per-device boundary values or cross-workload validation.
   instructions.
 - `figures/orion_regime_map.png` — analytical, not empirical, regime map.
 - `check_submission.py` — guard against known draft-only claims and markers.
+- `check_build.py` — post-build audit: no overfull boxes (tables/figures within
+  the page width) in the manuscript or SI, no undefined references or
+  citations, cited keys all printed, and (`--references`) every DOI/arXiv id
+  registered in the DOI registry.
+
+### Continuous integration
+
+`.github/workflows/desk-reject.yml` runs on every push to `main` or `claude/**`
+and on pull requests: `check_submission.py`, `./run.sh`, `check_build.py
+--references`, a warning if the committed PDFs are stale, and the code tests.
+Reproduce locally with:
+
+```bash
+cd paper && python check_submission.py && ./run.sh && python check_build.py --references
+```
+
+A DOI the registry reports as not registered fails the build; an unreachable
+registry is only a warning. Built PDFs and LaTeX logs are uploaded as the
+`manuscript-pdfs` artifact.
 - `submission/` — reconciliation, pre-submission audit, cover-letter draft, the
   simulated referee panel (`nc_external_referee_simulation.md`), and the
   preregistration for the decisive confirmatory experiment
