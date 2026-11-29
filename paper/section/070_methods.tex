@@ -26,7 +26,8 @@ and 256~MiB. Each point used seven timed trials after warm-up. The output stores
 working-set size, $R_C$, mean nanoseconds per dependent load, standard
 deviation, and trial count. The fast-tier capacity was read from Linux sysfs
 and was 48~MiB. The host exposed three logical CPUs of an Intel Xeon Platinum
-8370C under KVM; the summary records the kernel, Python, and NumPy versions.
+8370C in a virtualised environment (the hypervisor type was not recorded); the
+summary records the kernel, Python, and NumPy versions.
 Timing used \texttt{clock\_gettime(CLOCK\_MONOTONIC\_RAW)} inside the compiled
 loop. No outlier was removed and CPU affinity or frequency was not controlled.
 
