@@ -78,6 +78,34 @@ reject"였고, Nature 본지의 문턱은 그보다 훨씬 높다. 이 판단은
       줄간격; (2) summary는 "bold first paragraph" → 굵은 글씨, "Abstract" 제목
       제거; (3) "Tables have a short, one-line title in bold text" → Table 1·2에
       굵은 한 줄 제목 추가(Table 3은 이미 충족).
+- [x] **인쇄 쪽수 점검.** Nature 가이드: 물리과학은 평균 6쪽, 생명·사회과학은
+      8쪽을 넘지 않는 것이 일반적(최종 분량은 편집자 재량). 가이드의 기준점
+      (본문 약 2,500단어+표·그림 4개 = 6쪽, 약 4,300단어+5~6개 = 8쪽, 표·그림
+      1개 약 270단어, 큰 항목 약 600단어)으로 추정하면 **약 6.2쪽**(요약 199+
+      본문 2,169단어, 표·그림 4개 중 Table 3이 큰 항목). 8쪽 기준에는 여유가
+      있고 6쪽 기준에는 경계선이다. `check_submission.py`가 이 추정을 매번
+      계산한다(8쪽 초과 시 실패, 6쪽 초과 시 경고). 심사용 PDF의 22쪽은 줄
+      번호·2배 줄간격 판본이라 인쇄 쪽수가 아니며 Nature에 쪽수 제한이 없다.
+      초기 제출 파일은 본문+그림 한 파일 30 MB 이하이며 현재 0.5 MB.
+- [x] **AI 사용·데이터 출처 공개 (연구윤리).** 저장소 이력상 Claude 공동작성 커밋
+      45건, Codex 커밋 9건이며, 원고에 공개 문구가 없었다. Nature(Springer
+      Nature AI 정책)는 글쓰기 지원·방법 제안 등을 "사람의 감독·검증과 **공개**를
+      조건으로" 허용하고, 공개 없이 핵심 연구 추론을 AI에 맡기는 것은 허용하지
+      않는다. Methods에 "Use of AI tools and data provenance" 소절을 추가하고
+      커버레터에 한 문장을 넣었다. 이력에서 확인되는 사실만 적었다: CPU 측정은
+      AI 에이전트가 클라우드 샌드박스에서 실행(현재 원자료와 C 커널은 Codex,
+      초기판은 Claude), 가속기 측정값은 저자가 얻은 출력을 AI가 JSON으로 옮겨
+      저장(원본 출력 미보존). `check_submission.py`가 이 공개 문구가 삭제되면
+      실패하도록 막는다.
+- [ ] **(저자 확인 필수) 위 공개 문구의 정확성.** 이력에서 추론한 것이므로 실제와
+      다르면 수정. 특히 (a) CPU 측정을 누가 어디서 실행했는지, (b) 가속기
+      세션을 직접 실행했는지, (c) 사용한 AI 도구가 이 둘뿐인지.
+- [ ] **(저자 확인 필수) Author contributions의 CRediT 역할.** 현재 G.L.이
+      "Software, Writing – original draft, Investigation"을 모두 맡은 것으로
+      적혀 있으나, 코드·초안·CPU 측정은 AI가 수행했다. 저자 본인의 실제 기여에
+      맞게 조정하라(Nature는 AI를 저자로 인정하지 않으며 책임은 저자에게 있다).
+- [ ] **(저자) Funding statement 누락 경고.** 점검 스크립트가 매번 경고한다.
+      Nature 필수 항목이므로 연구비 정보를 사실대로 기재(없으면 그렇게 명시).
 - [ ] (선택, 교정 단계) 철자 통일: Nature는 Oxford English Dictionary 철자를
       쓰며, 원고에 -ise/-ize가 섞여 있다(synchronisation / normalized). 게재
       확정 후 subeditor가 정리하는 항목이라 desk-reject 요인은 아님.

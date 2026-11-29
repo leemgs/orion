@@ -104,6 +104,24 @@ is reported because per-window raw records were not retained from the accelerato
 runs. No claim of statistical significance is made. Hardware-platform
 generalisation requires independent machines and is left for future work.
 
+\subsection*{Use of AI tools and data provenance}
+
+AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
+Codex---were used throughout the project, as recorded in the repository
+history. They wrote and revised the measurement and analysis code, the tests,
+the reference-checking scripts and the text of this manuscript. The processor
+measurements (Table~\ref{tab:cpu_probe}) were executed by these assistants in
+cloud sandbox sessions using the released scripts. The accelerator measurements
+(Table~\ref{tab:accel}) were obtained on cloud runtimes; an assistant
+transcribed the per-point summaries printed by the harness into the repository
+files, and the raw session outputs were not retained, so these values cannot be
+re-derived from raw records. Reported values are outputs of the released code
+run on real hardware, and the numerical macros and tables in the text are
+regenerated from the committed records by script. Reference existence and
+metadata were checked against the DOI registry, Crossref and arXiv. AI tools
+are not authors; the author is accountable for the originality, accuracy and
+integrity of the work.
+
 \subsection*{Reproducibility boundary}
 
 The repository contains the CPU raw JSONL records, per-accelerator JSON

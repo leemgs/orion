@@ -47,6 +47,10 @@ editors' view on whether it falls within *Nature*'s scope as submitted, or
 whether the editors would prefer to see the preregistered production-scale
 results first.
 
+AI assistants (Anthropic Claude and OpenAI Codex) wrote and revised code and
+text and executed the processor measurements; this use and the provenance of
+the measurements are disclosed in the Methods.
+
 All reported data and analysis code are available during review at
 https://github.com/leemgs/orion. The work is original, is not under
 consideration elsewhere, and the author has approved the submission.
