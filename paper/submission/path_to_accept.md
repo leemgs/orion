@@ -104,7 +104,9 @@ reject"였고, Nature 본지의 문턱은 그보다 훨씬 높다. 이 판단은
       "Software, Writing – original draft, Investigation"을 모두 맡은 것으로
       적혀 있으나, 코드·초안·CPU 측정은 AI가 수행했다. 저자 본인의 실제 기여에
       맞게 조정하라(Nature는 AI를 저자로 인정하지 않으며 책임은 저자에게 있다).
-- [ ] **(저자) Funding statement 누락 경고.** 점검 스크립트가 매번 경고한다.
+- [x] **Funding statement 기재.** 저자 확인에 따라 "This research received no
+      specific funding."로 기재(감사의 글 다음, Nature 순서). 점검 경고 해소.
+- [x] ~~(저자) Funding statement 누락 경고.~~ 점검 스크립트가 매번 경고한다.
       Nature 필수 항목이므로 연구비 정보를 사실대로 기재(없으면 그렇게 명시).
 - [ ] (선택, 교정 단계) 철자 통일: Nature는 Oxford English Dictionary 철자를
       쓰며, 원고에 -ise/-ize가 섞여 있다(synchronisation / normalized). 게재
