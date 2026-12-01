@@ -51,6 +51,8 @@ AI assistants (Anthropic Claude and OpenAI Codex) wrote and revised code and
 text and executed the processor measurements; this use and the provenance of
 the measurements are disclosed in the Methods.
 
+Everyone named in the Acknowledgements has agreed to be named.
+
 All reported data and analysis code are available during review at
 https://github.com/leemgs/orion. The work is original, is not under
 consideration elsewhere, and the author has approved the submission.

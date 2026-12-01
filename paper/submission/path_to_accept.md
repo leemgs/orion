@@ -97,9 +97,15 @@ reject"였고, Nature 본지의 문턱은 그보다 훨씬 높다. 이 판단은
       초기판은 Claude), 가속기 측정값은 저자가 얻은 출력을 AI가 JSON으로 옮겨
       저장(원본 출력 미보존). `check_submission.py`가 이 공개 문구가 삭제되면
       실패하도록 막는다.
-- [ ] **(저자 확인 필수) 위 공개 문구의 정확성.** 이력에서 추론한 것이므로 실제와
-      다르면 수정. 특히 (a) CPU 측정을 누가 어디서 실행했는지, (b) 가속기
-      세션을 직접 실행했는지, (c) 사용한 AI 도구가 이 둘뿐인지.
+- [x] **(저자 확인 완료) 사용한 AI 도구는 Claude와 Codex뿐.** Methods에 "No other AI
+      tools were used."로 반영.
+- [x] **(저자 확인 완료) 감사의 글에 이름이 있는 6명(Donghyeon Kang, Seungmin Oh,
+      Yunsu Lee, Wooyeon Lee, Hyoyoung Kim, Heekuk Lee)의 동의.** 커버레터에
+      "Everyone named in the Acknowledgements has agreed to be named." 반영.
+- [ ] **(저자 확인 필요) 공개 문구의 나머지 사실관계.** 이력에서 추론한 것이므로 실제와
+      다르면 수정: (a) CPU 측정을 누가 어디서 실행했는지(현재 문구: AI 에이전트가
+      클라우드 샌드박스에서 실행), (b) 가속기 세션을 직접 실행하고 AI가 출력을
+      JSON으로 옮겨 저장했는지.
 - [ ] **(저자 확인 필수) Author contributions의 CRediT 역할.** 현재 G.L.이
       "Software, Writing – original draft, Investigation"을 모두 맡은 것으로
       적혀 있으나, 코드·초안·CPU 측정은 AI가 수행했다. 저자 본인의 실제 기여에
