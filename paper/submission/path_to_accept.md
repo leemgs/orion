@@ -102,10 +102,11 @@ reject"였고, Nature 본지의 문턱은 그보다 훨씬 높다. 이 판단은
 - [x] **(저자 확인 완료) 감사의 글에 이름이 있는 6명(Donghyeon Kang, Seungmin Oh,
       Yunsu Lee, Wooyeon Lee, Hyoyoung Kim, Heekuk Lee)의 동의.** 커버레터에
       "Everyone named in the Acknowledgements has agreed to be named." 반영.
-- [ ] **(저자 확인 필요) 공개 문구의 나머지 사실관계.** 이력에서 추론한 것이므로 실제와
-      다르면 수정: (a) CPU 측정을 누가 어디서 실행했는지(현재 문구: AI 에이전트가
-      클라우드 샌드박스에서 실행), (b) 가속기 세션을 직접 실행하고 AI가 출력을
-      JSON으로 옮겨 저장했는지.
+- [x] **(저자 확인 완료) 측정 실행 주체.** (a) CPU 측정은 클라우드 샌드박스에서
+      실행(AI 어시스턴트를 통해 공개 스크립트로 실행), (b) 가속기 측정(T4·A100·TPU)은
+      저자가 직접 실행하고 AI가 출력 결과를 JSON으로 옮겨 저장. Methods에 반영.
+      (CPU 측정의 "누가 실행 버튼을 눌렀는가"는 저자 확인이 모호해 "어시스턴트를
+      통해 실행"으로 서술 — 저자가 직접 실행했다면 그렇게 고칠 수 있음.)
 - [ ] **(저자 확인 필수) Author contributions의 CRediT 역할.** 현재 G.L.이
       "Software, Writing – original draft, Investigation"을 모두 맡은 것으로
       적혀 있으나, 코드·초안·CPU 측정은 AI가 수행했다. 저자 본인의 실제 기여에
