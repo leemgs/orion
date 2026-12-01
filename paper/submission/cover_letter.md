@@ -47,9 +47,16 @@ editors' view on whether it falls within *Nature*'s scope as submitted, or
 whether the editors would prefer to see the preregistered production-scale
 results first.
 
+We also report an exploratory test on a language model decoding from disk
+(one machine, GPT-2 medium, protocol fixed before measurement, two sessions).
+It supports the residency direction and the additive cost of synchronous
+streaming, but the overlap prediction failed and was not reproducible between
+sessions; we report this as a negative result. It is not the production-scale
+evidence discussed above.
+
 AI assistants (Anthropic Claude and OpenAI Codex) wrote and revised code and
-text and executed the processor measurements; this use and the provenance of
-the measurements are disclosed in the Methods.
+text and executed the processor and language-model measurements; this use and
+the provenance of the measurements are disclosed in the Methods.
 
 Everyone named in the Acknowledgements has agreed to be named.
 

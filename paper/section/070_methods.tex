@@ -104,6 +104,34 @@ is reported because per-window raw records were not retained from the accelerato
 runs. No claim of statistical significance is made. Hardware-platform
 generalisation requires independent machines and is left for future work.
 
+\subsection*{Two-tier decoding experiment}
+
+GPT-2 medium (released weights, fp32, 24 blocks, $d=1024$) was decoded with a
+custom harness that reproduces the reference logits (maximum absolute
+difference $3.8\times10^{-5}$). Each block is stored in its own file and read with
+\texttt{O\_DIRECT} into page-aligned buffers that are used in place; the page
+cache of the guest is bypassed, whereas caching on the host of the virtual disk
+cannot be excluded. The machine was a shared virtual machine with 4 virtual
+CPUs and 15~GiB of RAM; sequential read bandwidth was about 3~GB~s$^{-1}$
+against about 5.5~GB~s$^{-1}$ for a RAM copy, so the tier gap is small.
+$W$ is all weights plus the key--value cache, $C_\mathrm{fast}$ is the
+embeddings, the pinned blocks and the cache, $T_\mathrm{comp}$ is the step time
+with every block resident, and $T_\mathrm{transfer}$ is an isolated read of the
+streamed blocks; both are re-measured inside every run. Each decode step
+generates one token for a batch of one sequence replicated over the batch. The grid was
+batch sizes $\{1,16,64,128\}$ by pinned blocks $\{0,6,12,18\}$, five runs per
+cell, four timed steps per timing after one warm-up, cell order shuffled with a
+fixed seed. The policies were synchronous streaming, double-buffered overlap (a
+background thread reads the next block while the current one is computed) and a
+resident reference. The protocol, predictions and criteria E1--E5
+(\texttt{paper/submission/disk\_tier\_protocol.md}) were committed before any
+policy latency was measured; confidence intervals are bootstrap intervals
+(10,000 resamples, seed 20261201). The second session repeated the first
+unchanged. The contention measurement and the check of the interpreter switch
+interval were added after the results were seen and are post hoc; the latter
+did not change the outcome. The experiment was executed by an AI assistant in a
+cloud sandbox, as described below.
+
 \subsection*{Use of AI tools and data provenance}
 
 AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
@@ -111,8 +139,9 @@ Codex---were used throughout the project, as recorded in the repository
 history. They wrote and revised the measurement and analysis code, the tests,
 the reference-checking scripts and the text of this manuscript. No other AI
 tools were used. The processor
-measurements (Table~\ref{tab:cpu_probe}) were executed in cloud sandbox
-sessions, run through these assistants using the released scripts. The
+measurements (Table~\ref{tab:cpu_probe}) and the two-tier decoding
+experiment were executed in cloud sandbox sessions, run through these
+assistants using the released scripts. The
 accelerator measurements (Table~\ref{tab:accel}) were run by the author on
 cloud runtimes; an assistant transcribed the per-point summaries printed by the
 harness into the repository files, and the raw session outputs were not retained, so these values cannot be
@@ -137,8 +166,8 @@ independent hardware replication.
 \subsection*{Data availability}
 All data supporting the reported CPU and accelerator measurements are included
 in the public repository at \url{https://github.com/leemgs/orion}, under
-\texttt{code/results/cpu\_probe/} and \texttt{code/results/colab\_probe/}. These
-directories contain the raw JSONL records and machine-readable JSON summaries
+\texttt{code/results/cpu\_probe/}, \texttt{code/results/colab\_probe/} and
+\texttt{code/results/disk\_tier/}. These directories contain the raw JSONL records and machine-readable JSON summaries
 used in the text and tables.
 
 \subsection*{Code availability}

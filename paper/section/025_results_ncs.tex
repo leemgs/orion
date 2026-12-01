@@ -203,3 +203,58 @@ device-dependent and not predicted.}
 \setlength{\tabcolsep}{4pt}
 \input{generated_accel_table.tex}
 \end{table}
+
+\section*{Two-tier decoding of a language model}
+\label{sec:disk_tier}
+
+The measurements above use synthetic layer stacks. To test the predictions on a
+real model, we decoded GPT-2 medium (355 million parameters, released weights)
+with its 24 transformer blocks either pinned in RAM or streamed from disk with
+direct input--output that bypasses the page cache (Methods). Batch size sets
+$T_{\mathrm{comp}}$ and the number of pinned blocks sets $R_C$, giving
+\DtCells{} operating points with $R_C$ from \DtRCMin{} to \DtRCMax{} and $R_B$
+from \DtRBMin{} to \DtRBMax{}. At each point we compared synchronous streaming
+with double-buffered overlap of transfer and computation, in two independent
+sessions of \DtRunsPerCell{} runs. The predictions
+$T_{\mathrm{sync}}=T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ and
+$T_{\mathrm{overlap}}=\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$, and the
+success criteria, were fixed in the repository before any policy latency was
+measured.
+
+The residency direction and the additive cost were confirmed. Latency fell
+strictly as more blocks were pinned in \DtOneEOneMono{} of \DtOneEOneTotal{}
+series in both sessions (Fig.~\ref{fig:disk_tier}a), and the additive prediction
+for synchronous streaming had a median error of \DtOneEThreeSync\% and
+\DtTwoEThreeSync\% in the two sessions. Latency stayed above the exposed-transfer
+floor in \DtOneETwoFrac\% and \DtTwoETwoFrac\% of records, narrowly missing the
+95\% criterion in the second session.
+
+The overlap prediction was not confirmed. The ideal-overlap bound had a median
+error of \DtOneEThreeOverlap\% and \DtTwoEThreeOverlap\%, no better than ignoring
+overlap (\DtOneEThreeNoOverlap\% and \DtTwoEThreeNoOverlap\%), and the speed-up
+from overlap did not follow the predicted peak at $R_B=1$ (Pearson
+$r=\DtOneEFourR$ and $\DtTwoEFourR$; Fig.~\ref{fig:disk_tier}b). It was also not
+reproducible: at one batch size overlap was slower than synchronous streaming in
+the first session (speed-up \DtFlipSOneMin--\DtFlipSOneMax) and faster in the
+second (\DtFlipSTwoMin--\DtFlipSTwoMax), while the sustained read bandwidth of the
+shared virtual machine ranged from \DtBandwidthMinGBs{} to \DtBandwidthMaxGBs~GB~s$^{-1}$.
+In a post hoc diagnostic, concurrent reads slowed computation by a median of
+\DtSlowCompMedian$\times$ and concurrent computation slowed reads by
+\DtSlowXferMedian$\times$, too little to account for the discrepancy. In this
+experiment $R_B$ alone therefore did not predict the benefit of overlap,
+consistent with the non-identifiability noted above. The experiment used one
+machine, one model, a custom harness and a slow tier only a few times slower than
+RAM; it is not a test on production serving stacks.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/orion_disk_tier.png}
+\caption{\textbf{Two-tier decoding of a language model.} \textbf{a}, Latency per
+decode step against residency $R_C$ for four batch sizes under synchronous
+(solid) and overlapped (dashed) streaming; mean $\pm$ s.d. of five runs in the
+first session; the dotted line is $\theta_C=0.5$. \textbf{b}, Speed-up of overlap
+over synchronous streaming against $R_B$ in both sessions (error bars, 95\%
+bootstrap intervals over runs) and the ideal-overlap prediction
+$1+\min(R_B,1/R_B)$.}
+\label{fig:disk_tier}
+\end{figure}

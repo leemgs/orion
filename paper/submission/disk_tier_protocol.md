@@ -99,4 +99,4 @@ tuned on the outcome; the only post-hoc analysis permitted is labelled as such.
 
 ## Deviations
 
-(none yet)
+Two additions after the main results were seen, both labelled post hoc and outside E1–E5: (1) a contention measurement (`disk_tier_contention.py`) and (2) a check of the interpreter switch interval (`disk_tier_gil_check.py`), run to examine why ideal overlap was not reached; (3) a second, unchanged session (`records_run2.jsonl`) run after the first showed non-reproducible overlap behaviour. E2 narrowly missed its 95% criterion in session two (91.2%). No criterion, prediction or grid was altered.

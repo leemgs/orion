@@ -80,9 +80,10 @@ categorical label is reported (default $0.5$).\\
 \end{table}
 
 Several limitations are material. The present evidence comes from one
-processor and three accelerators (two GPUs and a TPU) with small synthetic
-probes; it does not include production models, concurrent requests, energy
-measurements, policy comparisons or unseen-hardware classifier tests. The
+processor, three accelerators (two GPUs and a TPU) with small synthetic
+probes, and one 355-million-parameter model decoded from a disk tier on one
+virtual machine; it does not include production serving stacks, models of
+billions of parameters, concurrent requests, energy measurements, policy comparisons or unseen-hardware classifier tests. The
 standard deviations describe repeated trials on one machine, not a population
 of platforms; the accelerator ratios compare repeated windows within single
 runs and quantify neither run-to-run uncertainty nor a hardware population; and

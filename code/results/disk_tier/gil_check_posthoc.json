@@ -1,0 +1,222 @@
+{
+ "records": [
+  {
+   "batch": 16,
+   "switch_interval_s": 0.0001,
+   "rep": 1,
+   "T_sync_s": 0.9981156855000108,
+   "T_overlap_s": 0.594984086250065,
+   "speedup": 1.6775502212012343,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.0001,
+   "rep": 3,
+   "T_sync_s": 0.9150680419999162,
+   "T_overlap_s": 0.6010405597500039,
+   "speedup": 1.5224730297411684,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.0001,
+   "rep": 4,
+   "T_sync_s": 0.9195819072501763,
+   "T_overlap_s": 0.6185612102498226,
+   "speedup": 1.4866465792104526,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.005,
+   "rep": 3,
+   "T_sync_s": 0.9563755674998902,
+   "T_overlap_s": 0.5968471137500728,
+   "speedup": 1.6023794795468649,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.005,
+   "rep": 4,
+   "T_sync_s": 0.9140634679998811,
+   "T_overlap_s": 0.5664980672499951,
+   "speedup": 1.6135332507613054,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.0001,
+   "rep": 0,
+   "T_sync_s": 0.8874226952499384,
+   "T_overlap_s": 0.6322489175000783,
+   "speedup": 1.4035970180207207,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.0001,
+   "rep": 2,
+   "T_sync_s": 1.014710822999973,
+   "T_overlap_s": 0.5807420417501135,
+   "speedup": 1.747265997726046,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.005,
+   "rep": 0,
+   "T_sync_s": 0.9234914882500789,
+   "T_overlap_s": 0.6258525587500117,
+   "speedup": 1.4755735601601256,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.005,
+   "rep": 2,
+   "T_sync_s": 0.9783251725000355,
+   "T_overlap_s": 0.6179725169998846,
+   "speedup": 1.5831208437060933,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 16,
+   "switch_interval_s": 0.005,
+   "rep": 1,
+   "T_sync_s": 0.9404704250000577,
+   "T_overlap_s": 0.6144104187500261,
+   "speedup": 1.5306876255669253,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.0001,
+   "rep": 1,
+   "T_sync_s": 1.2692350580000493,
+   "T_overlap_s": 0.9090107759999455,
+   "speedup": 1.3962816410001782,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.0001,
+   "rep": 3,
+   "T_sync_s": 1.1337875649999205,
+   "T_overlap_s": 0.9393543314998851,
+   "speedup": 1.2069860402832018,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.0001,
+   "rep": 4,
+   "T_sync_s": 1.1793812682499265,
+   "T_overlap_s": 0.9546850889997813,
+   "speedup": 1.2353615677454,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.005,
+   "rep": 3,
+   "T_sync_s": 1.2333951042498938,
+   "T_overlap_s": 0.9281464860000597,
+   "speedup": 1.3288797866006408,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.005,
+   "rep": 4,
+   "T_sync_s": 1.099463309249927,
+   "T_overlap_s": 0.8755531104999363,
+   "speedup": 1.2557357127337931,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.0001,
+   "rep": 0,
+   "T_sync_s": 1.110207210999988,
+   "T_overlap_s": 0.8995660510000789,
+   "speedup": 1.234158636562298,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.0001,
+   "rep": 2,
+   "T_sync_s": 1.143541875500091,
+   "T_overlap_s": 0.9139244537500417,
+   "speedup": 1.2512433284916236,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.005,
+   "rep": 0,
+   "T_sync_s": 1.1755867404998526,
+   "T_overlap_s": 0.9354753722500391,
+   "speedup": 1.256673104789802,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.005,
+   "rep": 2,
+   "T_sync_s": 1.1149517917499452,
+   "T_overlap_s": 0.9594272629998386,
+   "speedup": 1.1621014273284547,
+   "source": "measured",
+   "posthoc": true
+  },
+  {
+   "batch": 64,
+   "switch_interval_s": 0.005,
+   "rep": 1,
+   "T_sync_s": 1.1527938507500721,
+   "T_overlap_s": 0.9356668865001438,
+   "speedup": 1.232055838870274,
+   "source": "measured",
+   "posthoc": true
+  }
+ ],
+ "summary": {
+  "batch16/switch5ms": {
+   "median_speedup": 1.5831208437060933,
+   "n": 5
+  },
+  "batch16/switch0.1ms": {
+   "median_speedup": 1.5224730297411684,
+   "n": 5
+  },
+  "batch64/switch5ms": {
+   "median_speedup": 1.2557357127337931,
+   "n": 5
+  },
+  "batch64/switch0.1ms": {
+   "median_speedup": 1.2353615677454,
+   "n": 5
+  }
+ }
+}
