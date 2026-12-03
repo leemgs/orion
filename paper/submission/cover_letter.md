@@ -35,9 +35,10 @@ protocol fixed before measurement, two sessions) this prediction failed and was
 not reproducible between sessions, and we report it as a negative result. We
 state plainly that this is not independent validation of the boundaries, and we
 make no claim about production serving stacks, models of billions of parameters,
-energy, policy rankings, per-device boundaries or a population of hardware. 95% bootstrap intervals for each processor
-point's mean accompany the processor table, and the public repository keeps
-measured output separate from a clearly labelled simulated backend.
+energy, policy rankings, per-device boundaries or a population of hardware.
+95% bootstrap intervals for each processor point's mean accompany the processor
+table, and the public repository keeps measured output separate from a clearly
+labelled simulated backend.
 
 **The decisive test, and a question for the editors.** We recognise that a
 *Nature* Article must show broad consequence, and that the framework's
