@@ -35,6 +35,19 @@ the device-tagged files \path{accel_tesla-t4.json}, \path{accel_a100.json}, and
 measurements for the NVIDIA \GpuDevice{}, the NVIDIA A100, and the Google
 TPU~v5e. Values in the main text are direct rounded summaries of those files.
 
+\subsection{Two-tier decoding data and criteria}
+The files \path{code/results/disk_tier/records.jsonl} and
+\path{records_run2.jsonl} hold the \DtRecords{} measured records of the two
+sessions; \path{summary_two_sessions.json} holds every criterion, and the two
+\path{*_posthoc} files hold the diagnostics added after the results were seen.
+Criteria were fixed before measurement
+(\path{paper/submission/disk_tier_protocol.md}). Outcome in the two sessions:
+E1 (residency direction) met in both; E2 (exposed-transfer floor) met in session
+one (\DtOneETwoFrac\%) and missed in session two (\DtTwoETwoFrac\%); E3
+(a-priori latency prediction) and E4 (speed-up curve) not met in either. E5
+counts the points where overlap was measurably slower than synchronous
+streaming: \DtOneEFiveCount{} in session one and \DtTwoEFiveCount{} in session two.
+
 \subsection{Reproduction commands}
 From the repository root, the CPU measurements can be repeated with
 \begin{verbatim}
@@ -43,6 +56,16 @@ python code/experiments/colab_regime_measurement.py \
   --backend numpy --quick
 python code/experiments/reproduce_regime_map.py
 \end{verbatim}
+The two-tier decoding analysis and its macros are regenerated from the committed
+records with
+\begin{verbatim}
+python code/experiments/analyze_disk_tier.py \
+  code/results/disk_tier/records.jsonl \
+  code/results/disk_tier/records_run2.jsonl \
+  --summary code/results/disk_tier/summary_two_sessions.json
+python code/experiments/export_disk_tier.py
+\end{verbatim}
+(re-measuring needs GPT-2 medium weights and a disk, see the protocol).
 The GPU measurements are reproduced by running the same harness on a
 CUDA device (e.g.\ a free cloud GPU runtime); it auto-detects the accelerator:
 \begin{verbatim}
