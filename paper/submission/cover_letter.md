@@ -25,13 +25,17 @@ weights, key–value caches, embeddings and retrieval indices, so one reporting
 layer can sit beneath otherwise incomparable systems studies.
 
 **What the evidence does and does not show.** Proof-of-concept probes on a
-server processor and on three accelerators from two vendors (NVIDIA T4 and
-A100, Google TPU v5e) show that the protocol is executable and that latency
-rises in the predicted direction as residency falls; one accelerator sweep
-reaches both sides of the derived overlap boundary. We state plainly that this
-is not independent validation of the boundaries, and we make no
-production-model, energy, policy-ranking, per-device-boundary or
-population-level hardware claim. 95% bootstrap intervals for each processor
+server processor, on three accelerators from two vendors (NVIDIA T4 and A100,
+Google TPU v5e) and on a 355-million-parameter language model decoding from disk
+show that the protocol is executable and that latency rises in the predicted
+direction as residency falls; one accelerator sweep reaches both sides of the
+derived overlap boundary. They do not establish that the overlap ratio predicts
+the benefit of overlapping transfers: in the language-model test (one machine,
+protocol fixed before measurement, two sessions) this prediction failed and was
+not reproducible between sessions, and we report it as a negative result. We
+state plainly that this is not independent validation of the boundaries, and we
+make no claim about production serving stacks, models of billions of parameters,
+energy, policy rankings, per-device boundaries or a population of hardware. 95% bootstrap intervals for each processor
 point's mean accompany the processor table, and the public repository keeps
 measured output separate from a clearly labelled simulated backend.
 
@@ -47,16 +51,10 @@ editors' view on whether it falls within *Nature*'s scope as submitted, or
 whether the editors would prefer to see the preregistered production-scale
 results first.
 
-We also report an exploratory test on a language model decoding from disk
-(one machine, GPT-2 medium, protocol fixed before measurement, two sessions).
-It supports the residency direction and the additive cost of synchronous
-streaming, but the overlap prediction failed and was not reproducible between
-sessions; we report this as a negative result. It is not the production-scale
-evidence discussed above.
-
 AI assistants (Anthropic Claude and OpenAI Codex) wrote and revised code and
-text and executed the processor and language-model measurements; this use and
-the provenance of the measurements are disclosed in the Methods.
+text and executed the processor and language-model measurements; the
+accelerator measurements were run by the author. This use and the provenance of
+the measurements are disclosed in the Methods.
 
 Everyone named in the Acknowledgements has agreed to be named.
 
