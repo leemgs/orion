@@ -6,7 +6,7 @@ When model weights, activations and key--value (KV) caches exceed accelerator
 memory, inference latency is governed less by arithmetic than by how execution
 coordinates data movement across device memory, host memory and
 storage~\cite{ma2026inference,gholami2024memorywall}. Because inference
-dominates the recurring cost and energy of deployed models, this coordination
+accounts for much of the recurring cost and energy of deployed models, this coordination
 has direct economic and environmental
 stakes~\cite{iea2024electricity,stojkovic2025dynamollm,juniewicz2026hyperscaler},
 and it recurs across autoregressive language
@@ -41,8 +41,12 @@ and published comparisons rarely report enough to tell which condition applied.
 Classical tools each capture one side of this problem. Working-set
 analysis~\cite{mattson1970evaluation} treats capacity saturation on a single
 tier, and the Roofline model~\cite{williams2009roofline} bounds performance by
-$\min(F \cdot I,\, B_{\mathrm{peak}})$ for a fixed workload on a single tier.
-Neither alone distinguishes two operating points with the same arithmetic
+$\min(F \cdot I,\, B_{\mathrm{peak}})$ for a fixed workload on a single tier;
+cache-aware and hierarchical
+extensions~\cite{ilic2014cacheaware,yang2020hierarchical} add a bandwidth
+ceiling per memory level but take the per-level traffic as given rather than
+asking how much of the working set can reside in each level. None of these
+alone distinguishes two operating points with the same arithmetic
 intensity and working-set size when one can overlap its cross-tier traffic and
 the other cannot, whereas queueing descriptions of overlapping
 services~\cite{kleinrock1975queueing} represent overlap but supply no portable

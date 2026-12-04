@@ -121,7 +121,8 @@ We evaluated working-set sensitivity on an Intel Xeon Platinum 8370C processor
 in a virtualised Linux environment, using a randomised pointer chain over
 working sets from 0.5 to 256~MiB with seven trials per point (Methods). Linux
 sysfs reported a 48~MiB last-level cache, which we used as
-$C_{\mathrm{fast}}$. Mean dependent-load time was
+$C_{\mathrm{fast}}$; the usable share on this shared virtual host was not
+measured, so the processor $R_C$ values are upper bounds. Mean dependent-load time was
 $\CpuSmallMean\pm\CpuSmallSd$~ns at 0.5~MiB ($R_C=96$),
 $\CpuLlcMean\pm\CpuLlcSd$~ns at 48~MiB ($R_C=1$),
 $\CpuBoundaryMean\pm\CpuBoundarySd$~ns at 96~MiB ($R_C=0.5$), and
@@ -147,12 +148,11 @@ pinned host memory each step, so $R_C$ and $R_B$ were varied by construction.
 \NumAccel{} accelerators.} On every device, mean per-step latency in the
 capacity-limited region ($R_C<\theta_C$) exceeded that at full residency
 ($R_C\geq1$), by \AccelCapRatioMin--\AccelCapRatioMax$\times$
-(Table~\ref{tab:accel}). The magnitude, which is not predicted, shrinks on
-higher-bandwidth devices, where the offload penalty is smaller relative to
-compute. Latency is monotone in the number of
+(Table~\ref{tab:accel}). The magnitude, which is not predicted, is smaller on
+the A100 and the TPU than on the T4; we did not isolate the cause. Latency is monotone in the number of
 offloaded layers on all three devices except at the fully resident point on the
-A100 and the TPU, consistent with a timing artifact of its structurally
-distinct code path (Methods).
+A100 and the TPU, consistent with a timing artifact of that point's
+structurally distinct code path (Methods).
 
 \emph{The overlap sweep spans $R_B=1$ on the T4.} Holding residency fixed and
 scaling compute produced measured points on both sides of the derived boundary,
@@ -193,19 +193,23 @@ $T_{\mathrm{overlap}}=\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$, and the
 success criteria, were fixed in the repository before any policy latency was
 measured.
 
-The residency direction and the additive cost were confirmed. Latency fell
+The residency prediction was met and the additive cost was accurate. Latency fell
 strictly as more blocks were pinned in \DtOneEOneMono{} of \DtOneEOneTotal{}
 series in both sessions (Fig.~\ref{fig:disk_tier}a), and the additive prediction
 for synchronous streaming had a median error of \DtOneEThreeSync\% and
-\DtTwoEThreeSync\% in the two sessions. Latency stayed above the exposed-transfer
-floor in \DtOneETwoFrac\% and \DtTwoETwoFrac\% of records, narrowly missing the
-95\% criterion in the second session.
+\DtTwoEThreeSync\% in the two sessions. Latency was at least 95\% of the
+exposed-transfer floor in \DtOneETwoFrac\% and \DtTwoETwoFrac\% of records,
+narrowly missing the 95\% criterion in the second session. Because a true floor
+cannot be undercut, records below it show that the separately timed services
+sometimes overestimated the true service times, for example through bandwidth
+drift or host-side caching; we did not isolate the cause.
 
 The overlap prediction was not confirmed. The ideal-overlap bound had a median
 error of \DtOneEThreeOverlap\% and \DtTwoEThreeOverlap\%, no better than ignoring
 overlap (\DtOneEThreeNoOverlap\% and \DtTwoEThreeNoOverlap\%), and the speed-up
 from overlap did not follow the predicted peak at $R_B=1$ (Pearson
-$r=\DtOneEFourR$ and $\DtTwoEFourR$; Fig.~\ref{fig:disk_tier}b). It was also not
+$r=\DtOneEFourR$ and $\DtTwoEFourR$ across \DtCells{} cells, against a
+prespecified $r\geq0.8$; Fig.~\ref{fig:disk_tier}b). It was also not
 reproducible: at one batch size overlap was slower than synchronous streaming in
 the first session (speed-up \DtFlipSOneMin--\DtFlipSOneMax) and faster in the
 second (\DtFlipSTwoMin--\DtFlipSTwoMax), while the sustained read bandwidth of the

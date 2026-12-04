@@ -7,7 +7,7 @@ in neural network inference" for publication as an Article in *Nature*.
 
 **The problem.** Running large neural networks is now limited less by
 arithmetic than by how data move between fast and slow memory, and inference
-dominates the recurring cost and energy of deployed models. A large literature
+accounts for much of the recurring cost and energy of deployed models. A large literature
 on offloading, swapping, caching and compression reports gains that are
 notoriously hard to compare: the operating condition of each measurement is
 usually unreported, and popular bandwidth-pressure ratios are circular, placing

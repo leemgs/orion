@@ -17,12 +17,12 @@ inference
 
 **Summary.** Running large neural networks is increasingly limited by how
 data move between fast and slow memory rather than by arithmetic, and inference
-dominates the recurring cost and energy of deployed models. Many offloading,
+accounts for much of the recurring cost and energy of deployed models. Many offloading,
 swapping, caching and compression methods report gains that cannot be compared,
 because the operating condition is usually unreported and common
 bandwidth-pressure measures reuse the latency they are meant to explain.
 
-The manuscript describes any operating point by two independently measurable
+The manuscript describes an operating point by two independently measurable
 ratios: residency (how much of the active data fits in fast memory) and overlap
 (compute time relative to the transfers it must hide). From a conservative
 service-time bound it derives two floors that no placement or scheduling policy
