@@ -94,7 +94,7 @@ exploration; its outputs are excluded from the reported measurements.
 This proof-of-concept study did not use random assignment, blinding, or a
 sample-size calculation. Trial counts were fixed before summarisation. We
 report all measured grid points in the machine-readable summaries, selected points
-in Table~\ref{tab:cpu_probe}, arithmetic means, and one standard deviation. For
+in the text and Supplementary Table~1, arithmetic means, and one standard deviation. For
 the selected pointer-chain points we additionally report a 95\% percentile
 bootstrap confidence interval for the mean (10{,}000 resamples of the seven
 committed per-trial latencies, fixed seed for reproducibility). This interval
@@ -139,7 +139,7 @@ Codex---were used throughout the project, as recorded in the repository
 history. They wrote and revised the measurement and analysis code, the tests,
 the reference-checking scripts and the text of this manuscript. No other AI
 tools were used. The processor
-measurements (Table~\ref{tab:cpu_probe}) and the two-tier decoding
+measurements (Supplementary Table~1) and the two-tier decoding
 experiment were executed in cloud sandbox sessions, run through these
 assistants using the released scripts. The
 accelerator measurements (Table~\ref{tab:accel}) were run by the author on
@@ -156,7 +156,7 @@ integrity of the work.
 
 The repository contains the CPU raw JSONL records, per-accelerator JSON
 summaries, machine-readable aggregate summaries, and the export scripts that
-generate Tables~\ref{tab:cpu_probe} and~\ref{tab:accel} and the numerical
+generate Table~\ref{tab:accel}, Supplementary Table~1 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
 evidence. The accelerator summaries support only the proof-of-concept

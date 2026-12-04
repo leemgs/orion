@@ -34,6 +34,29 @@ the device-tagged files \path{accel_tesla-t4.json}, \path{accel_a100.json}, and
 \path{accel_tpu-xla.json} (same directory) contain the per-point accelerator
 measurements for the NVIDIA \GpuDevice{}, the NVIDIA A100, and the Google
 TPU~v5e. Values in the main text are direct rounded summaries of those files.
+Supplementary Table~\ref{stab:cpu_probe} lists the four pointer-chain points
+quoted in the main text with bootstrap confidence intervals.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Processor pointer-chain measurements.} Selected points from the
+compiled CPU pointer-chain experiment (values quoted in the main text).
+Latency is mean $\pm$ one standard deviation over seven trials; the last column
+is a 95\% percentile bootstrap confidence interval for the mean, quantifying
+within-machine trial variability (not a hardware-population interval; see
+Methods).}
+\label{stab:cpu_probe}
+\begin{tabular}{rrrcl}
+\toprule
+Working set (MiB) & $R_C$ & Latency (ns/load) & 95\% CI (ns) & Interpretation\\
+\midrule
+0.5 & 96.000 & $\CpuSmallMean\pm\CpuSmallSd$ & $[\CpuSmallCiLo,\CpuSmallCiHi]$ & small working set\\
+48  & 1.000  & $\CpuLlcMean\pm\CpuLlcSd$ & $[\CpuLlcCiLo,\CpuLlcCiHi]$ & reported LLC capacity\\
+96  & 0.500  & $\CpuBoundaryMean\pm\CpuBoundarySd$ & $[\CpuBoundaryCiLo,\CpuBoundaryCiHi]$ & residency convention\\
+256 & 0.188  & $\CpuLargeMean\pm\CpuLargeSd$ & $[\CpuLargeCiLo,\CpuLargeCiHi]$ & largest working set\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Two-tier decoding data and criteria}
 The files \path{code/results/disk_tier/records.jsonl} and

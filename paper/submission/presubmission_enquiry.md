@@ -58,7 +58,7 @@ code and text and executed the processor and language-model measurements; the
 accelerator measurements were run by me. Provenance is disclosed in the
 Methods. Code, data and the preregistration are public at
 https://github.com/leemgs/orion. The manuscript is about 2,500 words of main
-text with five display items; the summary and full text can be sent on request.
+text with four display items; the summary and full text can be sent on request.
 
 Thank you for your time.
 
