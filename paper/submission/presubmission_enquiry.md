@@ -42,9 +42,10 @@ parameters, energy, policy rankings or a population of hardware.
 **Why I am asking.** I recognise that a *Nature* Article needs broad
 consequence, and that the contribution so far is methodological. The decisive
 test, whether the operating point identifies the fastest orchestration policy on
-production systems, is preregistered with its analysis fixed in the public
-repository; harnesses for vLLM, DeepSpeed-Inference and FlexGen are released,
-but no results from them are reported. I would value your view on two points:
+production systems, is preregistered in the public repository with its analysis
+fixed there (not in an external registry); harnesses for vLLM,
+DeepSpeed-Inference and FlexGen are released, but no results from them are
+reported. I would value your view on two points:
 
 1. Does a measurement standard of this kind, with the present evidence, fall
    within the scope of *Nature*, or would you prefer to see the preregistered

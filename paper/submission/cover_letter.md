@@ -44,7 +44,8 @@ labelled simulated backend.
 *Nature* Article must show broad consequence, and that the framework's
 predictive value — whether the operating point identifies the fastest
 orchestration policy on production systems — is experimental. That test is
-preregistered, with its analysis locked in the repository, and measurement
+preregistered in the repository (not in an external registry), with its
+analysis locked there, and measurement
 harnesses for three production serving stacks (vLLM, DeepSpeed-Inference and
 FlexGen) are released; no results from them are reported in this manuscript.
 Given that the present contribution is methodological, we would value the
