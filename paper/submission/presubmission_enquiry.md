@@ -1,24 +1,25 @@
 # Draft presubmission enquiry — *Nature*
 
-> Draft for the author to review, edit and send. Check the current enquiry
-> procedure and word limit on the Nature website before sending. Nothing here has been sent.
+> Final text for the author to review and send. Check the current enquiry
+> procedure and word limit on the Nature website before sending. Nothing here
+> has been sent.
 
 **Subject:** Presubmission enquiry — a measurement standard for memory
 capacity versus data movement in neural network inference
 
 Dear Editors,
 
-I would like to ask whether the following manuscript is of interest as an
-Article in *Nature*, before I submit it.
+Before submitting the manuscript below, I would like to ask whether it could be
+of interest as an Article in *Nature*.
 
 **Title:** Separating memory capacity from data movement in neural network
 inference
 
 **Summary.** Running large neural networks is increasingly limited by how
 data move between fast and slow memory rather than by arithmetic, and inference
-accounts for much of the recurring cost and energy of deployed models. Many offloading,
-swapping, caching and compression methods report gains that cannot be compared,
-because the operating condition is usually unreported and common
+accounts for much of the recurring cost and energy of deployed models. Many
+offloading, swapping, caching and compression methods report gains that cannot
+be compared, because the operating condition is usually unreported and common
 bandwidth-pressure measures reuse the latency they are meant to explain.
 
 The manuscript describes an operating point by two independently measurable
@@ -29,13 +30,12 @@ can remove, and a minimal reporting contract that lets a reader recompute both
 ratios and audit the denominator behind a published speed-up. The same audit
 applies to weights, key–value caches, embeddings and retrieval indices.
 
-**Evidence, stated plainly.** Probes on a server processor, on three
+**The evidence, stated plainly.** Probes on a server processor, on three
 accelerators from two vendors (NVIDIA T4 and A100, Google TPU v5e) and on a
 355-million-parameter language model decoding from disk show that the protocol
-is executable and that latency rises in the predicted direction as residency
-falls. They do not establish that the overlap ratio predicts the benefit of
+is executable and that latency rises, as predicted, when residency falls. They do not establish that the overlap ratio predicts the benefit of
 overlapping transfers: in the language-model test this prediction failed and was
-not reproducible between two sessions, and I report it as a negative result. I
+not reproducible between two sessions, which I report as a negative result. I
 make no claim about production serving stacks, models of billions of
 parameters, energy, policy rankings or a population of hardware.
 
@@ -56,8 +56,8 @@ elsewhere. AI assistants (Anthropic Claude and OpenAI Codex) wrote and revised
 code and text and executed the processor and language-model measurements; the
 accelerator measurements were run by me. Provenance is disclosed in the
 Methods. Code, data and the preregistration are public at
-https://github.com/leemgs/orion. The manuscript is about 2,500 words of main
-text with four display items; the summary and full text can be sent on request.
+https://github.com/leemgs/orion. The main text is about 2,400 words with four
+display items; I can send the summary paragraph and full text on request.
 
 Thank you for your time.
 
