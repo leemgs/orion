@@ -66,3 +66,4 @@ consideration elsewhere, and the author has approved the submission.
 Sincerely,
 
 Geunsik Lim
+College of Information and Communication Engineering, Sungkyunkwan University (SKKU), Suwon, South Korea · leemgs@g.skku.edu · ORCID 0000-0003-1845-7132

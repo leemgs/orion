@@ -1,8 +1,7 @@
 # Draft presubmission enquiry — *Nature*
 
 > Draft for the author to review, edit and send. Check the current enquiry
-> procedure and word limit on the Nature website before sending, and fill in the
-> bracketed fields. Nothing here has been sent.
+> procedure and word limit on the Nature website before sending. Nothing here has been sent.
 
 **Subject:** Presubmission enquiry — a measurement standard for memory
 capacity versus data movement in neural network inference
@@ -64,4 +63,4 @@ Thank you for your time.
 
 Sincerely,
 Geunsik Lim
-[affiliation] · [corresponding-author email] · [ORCID]
+College of Information and Communication Engineering, Sungkyunkwan University (SKKU), Suwon, South Korea · leemgs@g.skku.edu · ORCID 0000-0003-1845-7132
