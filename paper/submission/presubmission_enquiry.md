@@ -33,7 +33,8 @@ applies to weights, key–value caches, embeddings and retrieval indices.
 **The evidence, stated plainly.** Probes on a server processor, on three
 accelerators from two vendors (NVIDIA T4 and A100, Google TPU v5e) and on a
 355-million-parameter language model decoding from disk show that the protocol
-is executable and that latency rises, as predicted, when residency falls. They do not establish that the overlap ratio predicts the benefit of
+is executable and that latency rises, as predicted, when residency falls.
+They do not establish that the overlap ratio predicts the benefit of
 overlapping transfers: in the language-model test this prediction failed and was
 not reproducible between two sessions, which I report as a negative result. I
 make no claim about production serving stacks, models of billions of
