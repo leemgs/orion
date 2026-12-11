@@ -7,9 +7,9 @@ in neural network inference" for publication as an Article in *Nature*.
 
 **The problem.** Running large neural networks is now limited less by
 arithmetic than by how data move between fast and slow memory, and inference
-accounts for much of the recurring cost and energy of deployed models. A large literature
-on offloading, swapping, caching and compression reports gains that are
-notoriously hard to compare: the operating condition of each measurement is
+accounts for much of the recurring cost and energy of deployed models. A large
+literature on offloading, swapping, caching and compression reports gains that
+are notoriously hard to compare: the operating condition of each measurement is
 usually unreported, and popular bandwidth-pressure ratios are circular, placing
 total step time in both the metric and the outcome it is meant to explain.
 
@@ -45,10 +45,9 @@ labelled simulated backend.
 predictive value — whether the operating point identifies the fastest
 orchestration policy on production systems — is experimental. That test is
 preregistered in the repository (not in an external registry), with its
-analysis locked there, and measurement
-harnesses for three production serving stacks (vLLM, DeepSpeed-Inference and
-FlexGen) are released; no results from them are reported in this manuscript.
-Given that the present contribution is methodological, we would value the
+analysis locked there, and measurement harnesses for three production serving
+stacks (vLLM, DeepSpeed-Inference and FlexGen) are released; no results from
+them are reported in this manuscript. Given that the present contribution is methodological, we would value the
 editors' view on whether it falls within *Nature*'s scope as submitted, or
 whether the editors would prefer to see the preregistered production-scale
 results first.
