@@ -140,7 +140,8 @@ def main() -> None:
         "GpuCapacityRatio": f"{gpu_cap / gpu_res:.2f}",
         "GpuIoMeanMs": f"{gpu_io:.2f}",
         "GpuOverlapMeanMs": f"{gpu_ovl:.2f}",
-        "NumAccel": str(len(accels)),
+        # Nature style: numbers below ten in words.
+        "NumAccel": ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")[len(accels)] if len(accels) < 10 else str(len(accels)),
         "AccelCapRatioMin": f"{min(a['ratio'] for a in accels):.2f}",
         "AccelCapRatioMax": f"{max(a['ratio'] for a in accels):.2f}",
     }

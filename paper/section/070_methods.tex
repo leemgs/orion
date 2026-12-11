@@ -91,8 +91,8 @@ exploration; its outputs are excluded from the reported measurements.
 
 \subsection*{Statistics and reporting}
 
-This proof-of-concept study did not use random assignment, blinding, or a
-sample-size calculation. Trial counts were fixed before summarisation. We
+This proof-of-concept study did not use blinding or a sample-size calculation;
+measurement order was randomised only in the two-tier decoding experiment. Trial counts were fixed before summarisation. We
 report all measured grid points in the machine-readable summaries, selected points
 in the text and Supplementary Table~1, arithmetic means, and one standard deviation. For
 the selected pointer-chain points we additionally report a 95\% percentile
@@ -118,7 +118,8 @@ $W$ is all weights plus the key--value cache, $C_\mathrm{fast}$ is the
 embeddings, the pinned blocks and the cache, $T_\mathrm{comp}$ is the step time
 with every block resident, and $T_\mathrm{transfer}$ is an isolated read of the
 streamed blocks; both are re-measured inside every run. Each decode step
-generates one token for a batch of one sequence replicated over the batch. The grid was
+generates one token for every sequence in a batch formed by replicating one
+32-token prompt. The grid was
 batch sizes $\{1,16,64,128\}$ by pinned blocks $\{0,6,12,18\}$, five runs per
 cell, four timed steps per timing after one warm-up, cell order shuffled with a
 fixed seed. The policies were synchronous streaming, double-buffered overlap (a
@@ -126,7 +127,8 @@ background thread reads the next block while the current one is computed) and a
 resident reference. The protocol, predictions and criteria E1--E5
 (\texttt{paper/submission/disk\_tier\_protocol.md}) were committed before any
 policy latency was measured; confidence intervals are bootstrap intervals
-(10,000 resamples, seed 20261201). The second session repeated the first
+(10,000 resamples, seed 20261201). The records store the software versions (Python 3.11.18,
+PyTorch 2.15.0 CPU build, NumPy 2.4.6) and report a KVM hypervisor. The second session repeated the first
 unchanged. The contention measurement and the check of the interpreter switch
 interval were added after the results were seen and are post hoc; the latter
 did not change the outcome. The experiment was executed by an AI assistant in a
@@ -154,8 +156,8 @@ integrity of the work.
 
 \subsection*{Reproducibility boundary}
 
-The repository contains the CPU raw JSONL records, per-accelerator JSON
-summaries, machine-readable aggregate summaries, and the export scripts that
+The repository contains the CPU and two-tier decoding raw JSONL records,
+per-accelerator JSON summaries, machine-readable aggregate summaries, and the export scripts that
 generate Table~\ref{tab:accel}, Supplementary Table~1 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
@@ -164,17 +166,21 @@ comparisons reported here and are not a substitute for raw event traces or
 independent hardware replication.
 
 \subsection*{Data availability}
-All data supporting the reported CPU and accelerator measurements are included
-in the public repository at \url{https://github.com/leemgs/orion}, under
-\texttt{code/results/cpu\_probe/}, \texttt{code/results/colab\_probe/} and
-\texttt{code/results/disk\_tier/}. These directories contain the raw JSONL records and machine-readable JSON summaries
-used in the text and tables.
+All data supporting the reported processor, accelerator and language-model
+measurements are included in the public repository at
+\url{https://github.com/leemgs/orion}, under \texttt{code/results/cpu\_probe/},
+\texttt{code/results/colab\_probe/} and \texttt{code/results/disk\_tier/}.
+These directories contain the raw JSONL records of the processor and
+language-model measurements and the machine-readable JSON summaries used in the
+text and tables; for the accelerators only per-point summaries exist, because
+the raw session outputs were not retained.
 
 \subsection*{Code availability}
 The analysis and measurement code is available at
 \url{https://github.com/leemgs/orion}. The \texttt{code/experiments/} directory
 contains the CPU probes, the analytical-figure generator, the optional
-CUDA/XLA measurement paths, and the preregistered analysis. Exact reproduction
+CUDA/XLA measurement paths, the two-tier decoding harness and its analysis, and
+the preregistered analysis. Exact reproduction
 commands are provided in the README and Supplementary Information. A separately
 labelled simulated backend is supplied for software testing; simulated output
 is not used as evidence in this article.

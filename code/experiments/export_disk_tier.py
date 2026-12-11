@@ -40,7 +40,7 @@ def macros(sessions: dict, summary: dict, contention: list[dict], gil: dict) -> 
     rb = [c["R_B"] for name in summary["sessions"] for c in summary["sessions"][name]["E4_speedup_curve"]["cells"]]
     rc = sorted({round(r["R_C"], 2) for r in all_pol})
     m.update({"DtRecords": str(sum(len(v) for v in sessions.values())),
-              "DtCells": "16", "DtRunsPerCell": "5",
+              "DtCells": "16", "DtRunsPerCell": "five",
               "DtRCMin": fmt(min(rc)), "DtRCMax": fmt(max(rc)),
               "DtRBMin": fmt(min(rb)), "DtRBMax": fmt(max(rb)),
               "DtCompMinMs": fmt(1e3 * min(comp), 0), "DtCompMaxMs": fmt(1e3 * max(comp), 0),
