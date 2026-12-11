@@ -47,10 +47,10 @@ orchestration policy on production systems — is experimental. That test is
 preregistered in the repository (not in an external registry), with its
 analysis locked there, and measurement harnesses for three production serving
 stacks (vLLM, DeepSpeed-Inference and FlexGen) are released; no results from
-them are reported in this manuscript. Given that the present contribution is methodological, we would value the
-editors' view on whether it falls within *Nature*'s scope as submitted, or
-whether the editors would prefer to see the preregistered production-scale
-results first.
+them are reported in this manuscript. Given that the present contribution is
+methodological, we would value the editors' view on whether it falls within
+*Nature*'s scope as submitted, or whether the editors would prefer to see the
+preregistered production-scale results first.
 
 AI assistants (Anthropic Claude and OpenAI Codex) wrote and revised code and
 text and executed the processor and language-model measurements; the
