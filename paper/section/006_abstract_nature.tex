@@ -1,15 +1,14 @@
-%% Nature summary paragraph: fully referenced, ideally <= 200 words, no numbers
-%% or abbreviations unless essential, aimed at readers outside the field.
-%% Structure (Nature formatting guide): basic introduction; background and
-%% rationale; main conclusion ("Here we ..."); wider context. Every claim is
-%% bounded by the evidence in the main text.
+%% Abstract (Nature Communications Article): <= 200 words, no references,
+%% aimed at readers outside the field. Every claim is bounded by the evidence
+%% in the main text. (A Nature summary paragraph would instead be bold and
+%% referenced; run check_submission.py --journal nature for those rules.)
 \abstract{%
-\bfseries\setstretch{2}
+\setstretch{2}
 Running large neural networks depends less on arithmetic speed than on how
 efficiently data move between fast and slow memory, and inference accounts for
 much of the recurring cost and energy of deployed
-models~\cite{gholami2024memorywall,ma2026inference,iea2024electricity}. Techniques
-such as offloading, swapping, caching and compression relieve this pressure~\cite{kwon2023pagedattention,flexgen2023,huang2020swapadvisor,dao2022flashattention},
+models. Techniques
+such as offloading, swapping, caching and compression relieve this pressure,
 yet their reported gains are hard to compare: the operating condition usually
 goes unreported, and common bandwidth measures reuse the latency they are meant
 to explain. Here we introduce a framework

@@ -88,6 +88,18 @@ Nature Communications)를 염두에 둔다.
 
 ---
 
+## 투고처 변경 — Nature Communications (2026-12-13)
+
+투고처를 Nature Communications(Article)로 확정. 반영: 초록에서 참고문헌 인용
+제거(NC 초록은 인용 금지), 초록 굵은 글씨 해제, `check_submission.py` 기본
+기준을 NC로 변경(제목 15단어, 초록 200단어·무인용, 본문 ~5,000단어, 표시
+항목 10개, 참고문헌 ~70개; `--journal nature`로 이전 기준 유지),
+`cover_letter.md`를 NC판으로 교체(Nature판은 `cover_letter_nature.md`).
+`presubmission_enquiry.md`는 Nature용이므로 NC 투고에는 쓰지 않는다.
+NC는 초기 투고 형식이 자유이므로 'Results' 제목이 없는 현재 구조도 허용된다.
+
+---
+
 ## 최신 갱신 — 탐색적 2단계 디코딩 실험 (P0 아님)
 
 P0(가속기 2종 이상, vLLM/DeepSpeed/FlexGen, 8B/70B, 2대 이상 기계)은 이
