@@ -24,7 +24,7 @@ The repository is organized into three areas for easier maintenance.
 | Directory | Contents | Documentation |
 |-----------|----------|---------------|
 | [`code/`](code/) | ORION measurement framework and scripts for reproducing the paper's results (Python) | [code/README.md](code/README.md) |
-| [`paper/`](paper/) | Nature manuscript, supplementary information, figures, references, and build scripts | [paper/README.md](paper/README.md) |
+| [`paper/`](paper/) | Nature Computational Science manuscript, supplementary information, figures, references, and build scripts | [paper/README.md](paper/README.md) |
 | [`ppt/`](ppt/) | Presentation materials (Korean and English slides, including the NCS presentation) | — |
 
 ---
@@ -43,6 +43,13 @@ exported from committed JSON/JSONL records; the simulated path is used only for
 software testing. Accelerator summaries are not raw event traces or independent
 hardware replicates.
 
+The target is *Nature Computational Science* (Article, traditional
+subscription route). The verified format is within the journal limits:
+2,599 body words (≤ 3,500, excluding abstract, Methods, references and
+legends), a 150-word unreferenced abstract (≤ 150), 4 display items (≤ 6) and
+46 references (guideline ≤ 50). The built review package is the 27-page
+`paper/main.pdf` and the 4-page `paper/supplementary.pdf`.
+
 Run the release checks from the repository root:
 
 ```bash
@@ -57,14 +64,32 @@ timings are machine-dependent; regenerating the checked-in numerical macros is
 only appropriate after intentionally replacing the corresponding measurement
 records.
 
+To assemble the upload archives from the built PDFs (run `paper/run.sh` first):
+
+```bash
+python paper/submission/build_package.py
+```
+
+This writes `NCS_upload_files.zip` (flat portal upload set) and
+`orion_NatureComputationalScience_submission.zip` (review package with
+sources) at the repository root.
+
 ## Evidence and availability
 
 Raw records and machine-readable summaries are version controlled in
-`code/results/cpu_probe/` and `code/results/colab_probe/`. The public repository
-is the review-time data and code location; no unassigned archive DOI is claimed.
-Before journal upload, the corresponding author should archive the exact
-submitted commit in a persistent repository if required and add the resulting
-DOI consistently to the manuscript and documentation.
+`code/results/cpu_probe/`, `code/results/colab_probe/` and
+`code/results/disk_tier/`. The last directory also holds the θ_C threshold
+sensitivity recomputation (`threshold_sensitivity.json`), regenerated from the
+committed two-tier records by `code/experiments/threshold_sensitivity.py`
+(Supplementary Table 2); it is a re-analysis, not a new measurement. The public
+repository is the review-time data and code location; no unassigned archive DOI
+is claimed. Before journal upload, the corresponding author should archive the
+exact submitted commit in a persistent repository if required and add the
+resulting DOI consistently to the manuscript and documentation.
+
+The repository is released under the MIT License (see [`LICENSE`](LICENSE)).
+At acceptance, select the **Traditional subscription** publishing route (₩0
+article processing charge) rather than Gold open access.
 
 ## Submission responsibility
 
