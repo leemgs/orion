@@ -1,0 +1,219 @@
+{
+  "sessions": {
+    "session_1": {
+      "by_theta": {
+        "0.40": {
+          "changed_cells": [
+            [
+              16,
+              6
+            ],
+            [
+              128,
+              0
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 4,
+            "COORDINATION_DOMINATED": 3,
+            "IO_LIMITED": 9
+          },
+          "n_changed_vs_0.50": 2,
+          "transitions": [
+            "capacity-limited -> I/O-limited"
+          ]
+        },
+        "0.45": {
+          "changed_cells": [
+            [
+              128,
+              0
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 5,
+            "COORDINATION_DOMINATED": 3,
+            "IO_LIMITED": 8
+          },
+          "n_changed_vs_0.50": 1,
+          "transitions": [
+            "capacity-limited -> I/O-limited"
+          ]
+        },
+        "0.50": {
+          "changed_cells": [],
+          "counts": {
+            "CAPACITY_LIMITED": 6,
+            "COORDINATION_DOMINATED": 3,
+            "IO_LIMITED": 7
+          },
+          "n_changed_vs_0.50": 0,
+          "transitions": []
+        },
+        "0.55": {
+          "changed_cells": [
+            [
+              64,
+              6
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 7,
+            "COORDINATION_DOMINATED": 3,
+            "IO_LIMITED": 6
+          },
+          "n_changed_vs_0.50": 1,
+          "transitions": [
+            "I/O-limited -> capacity-limited"
+          ]
+        },
+        "0.60": {
+          "changed_cells": [
+            [
+              1,
+              12
+            ],
+            [
+              64,
+              6
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 8,
+            "COORDINATION_DOMINATED": 3,
+            "IO_LIMITED": 5
+          },
+          "n_changed_vs_0.50": 2,
+          "transitions": [
+            "I/O-limited -> capacity-limited"
+          ]
+        }
+      },
+      "cells": 16,
+      "theta_b": 1.0
+    },
+    "session_2": {
+      "by_theta": {
+        "0.40": {
+          "changed_cells": [
+            [
+              16,
+              6
+            ],
+            [
+              128,
+              0
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 4,
+            "COORDINATION_DOMINATED": 2,
+            "IO_LIMITED": 10
+          },
+          "n_changed_vs_0.50": 2,
+          "transitions": [
+            "capacity-limited -> I/O-limited"
+          ]
+        },
+        "0.45": {
+          "changed_cells": [
+            [
+              128,
+              0
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 5,
+            "COORDINATION_DOMINATED": 2,
+            "IO_LIMITED": 9
+          },
+          "n_changed_vs_0.50": 1,
+          "transitions": [
+            "capacity-limited -> I/O-limited"
+          ]
+        },
+        "0.50": {
+          "changed_cells": [],
+          "counts": {
+            "CAPACITY_LIMITED": 6,
+            "COORDINATION_DOMINATED": 2,
+            "IO_LIMITED": 8
+          },
+          "n_changed_vs_0.50": 0,
+          "transitions": []
+        },
+        "0.55": {
+          "changed_cells": [
+            [
+              64,
+              6
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 7,
+            "COORDINATION_DOMINATED": 2,
+            "IO_LIMITED": 7
+          },
+          "n_changed_vs_0.50": 1,
+          "transitions": [
+            "I/O-limited -> capacity-limited"
+          ]
+        },
+        "0.60": {
+          "changed_cells": [
+            [
+              1,
+              12
+            ],
+            [
+              64,
+              6
+            ]
+          ],
+          "counts": {
+            "CAPACITY_LIMITED": 8,
+            "COORDINATION_DOMINATED": 2,
+            "IO_LIMITED": 6
+          },
+          "n_changed_vs_0.50": 2,
+          "transitions": [
+            "I/O-limited -> capacity-limited"
+          ]
+        }
+      },
+      "cells": 16,
+      "theta_b": 1.0
+    }
+  },
+  "source_records": [
+    "code/results/disk_tier/records.jsonl",
+    "code/results/disk_tier/records_run2.jsonl"
+  ],
+  "summary": {
+    "cells_per_session": {
+      "session_1": 16,
+      "session_2": 16
+    },
+    "changed_at_0.40": {
+      "session_1": 2,
+      "session_2": 2
+    },
+    "changed_at_0.60": {
+      "session_1": 2,
+      "session_2": 2
+    },
+    "transitions": [
+      "I/O-limited -> capacity-limited",
+      "capacity-limited -> I/O-limited"
+    ]
+  },
+  "theta_b": 1.0,
+  "theta_c_grid": [
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "theta_c_reference": 0.5
+}

@@ -72,21 +72,24 @@ def body_word_count() -> int:
     return total
 
 
-# Limits per target journal (Article type). Default target: Nature
-# Communications (title <= 15 words, abstract <= 200 words without references,
-# main text ideally <= 5,000 words, <= 10 display items, ~70 references).
-# "nature" keeps the Nature formatting-guide rules used earlier.
+# Limits per target journal (Article type). Default and current target: Nature
+# Computational Science (abstract <= 150 words unreferenced, main text <=
+# 3,500 words excluding abstract/Methods/references/legends, <= 6 display items,
+# ~<= 50 references, Introduction without heading -> Results -> Discussion ->
+# Online Methods, Data availability then Code availability before the
+# references). "ncomms" keeps the limits of the withdrawn Nature Communications
+# submission; the earlier Nature-target rules are in git history.
 JOURNALS = {
-    "ncomms": {"name": "Nature Communications", "title_max_words": 15, "title_max_chars": None,
-               "summary_max_words": 200, "summary_cited": False, "body_target": 5000,
-               "body_max": 5000, "subheading_max": None, "ref_max": 70, "items_max": 10,
-               "page_estimate": False},
-    "nature": {"name": "Nature", "title_max_words": None, "title_max_chars": 75,
-               "summary_max_words": 200, "summary_cited": True, "body_target": 2500,
-               "body_max": 3000, "subheading_max": 40, "ref_max": 50, "items_max": 6,
-               "page_estimate": True},
+    "ncs": {"name": "Nature Computational Science", "title_max_words": None,
+            "title_max_chars": 75, "summary_max_words": 150, "summary_cited": False,
+            "body_target": 3500, "body_max": 3500, "subheading_max": 40,
+            "ref_max": 50, "items_max": 6, "page_estimate": False, "structure": True},
+    "ncomms": {"name": "Nature Communications (withdrawn target)", "title_max_words": 15,
+               "title_max_chars": None, "summary_max_words": 200, "summary_cited": False,
+               "body_target": 5000, "body_max": 5000, "subheading_max": None,
+               "ref_max": 70, "items_max": 10, "page_estimate": False, "structure": False},
 }
-J = JOURNALS["ncomms"]
+J = JOURNALS["ncs"]
 TITLE_MAX_CHARS = 75
 SUMMARY_MAX_WORDS = 200
 BODY_TARGET_WORDS = 2500
@@ -133,11 +136,56 @@ def estimated_print_pages(summary_words: int, body_words: int) -> tuple[float, i
 
 
 
+SUPPLEMENTARY = ("900_appendix",)
+METHODS_FILE = "070_methods"
+
+
+def structure_findings() -> list[str]:
+    """Nature Computational Science Article order: Introduction (no heading),
+    Results, Discussion (no subheadings), Online Methods, Data availability,
+    Code availability, then references. Enforced for the NCS target only."""
+    main_tex = re.sub(r"(?m)^\s*%.*$", "", (ROOT / "main.tex").read_text(encoding="utf-8"))
+    order = [m.group(1).removesuffix(".tex")
+             for m in re.finditer(r"\\input\{(?:\./)?section/([^}]+)\}", main_tex)]
+    expected = ["001_title", "005_author_nature", "006_abstract_nature", "010_introduction",
+                "025_results_ncs", "060_discussion", METHODS_FILE,
+                "080_data_availability", "085_code_availability", "095_reference_nature",
+                "090_ack"]
+    findings = []
+    if order != expected:
+        findings.append("main.tex: section order " + " -> ".join(order) +
+                        " (NCS Article: Introduction, Results, Discussion, Methods, "
+                        "Data availability, Code availability, References)")
+    introduction = (ROOT / "section" / "010_introduction.tex").read_text(encoding="utf-8")
+    if re.search(r"\\section\*?\{Introduction\}", introduction):
+        findings.append("section/010_introduction.tex: NCS Articles run the Introduction "
+                        "without a heading")
+    results = (ROOT / "section" / "025_results_ncs.tex").read_text(encoding="utf-8")
+    if not re.search(r"\\section\*\{Results\}", results):
+        findings.append("section/025_results_ncs.tex: no \\section*{Results} heading "
+                        "(NCS Articles divide the text into Results and Discussion)")
+    discussion = (ROOT / "section" / "060_discussion.tex").read_text(encoding="utf-8")
+    if not re.search(r"\\section\*\{Discussion\}", discussion):
+        findings.append("section/060_discussion.tex: no Discussion heading")
+    if re.search(r"(?m)^\\(?:sub)?section\*?\{(?!Discussion\})", discussion):
+        findings.append("section/060_discussion.tex: the NCS Discussion must not contain "
+                        "subheadings")
+    for name in ("080_data_availability", "085_code_availability"):
+        text = (ROOT / "section" / f"{name}.tex").read_text(encoding="utf-8")
+        if not re.search(r"\\section\*?\{", text):
+            findings.append(f"section/{name}.tex: no section heading")
+    methods = (ROOT / "section" / f"{METHODS_FILE}.tex").read_text(encoding="utf-8")
+    for moved in ("Data availability", "Code availability"):
+        if re.search(r"\\(sub)?section\*?\{" + moved + r"\}", methods):
+            findings.append(f"section/{METHODS_FILE}.tex: '{moved}' must be a standalone "
+                            "section after the Methods, not a Methods subsection")
+    return findings
+
 def main() -> int:
     global J
     import argparse
     ap = argparse.ArgumentParser(description="Audit manuscript sources against journal rules.")
-    ap.add_argument("--journal", choices=sorted(JOURNALS), default="ncomms")
+    ap.add_argument("--journal", choices=sorted(JOURNALS), default="ncs")
     J = JOURNALS[ap.parse_args().journal]
     jn = J["name"]
     failures: list[str] = []
@@ -202,12 +250,14 @@ def main() -> int:
         print(f"WARNING: estimated {pages:.1f} printed pages; the guide's norm is "
               f"{PAGES_NORMAL_MAX} for physical sciences, {PAGES_HARD_MAX} otherwise",
               file=sys.stderr)
-    methods = (ROOT / "section" / "070_methods.tex").read_text(encoding="utf-8")
+    methods = (ROOT / "section" / f"{METHODS_FILE}.tex").read_text(encoding="utf-8")
     if not re.search(r"AI (coding )?(assistants?|tools?)", methods):
         failures.append("section/070_methods.tex: no AI-use disclosure. The repository "
                         "history shows AI assistants wrote code and text; Nature "
-                        "requires such use to be disclosed")
+                        "Portfolio requires such use to be disclosed")
     main_tex = (ROOT / "main.tex").read_text(encoding="utf-8")
+    if J.get("structure"):
+        failures += structure_findings()
     if not re.search(r"\\section\*\{Funding", main_tex):
         print("WARNING: no Funding statement (Nature requires one after Acknowledgements; "
               "state the funding, or that there was none)", file=sys.stderr)

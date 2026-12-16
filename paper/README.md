@@ -1,10 +1,39 @@
 # ORION manuscript
 
-This directory contains the Nature (Article) submission sources for
-**“Separating memory capacity from data movement in neural network inference.”** The submission is intentionally scoped to an analytical
-formulation plus a proof of concept measured on one CPU and three accelerators
-of two vendors (NVIDIA Tesla T4, NVIDIA A100, Google TPU v5e). It does not claim
-per-device boundary values or cross-workload validation.
+This directory contains the **Nature Computational Science** (Article)
+submission sources for **“Separating memory capacity from data movement in
+neural network inference.”** The submission is intentionally scoped to an
+analytical formulation plus a proof of concept measured on one CPU and three
+accelerators of two vendors (NVIDIA Tesla T4, NVIDIA A100, Google TPU v5e). It
+does not claim per-device boundary values or cross-workload validation.
+
+Publishing route: **traditional subscription** — no article processing charge.
+(The Gold open-access option costs £9,390/$12,850/€10,850 and is not selected:
+the author's constraint is zero cost at acceptance.)
+
+## What the target journal requires (verified 2026-12-17)
+
+From `nature.com/natcomputsci/content`, `.../submission-guidelines`,
+`.../submission-guidelines/aip-and-formatting`,
+`.../submission-guidelines/publishing-options` and
+`.../editorial-policies/reporting-standards`:
+
+| Item | Nature Computational Science, Article | This manuscript |
+|---|---|---|
+| Main text | ≤ 3,500 words, excluding abstract, Methods, references, figure legends | ~2,600 words |
+| Abstract | ≤ 150 words, unreferenced | 150 words |
+| Display items | ≤ 6 figures and/or tables | 4 |
+| Structure | Introduction (no heading) → Results → Discussion → Online Methods; topical subheadings in Results and Methods; none in the Discussion | as required |
+| References | typically ≤ 50 | 46 |
+| Data availability | mandatory, standalone section | `section/080_data_availability.tex` |
+| Code availability | standalone section, **after Data availability and before the references** | `section/085_code_availability.tex` |
+| Initial submission | free format; PDF accepted; TeX should be submitted as a compiled PDF | `main.pdf`, `supplementary.pdf` |
+| Reporting summary | required only for life/clinical/social/ecology and for solar-cell or lasing claims — **not** for this paper | not needed |
+| Code peer review | custom code central to the claims must be available to referees | public repository |
+| AI use | documented in the Methods; AI tools are not authors | `070_methods.tex` |
+
+Run `python check_submission.py` to re-verify the numeric limits and the section
+order; it fails if any of them drifts.
 
 ## Submission files
 
@@ -13,11 +42,17 @@ per-device boundary values or cross-workload validation.
 - `section/001_title.tex`, `005_author_nature.tex`,
   `006_abstract_nature.tex`, `010_introduction.tex`,
   `025_results_ncs.tex`, `060_discussion.tex`, `070_methods.tex`,
+  `080_data_availability.tex`, `085_code_availability.tex`,
   `090_ack.tex`, and `095_reference_nature.tex` — main-manuscript components.
-- `section/900_appendix.tex` — supplementary derivations and reproduction
-  instructions.
+- `section/900_appendix.tex` — supplementary derivations, assumptions,
+  threshold-sensitivity table and reproduction instructions.
 - `figures/orion_regime_map.png` — analytical, not empirical, regime map.
-- `check_submission.py` — guard against known draft-only claims and markers.
+- `figures/orion_disk_tier.png` — two-tier decoding results.
+- `generated_*.tex` — numerical macros and table bodies exported from the
+  committed records (never hand-edited).
+- `check_submission.py` — journal-rule and structure audit (default target
+  `ncs`; `--journal ncomms` reproduces the withdrawn Nature Communications
+  limits, and the earlier Nature-target rules are in git history).
 - `check_build.py` — post-build audit: no overfull boxes (tables/figures within
   the page width) in the manuscript or SI, no undefined references or
   citations, cited keys all printed, and (`--references`) every DOI/arXiv id
@@ -37,11 +72,14 @@ cd paper && python check_submission.py && ./run.sh && python check_build.py --re
 A DOI the registry reports as not registered fails the build; an unreachable
 registry is only a warning. Built PDFs and LaTeX logs are uploaded as the
 `manuscript-pdfs` artifact.
-- `submission/` — reconciliation, pre-submission audit, cover-letter draft, the
-  simulated referee panel (`nc_external_referee_simulation.md`), and the
-  preregistration for the decisive confirmatory experiment
-  (`preregistration.md`). The preregistered analysis is locked in
-  `../code/experiments/analyze_prereg.py` and the data-collection plumbing in
+- `submission/` — reconciliation, pre-submission audit for the current target
+  (`ncs_compliance_report.md`), the NCS cover letter (`cover_letter.md`) and
+  presubmission enquiry (`presubmission_enquiry_ncs.md`), the simulated referee
+  panel, the disk-tier protocol, and the preregistration for the decisive
+  confirmatory experiment (`preregistration.md`). Documents whose names contain
+  `nc_`/`ncomms`/`_nature` describe the earlier Nature Communications and
+  Nature targets and are kept as history. The preregistered analysis is locked
+  in `../code/experiments/analyze_prereg.py` and the data-collection plumbing in
   `../code/experiments/prereg_harvest.py` (tests in
   `../code/tests/test_analyze_prereg.py` and
   `../code/tests/test_prereg_harvest.py`); the experiment itself is planned,
@@ -62,7 +100,9 @@ The CPU data and code live under `../code/`. In particular:
 
 - `../code/results/cpu_probe/` contains the pointer-chain records and summary;
 - `../code/results/colab_probe/` contains the layered-matrix CPU records and
-  summary; and
+  summary;
+- `../code/results/disk_tier/` contains the two-tier decoding records, the
+  two-session summary and the threshold-sensitivity counts; and
 - `../code/experiments/reproduce_regime_map.py` regenerates the analytical map.
 
 ## Build
@@ -88,11 +128,14 @@ python code/experiments/cpu_hierarchy_probe.py
 python code/experiments/colab_regime_measurement.py --backend numpy --quick
 python code/experiments/export_paper_results.py
 python code/experiments/reproduce_regime_map.py
+python code/experiments/threshold_sensitivity.py --export
 ```
 
 The first two commands execute real CPU measurements. Exact timings vary by
 machine. The third exports reported values from JSON into LaTeX macros. The
 fourth generates an analytical schematic and does not execute an experiment.
+The fifth recounts labels from the committed two-tier records and regenerates
+Supplementary Table 2; it measures nothing.
 
 ## Evidence boundary
 
@@ -113,10 +156,16 @@ Before uploading to the journal portal:
    author metadata.
 3. Verify the title, author name, ORCID, affiliation, email, contributions,
    acknowledgements, and competing-interest declaration.
-4. Confirm current article-type, formatting, data-repository, and reporting
-   requirements in the live Nature submission portal.
-5. Preferably archive the exact code/data release in a persistent repository
-   and add its DOI to the Data availability statement.
+4. **Add an open-source licence** to the repository (OSI-approved, e.g. MIT or
+   Apache-2.0). Nature Computational Science expects released code to be
+   reusable, and without a licence the default is all rights reserved. The
+   choice is the author's.
+5. Confirm current article-type, formatting, data-repository, and reporting
+   requirements in the live submission portal.
+6. Select the **traditional subscription** publishing route at acceptance (no
+   APC) and decline the Gold open-access option.
+7. Preferably archive the exact code/data release in a persistent repository and
+   add its DOI to the Data availability statement.
 
 No checklist can guarantee editorial acceptance. The manuscript states its
 small synthetic, non-replicated scope so that editors and reviewers can

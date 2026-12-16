@@ -2,12 +2,16 @@
 %%  Springer Nature / Nature-family journal template
 %%  Class file required: sn-jnl.cls
 %%  Download: https://www.springernature.com/gp/authors/campaigns/latex-author-support
-%%  Target journal: Nature Communications (Article); Nature-family template.
-%%    Nature formatting guide: title <= 75 characters; fully referenced
-%%    summary paragraph ~<= 200 words; ~2,500 words of body text with 4
-%%    display items; <= ~50 main-text references; subheadings <= 40
-%%    characters; Methods (with Data/Code availability) after the main
-%%    references; continuous line numbers.
+%%  Target journal: Nature Computational Science (Article); Nature-family template.
+%%    Nature Computational Science Article format (verified 2026-12-17 at
+%%    nature.com/natcomputsci/content): main text <= 3,500 words excluding
+%%    abstract, Methods, references and figure legends; abstract <= 150 words,
+%%    unreferenced; <= 6 display items; Introduction (no heading) -> Results ->
+%%    Discussion -> Online Methods, with topical subheadings in Results and
+%%    Methods and none in the Discussion; typically <= 50 references; a
+%%    standalone Data availability section and a Code availability section
+%%    placed after it and before the references. Publishing route: traditional
+%%    subscription (no APC).
 %%
 %%  This is the single entry file for the paper. Build: ./run.sh
 %%  (pdflatex → bibtex → pdflatex × 2  →  main.pdf)
@@ -46,16 +50,15 @@
 \usepackage{ifthen}
 \usepackage{diagbox}
 
-%% ---- Continuous line numbers (Nature review copy) ------------------------
-%% Nature requests continuous line numbering on the submitted
-%% manuscript to help reviewers. The patch below keeps line numbers running
-%% through amsmath display equations (align/equation/gather/...), which lineno
+%% ---- Continuous line numbers (review copy) ------------------------
+%% Line numbering is not required for an initial Nature Computational Science
+%% submission; it is kept because reviewers read the PDF, and the patch below
+%% keeps numbers running through amsmath display equations that lineno
 %% otherwise skips. Comment out \linenumbers (issued after \begin{document})
 %% to produce a clean copy without line numbers.
 \usepackage{lineno}
 %% Nature: "Contributions should be double-spaced".
-\usepackage{setspace}
-\newcommand*\patchAmsMathEnvironmentForLineno[1]{%
+\usepackage{setspace}\newcommand*\patchAmsMathEnvironmentForLineno[1]{%
   \expandafter\let\csname old#1\expandafter\endcsname\csname #1\endcsname
   \expandafter\let\csname oldend#1\expandafter\endcsname\csname end#1\endcsname
   \renewenvironment{#1}%
@@ -76,6 +79,7 @@
 %% ---- Measured-result macros exported from committed records ---
 \input{generated_results}
 \input{generated_disk_tier}
+\input{generated_threshold_sensitivity}
 
 %% ---- ORCID icon (optional) ------------------------------
 \usepackage{scalerel}
@@ -122,18 +126,24 @@
 %% the \abstract{...} definition above.
 \maketitle
 
-%% ---- Main text (Nature order: no Introduction heading; topical
-%% subheadings <= 40 characters; Discussion) ----------------------------
+%% ---- Main text (NCS order: Introduction without heading, Results with
+%% topical subheadings, Discussion without subheadings) ------------------
 \input{section/010_introduction}
 \input{section/025_results_ncs}
 \input{section/060_discussion}
 
-%% ---- Main references (Nature: after the main text, before Methods) ----
-\input{section/095_reference_nature.tex}
-
-%% ---- Methods, including Data and Code availability (Nature order) -----
+%% ---- Online Methods (NCS: after the Discussion) -----------------------
 %% Methods cite no additional references.
 \input{section/070_methods}
+
+%% ---- Availability statements (NCS: Data availability, then Code
+%% availability, both before the references) -----------------------------
+\input{section/080_data_availability.tex}
+\input{section/085_code_availability.tex}
+
+%% ---- References (last, as NCS numbers them after the Methods and the
+%% availability statements) ----------------------------------------------
+\input{section/095_reference_nature.tex}
 
 %% ---- End matter (Nature order) ----------------------------------------
 \input{section/090_ack.tex}

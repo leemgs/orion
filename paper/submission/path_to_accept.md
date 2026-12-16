@@ -1,19 +1,75 @@
-# Path to Accept — *Nature* (Article) 기준 통합 우선순위 TODO
+# Path to Accept — 투고 이력과 현재 기준 (Nature → Nature Communications → Nature Computational Science)
 
-> 투고처: **Nature 본지 (Article)**. 이 문서가 최상위 기준이며, Nature
-> Communications를 전제로 작성된 `nc_referee_report.md`,
-> `nc_external_referee_simulation.md`, `nc_revision_plan.md`,
-> `ncomms_compliance_report.md`, `reviewer_readiness_plan.md`는 **참고용
-> 이력**이다(실험 설계 세부는 여전히 유효). 원칙: 근거 없는 주장·결과를 만들지
-> 않는다. 텍스트·형식으로 해결 가능한 것은 즉시 반영했고, 실험이 필요한 것은
+> **현재 투고처: *Nature Computational Science* (Article, Traditional
+> subscription = 게재비 0원).** 아래 "2026-12-17 — Nature Computational
+> Science 전환" 절이 최신 기준이고, 그 뒤의 절들은 투고 이력(Nature 본지 →
+> Nature Communications → 현재)이다. 실험 설계·증거 범위에 관한 내용은
+> 이력 절에서도 그대로 유효하다. 원칙은 하나다: **근거 없는 주장·결과를 만들지
+> 않는다.** 텍스트·형식으로 해결 가능한 것은 즉시 반영했고, 실험이 필요한 것은
 > "저자 실행 필요"로 구분한다.
->
-> 형식 기준 출처: Nature formatting guide (nature.com/nature/for-authors/
-> formatting-guide), 2026-10 확인.
 
 ---
 
-## 2026-12-04 — Nature 본지 확정 후 엄격 리뷰와 Accept 필수 TODO
+## 2026-12-17 — Nature Computational Science 전환 (현재 기준)
+
+### 왜 여기인가
+- Nature Communications(NCOMMS-26-105117)는 **Gold OA만 가능**해 게재료가
+  발생하므로 2026-12-16 철회했다. Nature Computational Science는 하이브리드라
+  **Traditional subscription 경로를 고르면 APC 0원**(Gold OA는
+  £9,390/$12,850/€10,850)이다. 저자의 조건(채택 시 0원)을 만족한다.
+
+### 공식 가이드 확인 결과 (2026-12-17, nature.com/natcomputsci)
+Article 유형: 본문 **3,500단어 이하**(초록·Methods·참고문헌·그림설명 제외),
+초록 **150단어 이하·무인용**, 표시항목 **6개 이하**, 참고문헌 통상 **50개 이하**,
+구조는 **Introduction(제목 없음) → Results → Discussion → Online Methods**,
+Results·Methods는 주제형 소제목, Discussion은 소제목 금지,
+**Data availability** 필수, **Code availability는 그 다음·참고문헌 앞**에 별도
+섹션. 초기 투고는 형식 자유(PDF 허용). 생명과학용 Reporting Summary는 해당 없음.
+커스텀 코드가 핵심이면 코드 피어리뷰 대상이며 Zenodo/Code Ocean DOI와 OSI
+라이선스를 권장한다. AI 사용은 Methods에 공개(이미 반영).
+
+### 이번에 반영한 것 (근거 범위 안에서만)
+1. **초록 199 → 150단어**로 재작성(무인용 유지, 주장 범위 동일).
+2. **구조 전환**: `Results` 제목 추가, 주제 소제목을 subsection으로 내리고,
+   Data/Code availability를 Methods 밖 **별도 섹션**으로 분리해
+   Methods → Data → Code → References 순서로 재배치.
+3. **Methods에 "Assumptions of the bound" 신설**: 집계 용량, 단일 병목 링크,
+   정책 독립적 필수 트래픽, 허용된 동시성, 스텝 간 큐잉 없음 — 다섯 가정과
+   각각이 깨질 때 비율의 의미가 어떻게 달라지는지 명시.
+4. **θ_C 민감도 정량화(새 측정 없음)**: 커밋된 disk_tier 기록에서 두 세션을
+   θ_C ∈ {0.40…0.60}으로 재라벨링. 양 끝에서 세션당 16셀 중 2셀이
+   capacity↔I/O로 바뀌고 coordination 라벨은 불변, 연속 비율도 불변
+   (Supplementary Table 2). `code/experiments/threshold_sensitivity.py`가
+   `threshold_sensitivity.json`과 LaTeX 매크로를 생성.
+5. **Discussion 보강**: 좌표가 기계학습에 한정되지 않는다는 범위 진술(검증하지
+   않았음을 명시), 다섯 가정이 비율의 의미를 바꾸는 지점 명시.
+6. **자동 점검 교체**: `check_submission.py` 기본 기준을 `ncs`로 바꾸고
+   단어·초록·표시항목·참고문헌 한도와 **섹션 순서/Results 제목/Discussion
+   소제목 금지**를 검사.
+7. **문서·패키지 전환**: 커버레터(NCS판)·사전 문의서(NCS판)·NCS 준수 감사
+   신설, 이전 Nature/Nature Communications 문서는 "historical" 표시,
+   `code/README.md`의 legacy 시뮬레이션 절을 "증거 아님"으로 명시,
+   업로드 zip을 NCS판으로 재생성.
+
+### 저자 결정·작업 (제가 임의로 하면 안 되는 것)
+- **LICENSE 추가**(MIT/Apache-2.0 등): 저장소에 라이선스가 없어 기본 저작권
+  상태이고, NCS는 코드 재사용 가능한 공개를 기대한다. 선택은 저자 권한.
+- **게재 모델 선택**: 포털/수락 단계에서 Traditional subscription 선택.
+- Zenodo 등 영구 보관 DOI 확보 후 Data availability에 추가.
+- 포털 메타데이터(저자·소속·ORCID·CRediT·funding·competing interests) 최종 확인.
+
+### 남아 있는 과학적 한계 (텍스트로 해결 불가)
+- 가속기 측정 원시 이벤트 트레이스 미보존(R-D), 오버랩 예측 실패·비재현
+  (E3·E4), 합성 프로브·355M 모델·공유 VM 1대라는 증거 규모. NCS도 이 부분은
+  리뷰에서 문제 삼을 가능성이 높다. 아래 P0/P1 실험 항목이 그대로 유효하다.
+
+---
+
+## 2026-12-04 — Nature 본지 확정 후 엄격 리뷰와 Accept 필수 TODO (이력)
+
+> 투고 이력 메모: 이 절은 Nature 본지를 기준으로 작성된 뒤 Nature
+> Communications(2026-12-13)와 Nature Computational Science(2026-12-17)로
+> 투고처가 바뀌었다. 형식 수치(단어·쪽수)는 당시 기준이며 현재 기준은 위 절이다.
 
 ### 제목 판단: 변경하지 않음
 "Separating memory capacity from data movement in neural network inference"

@@ -1,5 +1,8 @@
 # 실증 보강 체크리스트 — Nature Communications 리뷰어 지적 방어
 
+> **Historical title (Nature Communications).** The evidence-strengthening items below still apply to the *Nature Computational Science* submission.
+
+
 목적: 원고의 형식·정직성은 갖춰졌으나 **실증(substance)** 이 약하다. 아래는
 "예상 리뷰어 지적 → 그것을 무력화하는 구체 작업" 매핑이다. 각 항목은 실제
 가속기 실험이 필요하며, 어시스턴트가 아니라 저자가 실행해야 한다.

@@ -15,6 +15,50 @@ $W$ and usable $C_{\mathrm{fast}}$, report the unthresholded ratios, and repeat
 categorical summaries under application-relevant residency cut-offs when the
 conclusion depends on the label.
 
+\subsection*{Assumptions of the bound}
+
+The lower bound and the two floors hold under five stated assumptions, and each
+can be violated by a real system in a direction that changes what the ratios
+mean rather than by invalidating the arithmetic.
+(i)~\emph{Aggregate fast-memory capacity}: the fast tier is treated as one pool,
+so capacity is a hard ceiling on residency. Partitioned caches, reserved
+fractions or other tenants reduce the usable share, which lowers the achievable
+$R_C$; a nominal (rather than usable) $C_{\mathrm{fast}}$ therefore reports an
+optimistic point, as for the processor measurements above.
+(ii)~\emph{A single limiting link}: $D$ is transferred over one link at the
+sustained bandwidth $B_{\mathrm{slow}}$. When traffic is split across several
+links or competes with other users, $D/B_{\mathrm{slow}}$ overestimates transfer
+time unless $B_{\mathrm{slow}}$ is measured under that load, which is why the
+reporting contract asks for achieved rather than peak bandwidth.
+(iii)~\emph{Compulsory traffic independent of policy}: $D$ and $D_{\mathrm{nr}}$
+are properties of the step and its placement, not of the scheduler. Caching,
+prefetching or compression change $D_{\mathrm{nr}}$, and scheduling changes how
+much of the transfer is hidden, but neither changes the compulsory volume.
+(iv)~\emph{Permitted concurrency}: the bound takes a maximum rather than a sum,
+which assumes that compute, memory service and transfer can in principle
+proceed concurrently. It therefore assumes nothing about the overlap a
+particular implementation achieves and cannot be violated by an implementation;
+an observation below the bound indicates that the separately timed services
+overestimated the true service times.
+(v)~\emph{No queueing between steps}: a step is analysed as an isolated service.
+With concurrent requests, observed latency also contains queueing and
+scheduling delay, which the bound does not model and which the residual above
+the bound absorbs.
+
+\subsection*{Sensitivity to the residency convention}
+
+Labels for both sessions of the two-tier experiment were recomputed at
+$\theta_C\in\{0.40,0.45,0.50,0.55,0.60\}$ from the committed records
+(\path{code/results/disk_tier/records.jsonl} and \path{records_run2.jsonl})
+with the released classifier. Each cell (batch size $\times$ pinned blocks) was
+summarised by the median $R_C$ and median $R_B$ over its runs, because compute
+and transfer are re-measured inside every run; $\theta_B$ stayed at its derived
+value of $1$. The recomputation performs no measurement and adds no data: it is
+reproduced by \path{code/experiments/threshold_sensitivity.py}, which writes
+\path{code/results/disk_tier/threshold_sensitivity.json} and the macros behind
+Supplementary Table~2. At every $\theta_C$ the three label counts sum to the
+16 cells of the grid.
+
 \subsection*{Pointer-chain capacity probe}
 
 The CPU probe allocates a NumPy array and constructs a seeded random
@@ -158,30 +202,11 @@ integrity of the work.
 
 The repository contains the CPU and two-tier decoding raw JSONL records,
 per-accelerator JSON summaries, machine-readable aggregate summaries, and the export scripts that
-generate Table~\ref{tab:accel}, Supplementary Table~1 and the numerical
+generate Table~\ref{tab:accel}, Supplementary Tables~1 and~2 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
 evidence. The accelerator summaries support only the proof-of-concept
 comparisons reported here and are not a substitute for raw event traces or
 independent hardware replication.
 
-\subsection*{Data availability}
-All data supporting the reported processor, accelerator and language-model
-measurements are included in the public repository at
-\url{https://github.com/leemgs/orion}, under \texttt{code/results/cpu\_probe/},
-\texttt{code/results/colab\_probe/} and \texttt{code/results/disk\_tier/}.
-These directories contain the raw JSONL records of the processor and
-language-model measurements and the machine-readable JSON summaries used in the
-text and tables; for the accelerators only per-point summaries exist, because
-the raw session outputs were not retained.
-
-\subsection*{Code availability}
-The analysis and measurement code is available at
-\url{https://github.com/leemgs/orion}. The \texttt{code/experiments/} directory
-contains the CPU probes, the analytical-figure generator, the optional
-CUDA/XLA measurement paths, the two-tier decoding harness and its analysis, and
-the preregistered analysis. Exact reproduction
-commands are provided in the README and Supplementary Information. A separately
-labelled simulated backend is supplied for software testing; simulated output
-is not used as evidence in this article.
 

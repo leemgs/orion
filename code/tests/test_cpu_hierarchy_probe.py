@@ -1,3 +1,4 @@
+import shutil
 import sys
 import unittest
 from pathlib import Path
@@ -16,6 +17,8 @@ from experiments.cpu_hierarchy_probe import (  # noqa: E402
 
 
 class CpuHierarchyProbeTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("cc") or shutil.which("gcc"),
+                         "no C compiler (cc/gcc) to build the pointer-chain kernel")
     def test_compiled_kernel_traverses_seeded_cycle(self):
         rng = np.random.default_rng(7)
         cycle = make_chase(4096, rng)

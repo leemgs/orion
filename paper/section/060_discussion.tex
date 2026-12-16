@@ -33,6 +33,15 @@ convention, and lets an independent reader recompute $(R_C,R_B)$ without the
 original latency trace. This reporting contract---not any single measured
 number---is the principal reusable output of the study.
 
+The coordinate is not specific to machine learning. It asks for a declared
+capacity of one fast tier, an active byte count, the compulsory bytes per step,
+an achieved bandwidth and compute timed without transfer; an out-of-core,
+staging or compression study in any computational discipline whose working set
+exceeds a memory tier can report the same five quantities, and
+Supplementary Table~2 shows how far a categorical summary moves with the single
+convention it contains. We have not tested such a transfer, and the evidence
+reported here remains confined to inference.
+
 \begin{table}[t]
 \centering
 \caption{\textbf{Minimal reporting contract for a hierarchical-memory operating
@@ -80,7 +89,11 @@ classifier tests. The standard deviations describe repeated trials on one
 machine and the accelerator ratios repeated windows within single runs; neither
 quantifies run-to-run or hardware-population uncertainty, and no causal
 inference is supported. The pointer-chain endpoints span several hierarchy
-transitions, so their ratio is not a universal effect size.
+transitions, so their ratio is not a universal effect size. The assumptions
+listed in Methods mark where the ratios stop meaning what their names suggest: a
+partitioned cache makes $C_{\mathrm{fast}}$ an upper bound, traffic split over
+several links breaks a single $B_{\mathrm{slow}}$, and concurrent requests add
+queueing that the bound does not contain.
 
 A decisive follow-up should preregister operating-point grids around
 $R_C=0.5$ and $R_B=1$, collect raw event traces on at least two accelerator

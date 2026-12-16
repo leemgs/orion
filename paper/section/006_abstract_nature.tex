@@ -1,25 +1,19 @@
-%% Abstract (Nature Communications Article): <= 200 words, no references,
+%% Abstract (Nature Computational Science Article): <= 150 words, unreferenced,
 %% aimed at readers outside the field. Every claim is bounded by the evidence
-%% in the main text. (A Nature summary paragraph would instead be bold and
-%% referenced; run check_submission.py --journal nature for those rules.)
+%% in the main text. check_submission.py enforces the 150-word limit.
 \abstract{%
 \setstretch{2}
-Running large neural networks depends less on arithmetic speed than on how
-efficiently data move between fast and slow memory, and inference accounts for
-much of the recurring cost and energy of deployed
-models. Techniques
-such as offloading, swapping, caching and compression relieve this pressure,
-yet their reported gains are hard to compare: the operating condition usually
-goes unreported, and common bandwidth measures reuse the latency they are meant
-to explain. Here we introduce a framework
-that describes an operating point with two independently measurable ratios: how much of the active data can reside in fast memory, and how long
-computation takes relative to the transfers it must hide. From a conservative
-bound on service time we derive two floors that no placement or scheduling
-policy can remove, and a minimal set of reported quantities that lets readers
-recompute both ratios. Probes on a processor, on accelerators
-from two vendors and on a language model decoding from disk show that the
-protocol is executable and latency rises in the predicted direction as
-residency falls. They do not show that the overlap ratio predicts the benefit of
-overlap; whether the framework predicts the fastest policy remains
-an open, preregistered test.
+Neural network inference is limited less by arithmetic speed than by how
+efficiently data move between fast and slow memory and accounts for much of the
+energy and cost of deployed models. Offloading, caching and compression relieve
+this pressure, yet gains are hard to compare: operating conditions are
+usually unreported and common bandwidth measures reuse the latency they should
+explain. We describe an operating point by two independently measurable ratios:
+how much active data resides in fast memory, and computation time relative to
+the transfers it must hide. A conservative service-time bound yields two floors
+that no placement or scheduling policy can remove, plus the quantities needed to
+recompute both ratios. Probes on a processor, three accelerators from two
+vendors and a disk-decoding language model show the protocol is executable and
+latency rises as residency falls; whether the overlap ratio predicts the benefit
+of overlap remains an open, preregistered test.
 }

@@ -1,5 +1,8 @@
 # Draft cover letter — *Nature*
 
+> **Historical — Nature target (before 2026-12-13).** The current target is *Nature Computational Science*; see `cover_letter.md`. Kept for reference only.
+
+
 Dear Editors,
 
 Please consider the manuscript "Separating memory capacity from data movement

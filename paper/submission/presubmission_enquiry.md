@@ -1,5 +1,8 @@
 # Draft presubmission enquiry — *Nature*
 
+> **Historical — Nature target (before 2026-12-13).** The current target is *Nature Computational Science*; see `presubmission_enquiry_ncs.md`. Kept for reference only.
+
+
 > Final text for the author to review and send. Check the current enquiry
 > procedure and word limit on the Nature website before sending. Nothing here
 > has been sent.

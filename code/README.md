@@ -3,7 +3,7 @@
 Reference implementation for:
 
 > **"Separating memory capacity from data movement in neural network inference"**  
-> Primary submission target: *Nature*
+> Primary submission target: *Nature Computational Science* (Article, traditional subscription route)
 
 This directory contains the Orion measurement framework and the scripts used to reproduce the manuscript's figures, tables, and regime-classification results. The code documentation follows the manuscript framing: ORION provides a measurement discipline for memory-bound inference -- two independently measurable ratios plus a reporting contract -- with proof-of-concept evidence, and it keeps a strict distinction between simulated reproduction and real-hardware measurements.
 
@@ -111,7 +111,31 @@ output must not be presented as empirical evidence. Exact numerical identity is
 not expected across hardware; the committed accelerator files contain per-point
 summaries, not raw device-event traces. No archive DOI is claimed.
 
-### Table 2 — Regime-dependent strategy inversion
+### The submitted manuscript's numbers (from committed records)
+
+```bash
+cd code
+python experiments/export_paper_results.py          # Table 1 + text macros
+python experiments/analyze_disk_tier.py \
+  results/disk_tier/records.jsonl results/disk_tier/records_run2.jsonl \
+  --summary results/disk_tier/summary_two_sessions.json
+python experiments/export_disk_tier.py                   # disk-tier macros
+python experiments/threshold_sensitivity.py --export  # Supplementary Table 2
+```
+
+Each command reads the committed JSON/JSONL records; none measures anything.
+
+### Legacy simulated analyses (software tests, not evidence)
+
+The scripts in this subsection were written for earlier drafts of the
+manuscript. They use `experiments/simulated_backend.py`, and the numbers they
+print are properties of that simulator, not measurements. The submitted
+manuscript reports none of them: it makes no claim about strategy inversion,
+workload generality or classifier accuracy, and it explicitly denies a sharp
+transition at θ_C = 0.5. Treat their output as a software test of the analysis
+pipeline only; do not cite it as a result.
+
+#### Table 2 — Regime-dependent strategy inversion
 
 ```bash
 cd code/
@@ -120,7 +144,7 @@ python experiments/reproduce_table2.py
 
 Expected output: FlexGen shows −24% in coordination-dominated regime but +8–12% in I/O-limited.
 
-### Table 3 — Workload generality (BLIP2 / RAG / YOLOv8)
+#### Table 3 — Workload generality (BLIP2 / RAG / YOLOv8)
 
 ```bash
 python experiments/reproduce_table3.py
@@ -146,7 +170,7 @@ python experiments/reproduce_figure2.py --save-csv
 #   results/figure2/fig2c_rb_sweep.csv
 ```
 
-### Table D.1 — Classifier ablation (Orion_HW vs Orion_Full)
+#### Table D.1 — Classifier ablation (Orion_HW vs Orion_Full)
 
 ```bash
 python experiments/reproduce_classifier_ablation.py
@@ -166,7 +190,10 @@ python experiments/run_regime_sweep.py --mode live --platform A100-80GB
 
 Output is written to `results/regime_sweep/`:
 - `sweep_XX.jsonl` — raw 10-second window records (Zenodo archive format)
-- `summary.json` — boundary estimates and sharpness coefficients
+- `summary.json` — per-sweep summaries of the simulator
+
+A simulated sweep can suggest where to measure; it cannot locate a boundary in
+real hardware, which is why the manuscript reports the measured grids instead.
 
 ---
 
@@ -387,7 +414,9 @@ print(f"Regime switches: {orc.metrics.n_regime_switches}")
 
 Raw measurement logs use JSONL format with one entry per timing window. The
 records supporting the submitted manuscript are committed under
-`results/cpu_probe/` and `results/colab_probe/`. No archive DOI has been
+`results/cpu_probe/`, `results/colab_probe/` and `results/disk_tier/` (the
+latter also holds `threshold_sensitivity.json`, the recomputed label counts of
+Supplementary Table 2). No archive DOI has been
 assigned; cite the exact repository commit during review and add a persistent
 archive identifier only after a deposit exists.
 
@@ -403,6 +432,12 @@ records = list(load_jsonl("path/to/sweep_00.jsonl"))
 ---
 
 ## Sharpness-coefficient API example
+
+This helper is not used in the submitted manuscript, which reports no
+functional-form assumption about how latency varies across θ_C and explicitly
+finds no discontinuity there; the values below are illustrative inputs, not
+measurements. `experiments/threshold_sensitivity.py` is the analysis behind
+Supplementary Table 2 and only recounts labels from committed records.
 
 ```python
 from orion.lower_bound import sharpness_coefficient
@@ -458,11 +493,11 @@ python experiments/reproduce_figure2.py --save-csv
 ## Citation
 
 ```bibtex
-@article{orion2026nature,
+@article{orion2026ncs,
   title   = {Separating memory capacity from data movement in neural
              network inference},
   author  = {Lim, Geunsik and others},
-  journal = {Nature (submitted)},
+  journal = {Nature Computational Science (submitted)},
   year    = {2026},
   note    = {Manuscript in preparation},
 }

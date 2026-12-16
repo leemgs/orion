@@ -1,9 +1,10 @@
 %% ============================================================
 %%  Supplementary Information — standalone document
-%%  Target journal: Nature
+%%  Target journal: Nature Computational Science (Article)
 %%  Build: pdflatex supplementary && bibtex supplementary
 %%         && pdflatex supplementary && pdflatex supplementary
-%%  Contents: derivation, data provenance, and reproduction instructions
+%%  Contents: derivation, assumptions, data provenance, sensitivity
+%%  recomputation, and reproduction instructions
 %%  (sourced from section/900_appendix.tex).
 %% ============================================================
 
@@ -25,6 +26,7 @@
 \usepackage{diagbox}
 \input{generated_results}
 \input{generated_disk_tier}
+\input{generated_threshold_sensitivity}
 
 %% ---- Supplementary numbering ------------------------------
 %% Sections appear as "Supplementary Note N"; tables as
@@ -48,8 +50,9 @@ movement in neural network inference''}
 
 \maketitle
 
-\noindent This document provides derivations, data provenance, reproduction
-commands, and the protocol boundary accompanying the main text.
+\noindent This document provides derivations, assumptions, data provenance,
+the threshold-sensitivity recomputation, reproduction commands, and the
+protocol boundary accompanying the main text.
 Equation numbers of the form (3) refer to the main text;
 equations numbered (S1), (S2), \ldots{} are internal to this document.
 

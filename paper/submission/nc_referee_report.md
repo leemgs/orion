@@ -1,5 +1,8 @@
 # Internal self-review — simulated *Nature Communications* referee report
 
+> **Historical — simulated for the Nature Communications target (withdrawn).** Still useful as a list of anticipated objections; the NCS-specific checklist is `ncs_compliance_report.md`.
+
+
 > Working document, **not for submission**. A pre-submission self-review written
 > in the voice of a Nature Communications referee, to anticipate the decision
 > and prioritise revisions. Companion to `reviewer_readiness_plan.md`.

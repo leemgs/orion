@@ -71,6 +71,42 @@ one (\DtOneETwoFrac\%) and missed in session two (\DtTwoETwoFrac\%); E3
 counts the points where overlap was measurably slower than synchronous
 streaming: \DtOneEFiveCount{} in session one and \DtTwoEFiveCount{} in session two.
 
+\subsection{Threshold sensitivity of the labels}
+
+The regime labels are a convention applied to continuous ratios. Supplementary
+Table~\ref{stab:threshold} recomputes them at five values of $\theta_C$ from the
+committed records of both two-tier sessions, with $\theta_B=1$ fixed, and counts
+how many of the 16 cells change label relative to $\theta_C=0.50$. At either end
+of the tested range, \SensChangedLow{} cells at $\theta_C=0.40$ and
+\SensChangedHigh{} at $\theta_C=0.60$ move between the capacity-limited and
+I/O-limited labels in each session; no cell enters or
+leaves the coordination-dominated label, and the continuous $R_C$ and $R_B$
+values do not depend on the convention. The recomputation is produced by
+\path{code/experiments/threshold_sensitivity.py} from
+\path{code/results/disk_tier/records.jsonl} and \path{records_run2.jsonl} and
+adds no measurement.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Sensitivity of the regime labels to the residency convention.}
+Labels recomputed from the committed records of the two-tier decoding sessions
+(16 cells each) at each $\theta_C$, with $\theta_B=1$ fixed. ``Reclassified''
+counts cells whose label differs from the label at $\theta_C=0.50$. The three
+counts in a row sum to 16. No measurement was made for this table.}
+\label{stab:threshold}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l*{8}{r}}
+\toprule
+& \multicolumn{4}{c}{Session 1} & \multicolumn{4}{c}{Session 2}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$\theta_C$ & capacity & I/O & coord. & reclassified & capacity & I/O & coord. & reclassified\\
+\midrule
+\SensTableBody
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Reproduction commands}
 From the repository root, the CPU measurements can be repeated with
 \begin{verbatim}

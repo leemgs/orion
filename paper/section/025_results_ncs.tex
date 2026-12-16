@@ -1,6 +1,9 @@
-%% Nature: topical subheadings (<= 40 characters), no "Results" heading.
-%% Technical detail lives in Methods.
-\section*{A two-ratio operating coordinate}
+%% Nature Computational Science Article: a "Results" section divided by topical
+%% subheadings; technical detail lives in the Online Methods.
+\section*{Results}
+\label{sec:results}
+
+\subsection*{A two-ratio operating coordinate}
 \label{sec:regime}
 
 We describe a hierarchical-memory operating point using
@@ -27,7 +30,14 @@ need not have capacity as its largest latency term, and continuous ratios with
 dimensional timings carry the evidence. The capacity boundary is a convention,
 not a critical point, whereas crossing $R_B=1$ changes the sign of the
 ideal-overlap remainder: for $R_B<1$, at least
-$T_{\mathrm{transfer}}-T_{\mathrm{comp}}$ cannot be hidden.
+$T_{\mathrm{transfer}}-T_{\mathrm{comp}}$ cannot be hidden. Because the
+residency convention is arbitrary, we recomputed the labels of both two-tier
+sessions from the committed records at $\SensThetaLow\leq\theta_C\leq
+\SensThetaHigh$ (Methods): at either end of that range \SensChangedLow{} of
+\SensCells{} cells change label in each session, always between the
+capacity-limited and I/O-limited labels, no cell enters or leaves the
+coordination-dominated label, and the continuous ratios are unchanged
+(Supplementary Table~2).
 
 \begin{figure}[t]
 \centering
@@ -39,7 +49,7 @@ same constants as the released classifier and contains no empirical data.}
 \label{fig:regime_map}
 \end{figure}
 
-\section*{Irreducible costs and predictions}
+\subsection*{Irreducible costs and predictions}
 \label{sec:model}
 
 For accounting purposes, define non-overlapping critical-path contributions so
@@ -114,7 +124,7 @@ equal $(R_C,R_B)$ does not imply equal latency, and this non-identifiability
 defines the residual phenomena that must be measured rather than attributed to
 capacity or bandwidth.
 
-\section*{Residency effects on a processor}
+\subsection*{Residency effects on a processor}
 \label{sec:experiments}
 
 We evaluated working-set sensitivity on an Intel Xeon Platinum 8370C processor
@@ -134,7 +144,7 @@ layered-matrix harness run on a CPU gave the same residency direction
 (Methods).
 
 
-\section*{Residency and overlap on accelerators}
+\subsection*{Residency and overlap on accelerators}
 \label{sec:gpu}
 
 We ran the layered program on \NumAccel{} accelerators of distinct
@@ -176,7 +186,7 @@ device-dependent and not predicted.}
 \input{generated_accel_table.tex}
 \end{table}
 
-\section*{Two-tier decoding of a language model}
+\subsection*{Two-tier decoding of a language model}
 \label{sec:disk_tier}
 
 To test the predictions on a real model rather than synthetic layer stacks, we

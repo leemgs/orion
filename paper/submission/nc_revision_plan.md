@@ -1,5 +1,8 @@
 # Nature Communications — staged preregistered revision plan
 
+> **Historical — revision plan written for the Nature Communications target (withdrawn).** The experiment plan remains valid; the current target is *Nature Computational Science*.
+
+
 This plan converts the current proof-of-concept into a manuscript that can
 support significant, general conclusions. It is the plan referenced in the
 cover letter. Each stage names (a) the experiment, (b) the reviewer concern it

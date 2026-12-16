@@ -10,8 +10,10 @@ limited to synthetic proof-of-concept measurements on one CPU and three
 accelerators of two vendors. It does not establish population-level accelerator
 generality, policy rankings, or sharp regime transitions.
 
-Target journal: **Nature** (Article). See [paper/README.md](paper/README.md)
-for the build, evidence boundary, and final author checks.
+Target journal: **Nature Computational Science** (Article, traditional
+subscription route: no article processing charge). See
+[paper/README.md](paper/README.md) for the build, evidence boundary, and final
+author checks.
 
 ---
 

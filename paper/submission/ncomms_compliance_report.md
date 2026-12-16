@@ -1,5 +1,8 @@
 # Nature Communications pre-submission audit
 
+> **Historical — Nature Communications audit (withdrawn submission).** The current target is *Nature Computational Science*; see `ncs_compliance_report.md`.
+
+
 ## Scientific reporting
 
 - The title and abstract state the limited contribution: an analytical

@@ -1,5 +1,8 @@
 # External referee simulation — *Nature Communications*
 
+> **Historical — external referee simulation for the Nature Communications target (withdrawn).** The objections it records still apply; see `ncs_compliance_report.md` for the current target.
+
+
 > Working document, **not for submission**. A simulated three-referee panel plus
 > handling-editor summary, written to anticipate the decision and prioritise the
 > revision that would actually move the manuscript across the acceptance bar.
