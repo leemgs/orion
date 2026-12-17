@@ -58,10 +58,11 @@ and citations, and every cited key printed.
 
 ## Journal-specific items for the corresponding author
 
-1. **Licence.** The repository has no LICENSE file. Nature Portfolio expects
-   released code to be reusable and recommends an OSI-approved licence; without
-   one, default copyright restricts reuse. The choice (MIT, Apache-2.0, …) is the
-   author's, and it should be made before or at submission.
+1. **Licence.** The repository carried no LICENSE file when this audit began; an
+   MIT licence was added in commit `614df74` and the **Code availability**
+   statement now names it. Nature Portfolio requires the licence of use to be
+   described in the Code availability statement, so keep the two in step if the
+   licence changes.
 2. **Code peer review.** Custom code is central to the claims, so the journal may
    send the Software submission checklist before review; the repository URL and
    reproduction commands are ready for that.

@@ -83,11 +83,11 @@ pip install deepspeed>=0.14
 import sys; sys.path.insert(0, 'code')
 from orion import from_hardware_model, A100_80GB, LLAMA3_8B
 
-# Reproduce paper worked example (Introduction):
+# Library usage example (illustrative inputs, not a value reported in the paper):
 # Llama-3 8B at batch=8 on 80 GB HBM server
 op = from_hardware_model(A100_80GB, LLAMA3_8B, t_comp_s=0.120, d_bytes=1.2e9)
-print(f"R_C = {op.r_c:.2f}   (paper: 1.91)")  # 1.92
-print(f"R_B = {op.r_b:.2f}   (paper: 1.61)")  # 1.61
+print(f"R_C = {op.r_c:.2f}")   # 1.92
+print(f"R_B = {op.r_b:.2f}")   # 1.61
 print(f"Regime: {op.regime.name}")              # COORDINATION_DOMINATED
 ```
 
@@ -98,7 +98,7 @@ print(f"Regime: {op.regime.name}")              # COORDINATION_DOMINATED
 Two scripts perform **real** measurements (wall-clock / CUDA-event timing, nothing synthesised):
 
 - `experiments/colab_regime_measurement.py` — varies R_C (residency) and R_B (overlap) on real hardware; auto-detects a CUDA GPU, a TPU (via XLA), or a CPU. Measured on **three accelerators of two vendors** — NVIDIA Tesla T4 (2.83× capacity crossover; its sweep spans θ_B=1), NVIDIA A100 (1.35×), and Google TPU v5e (1.23×) — see [`results/colab_probe/README.md`](results/colab_probe/README.md). The residency direction is descriptively consistent on all three; magnitudes are device-dependent and not predicted. Spanning θ_B=1 demonstrates reachability, not independent validation of a classification defined by that threshold.
-- `experiments/cpu_hierarchy_probe.py` — pointer-chasing latency sweep over this machine's real cache hierarchy (L2/L3/DRAM); measures a **2.20×** cache-resident→DRAM-bound crossover (see [`results/cpu_probe/README.md`](results/cpu_probe/README.md)).
+- `experiments/cpu_hierarchy_probe.py` — pointer-chasing latency sweep over this machine's real cache hierarchy (L2/L3/DRAM); mean dependent-load latency rises from **6.8 ns at 0.5 MiB to 169.7 ns at 256 MiB**, non-monotonically in between (see [`results/cpu_probe/README.md`](results/cpu_probe/README.md)).
 
 Together they are small, qualitative confirmations of the capacity crossover;
 they do **not** substitute a preregistered, replicated accelerator campaign.

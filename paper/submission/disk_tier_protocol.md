@@ -31,7 +31,7 @@ that is independent of the regime labels.
   not depend on cache values).
 - Operating point: batch size moves `T_comp` (compute grows with the batch; the
   streamed bytes do not); the number of pinned blocks moves `R_C` and `D`.
-- Definitions follow the reporting contract (Table 3): `W` = all weights + KV;
+- Definitions follow the reporting contract (Table 2): `W` = all weights + KV;
   `C_fast` = embeddings + pinned blocks + KV; `R_C = C_fast / W`;
   `T_comp` = step time with every block resident; `T_transfer` = isolated read of
   exactly the streamed blocks; `R_B = T_comp / T_transfer`. `T_comp` and

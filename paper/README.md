@@ -156,10 +156,10 @@ Before uploading to the journal portal:
    author metadata.
 3. Verify the title, author name, ORCID, affiliation, email, contributions,
    acknowledgements, and competing-interest declaration.
-4. **Add an open-source licence** to the repository (OSI-approved, e.g. MIT or
-   Apache-2.0). Nature Computational Science expects released code to be
-   reusable, and without a licence the default is all rights reserved. The
-   choice is the author's.
+4. **Licence** — done: `LICENSE` (MIT, © 2026 Geunsik Lim) is in the repository
+   root and the Code availability statement names it. Nature Computational
+   Science expects released code to be reusable; revisit only if the licence
+   changes.
 5. Confirm current article-type, formatting, data-repository, and reporting
    requirements in the live submission portal.
 6. Select the **traditional subscription** publishing route at acceptance (no
