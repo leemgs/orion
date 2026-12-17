@@ -34,11 +34,11 @@ code/
 ├── experiments/
 │   ├── simulated_backend.py    #   CPU-only synthetic backend for offline reproduction
 │   ├── run_regime_sweep.py     #   Full R_C / R_B probing sweep (→ JSONL logs)
-│   ├── reproduce_table2.py     #   Table 2: regime-dependent strategy inversion
-│   ├── reproduce_table3.py     #   Table 3: workload generality (BLIP2/RAG/YOLOv8)
-│   ├── reproduce_figure2.py    #   Figure 2: regime map + latency decomposition
-│   ├── reproduce_regime_map.py #   analytical regime-map asset (no empirical data)
-│   └── reproduce_classifier_ablation.py  # Table D.1: Orion_HW vs Orion_Full
+│   ├── reproduce_table2.py     #   (legacy simulator) strategy inversion, not a manuscript table
+│   ├── reproduce_table3.py     #   (legacy simulator) workload generality, not a manuscript table
+│   ├── reproduce_figure2.py    #   (legacy simulator) regime map + decomposition, not the manuscript figure
+│   ├── reproduce_regime_map.py #   manuscript Fig. 1: analytical regime map (no empirical data)
+│   └── reproduce_classifier_ablation.py  # (legacy simulator) Orion_HW vs Orion_Full
 ├── utils/
 │   ├── stats.py                #   Bootstrap CI, Wilcoxon test, SweepStats
 │   └── logging.py              #   JSONL record writer/reader
@@ -115,15 +115,18 @@ summaries, not raw device-event traces. No archive DOI is claimed.
 
 ```bash
 cd code
-python experiments/export_paper_results.py          # Table 1 + text macros
+python experiments/export_paper_results.py          # Table 1, Supplementary Tables 1 and 3, text macros
 python experiments/analyze_disk_tier.py \
   results/disk_tier/records.jsonl results/disk_tier/records_run2.jsonl \
   --summary results/disk_tier/summary_two_sessions.json
-python experiments/export_disk_tier.py                   # disk-tier macros
+python experiments/export_disk_tier.py                   # Fig. 2 + disk-tier macros
 python experiments/threshold_sensitivity.py --export  # Supplementary Table 2
 ```
 
 Each command reads the committed JSON/JSONL records; none measures anything.
+`README.md` at the repository root maps each of these commands to the output it
+produces, with run times, in the form the Nature Portfolio code and software
+checklist asks for.
 
 ### Legacy simulated analyses (software tests, not evidence)
 
@@ -296,7 +299,8 @@ For Llama-3 8B on an A100, batch=8/seq=2048 does **not** — batch=1/seq=512 doe
 
 ### Correction to R_B (θ_B = 1.0, not 0.40)
 
-`config.THETA_B` is 1.0. Some manuscript results still use 0.40. The change is not a
+`config.THETA_B` is 1.0 and the submitted manuscript uses θ_B = 1.0 throughout;
+the superseded value 0.40 survives only in this repository's history. The change is not a
 recalibration; the old definition was not well posed.
 
 The paper defines R_B = B_slow·Δt/D with Δt the **step duration**. Steady state

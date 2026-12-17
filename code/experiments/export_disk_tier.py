@@ -84,8 +84,15 @@ def figure(sessions: dict, summary: dict, out: Path) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 8, "axes.linewidth": 0.8, "font.family": "DejaVu Sans"})
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw={"wspace": 0.32})
+    # Drawn at (very nearly) the printed size -- one \textwidth = 372 pt =
+    # 5.17 in -- so the type sizes below are the sizes the reader sees.
+    # Nature Computational Science asks for 5-7 pt lettering after reduction:
+    # labels 6.5 pt, ticks 6 pt, legend 5.8 pt at this scale.
+    plt.rcParams.update({"font.size": 6.5, "axes.labelsize": 6.5,
+                         "xtick.labelsize": 6.0, "ytick.labelsize": 6.0,
+                         "axes.linewidth": 0.8, "font.family": "DejaVu Sans",
+                         "legend.fontsize": 5.8})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(5.72, 2.53), gridspec_kw={"wspace": 0.34})
 
     # a: latency per step vs residency, session 1 (session 2 is the same within noise)
     series = defaultdict(lambda: defaultdict(list))
@@ -105,8 +112,8 @@ def figure(sessions: dict, summary: dict, out: Path) -> None:
     handles += [plt.Line2D([], [], color="0.2", ls="-", marker="o", ms=3, lw=1.1, label="sync"),
                 plt.Line2D([], [], color="0.2", ls="--", marker="s", ms=3, lw=1.1, label="overlap")]
     a.set_yticks([0.1, 0.2, 0.5, 1.0]); a.set_yticklabels(["0.1", "0.2", "0.5", "1"])
-    a.legend(handles=handles, frameon=False, fontsize=6.5, ncol=2, loc="lower left")
-    a.text(-0.2, 1.02, "a", transform=a.transAxes, fontweight="bold", fontsize=10)
+    a.legend(handles=handles, frameon=False, fontsize=5.8, ncol=2, loc="lower left")
+    a.text(-0.18, 1.02, "a", transform=a.transAxes, fontweight="bold", fontsize=8)
 
     # b: speed-up of overlap vs R_B, both sessions, against the ideal-overlap prediction
     grid = np.logspace(-1.3, 0.9, 200)
@@ -123,12 +130,14 @@ def figure(sessions: dict, summary: dict, out: Path) -> None:
     b.legend(handles=[plt.Line2D([], [], color="0.2", lw=1.2, label="predicted"),
                       plt.Line2D([], [], color="0.2", marker="o", ls="", ms=3.6, label="session 1"),
                       plt.Line2D([], [], color="0.2", marker="^", ls="", ms=3.6, mfc="white", label="session 2")],
-             frameon=False, fontsize=6.5, loc="upper left")
-    b.text(-0.2, 1.02, "b", transform=b.transAxes, fontweight="bold", fontsize=10)
+             frameon=False, fontsize=5.8, loc="upper left")
+    b.text(-0.18, 1.02, "b", transform=b.transAxes, fontweight="bold", fontsize=8)
     for ax in (a, b):
         ax.spines[["top", "right"]].set_visible(False)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=300, bbox_inches="tight")
+    # 400 dpi: the canvas is ~5.07 in wide and is placed at \textwidth
+    # (5.15 in), so 300 dpi would fall just under the 300 dpi Nature asks for.
+    fig.savefig(out, dpi=400, bbox_inches="tight")
 
 
 def read_jsonl(path: Path) -> list[dict]:

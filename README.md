@@ -34,6 +34,106 @@ The repository is organized into three areas for easier maintenance.
 - **Paper build instructions, submission strategy, and journal priorities** → [paper/README.md](paper/README.md)
 - **Result reproduction and code usage** → [code/README.md](code/README.md)
 
+## Reviewer guide: code and software checklist
+
+This section answers, in the order of the Nature Portfolio *Code and Software
+Submission Checklist*, the four items that checklist asks a README to cover.
+Every command below reads the committed records or the released code; none
+needs network access.
+
+### 1. System requirements
+
+| Item | Requirement |
+|---|---|
+| Operating system | Linux (tested: Ubuntu 24.04 in CI, and a KVM guest with a 6.18 kernel). The CPU and analysis paths use only POSIX file I/O and are expected to work on macOS and Windows; the `O_DIRECT` two-tier harness is Linux-specific. |
+| Python | ≥ 3.9; tested with 3.11.18 and 3.12.13 |
+| Python packages (`code/requirements.txt`) | numpy ≥ 1.24 (tested 2.4.6, 2.5.2), scipy ≥ 1.11, matplotlib ≥ 3.8 (figures), pytest ≥ 7.4 (tests) |
+| Compiler | a C11 compiler available as `cc` for the pointer-chain kernel (tested GCC 13.3) |
+| LaTeX (only to rebuild the PDFs) | `pdflatex` and `bibtex` with booktabs, tabularx, lineno, natbib, tikz (TinyTeX is enough) |
+| Non-standard hardware | none for the analysis, the figures or the tests. Re-measuring the accelerators needs a CUDA 12.x device (PyTorch ≥ 2.4 — see `code/requirements.txt` for the pinned set) or a TPU with `torch_xla`; `pynvml` and Nsight Compute are needed only for live HBM counters. The GPT-2 medium weights used by the two-tier experiment are a standard public download and are not shipped here. |
+| Disk | < 100 MB for the repository and its records; about 1.5 GB if the two-tier experiment is re-measured (model weights plus block files) |
+
+### 2. Installation guide
+
+```bash
+git clone https://github.com/leemgs/orion.git
+cd orion/code
+pip install numpy scipy matplotlib pytest      # or: pip install -e ".[plot]"
+python -m pytest tests -q                      # optional, 10 s, 50 passed
+```
+
+Typical install time on a normal desktop computer: under two minutes with a warm
+pip cache, since nothing is compiled; add TeX Live only if the PDFs are rebuilt.
+
+### 3. Demo
+
+Run the analysis of the two committed two-tier sessions and print its criteria:
+
+```bash
+cd code
+python experiments/analyze_disk_tier.py \
+  results/disk_tier/records.jsonl results/disk_tier/records_run2.jsonl \
+  --summary results/disk_tier/summary_two_sessions.json
+```
+
+Expected output: the JSON summary of criteria E1–E5 for both sessions, ending
+with `"criteria_passed"` showing `E1: [true, true]`, `E2: [true, false]`,
+`E3: [false, false]`, `E4: [false, false]` — the supported residency prediction
+and the unsupported overlap prediction reported in the paper. Expected run
+time: about 3 s on a normal desktop computer.
+
+A second, self-contained demo regenerates the analytical regime map (Fig. 1)
+from the released constants and needs no data:
+
+```bash
+python experiments/reproduce_regime_map.py --output /tmp/regime_map.png
+```
+
+Expected output: one line, `wrote /tmp/regime_map.png`, in about 1 s.
+
+### 4. Instructions for use
+
+Each number, table and figure in the article is regenerated from the committed
+records by one command (all paths from the repository root):
+
+| Output | Command | Run time |
+|---|---|---|
+| Table 1 (accelerator comparison) and the macros quoted in the text | `python code/experiments/export_paper_results.py` | < 1 s |
+| Table 2 (reporting contract) | typeset directly in `paper/section/060_discussion.tex` | — |
+| Fig. 1 (analytical regime map) | `python code/experiments/reproduce_regime_map.py` | ~1 s |
+| Fig. 2 and the two-tier macros | `python code/experiments/export_disk_tier.py` (after `analyze_disk_tier.py`, above) | ~1 s |
+| Supplementary Table 2 (threshold sensitivity) | `python code/experiments/threshold_sensitivity.py --export` | < 1 s |
+| Supplementary Table 1 (processor points) | `python code/experiments/export_paper_results.py` | < 1 s |
+| Supplementary Table 3 (per-point accelerator values) | `python code/experiments/export_paper_results.py` | < 1 s |
+| Both PDFs | `cd paper && ./run.sh` (needs LaTeX) | ~40 s |
+
+Re-measuring instead of re-analysing:
+
+```bash
+python code/experiments/cpu_hierarchy_probe.py --c-fast-mib 48   # pointer chain, one CPU
+python code/experiments/colab_regime_measurement.py     # auto-detects CUDA / TPU / CPU
+```
+
+The first command re-measures the processor over 14 working sets with seven
+trials each; its run time is machine-dependent (several minutes on a shared
+virtual machine), it needs a C11 compiler as `cc`, and `--c-fast-mib` supplies
+the fast-tier size when the Linux sysfs entry is unavailable. Both commands
+write new JSON records; exact numbers are machine-dependent, and the two-tier
+decoding harness needs the GPT-2 medium weights (see
+`code/results/disk_tier/README.md`).
+
+### Additional information
+
+- **Licence**: MIT (`LICENSE`), an OSI-approved licence.
+- **Repository and version**: https://github.com/leemgs/orion, tag
+  `ncs-review-2026-12-17` for the version accompanying the manuscript. No
+  archive DOI is claimed at submission.
+- **Description of the code's functionality**: the Online Methods and
+  `code/README.md` give the algorithm; the ratio and labelling definitions in
+the text are the ones `code/orion/ratios.py` implements, and the bound is
+  `code/orion/lower_bound.py`.
+
+
 ## Current submission state
 
 The review package is evidence-aligned: the manuscript reports the committed
@@ -45,10 +145,12 @@ hardware replicates.
 
 The target is *Nature Computational Science* (Article, traditional
 subscription route). The verified format is within the journal limits:
-2,610 body words (≤ 3,500, excluding abstract, Methods, references and
+2,950 body words (≤ 3,500, excluding abstract, Methods, references and
 legends), a 150-word unreferenced abstract (≤ 150), 4 display items (≤ 6) and
-46 references (guideline ≤ 50). The built review package is the 27-page
-`paper/main.pdf` and the 4-page `paper/supplementary.pdf`.
+46 references (guideline ≤ 50). The built review package is the 28-page
+`paper/main.pdf` and the 5-page `paper/supplementary.pdf`, whose lettering is
+set to 6-7 pt at the printed size of both figures (Nature Computational Science
+asks for 5-7 pt).
 
 Run the release checks from the repository root:
 

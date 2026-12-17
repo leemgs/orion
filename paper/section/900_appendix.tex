@@ -146,3 +146,31 @@ campaign. Such a campaign should retain raw device-event timestamps, software
 versions, accelerator identifiers, warm-up policy, excluded-window reasons, and
 every prespecified operating point, and should enlarge the per-step workload so
 that per-op timing is not dominated by launch overhead on fast devices.
+
+\subsection{Per-point accelerator measurements}
+
+Table~\ref{stab:accel_points} lists every point of the residency sweep on the
+three accelerators, as stored in \path{accel_tesla-t4.json},
+\path{accel_a100.json} and \path{accel_tpu-xla.json}. The endpoint values of
+Table~1 in the main text are the arithmetic mean of the five capacity-limited
+points ($R_C<0.5$) and the single fully resident point ($R_C=1$); $R_B$ is not
+recorded at full residency because no compulsory transfer remains. The table
+therefore lets a reader reconstruct Table~1, the per-point range quoted in the
+Results and the alternative ratio against the fastest measured point, without
+the per-window records that were not retained. The values are copied from the
+JSON files by \path{code/experiments/export_paper_results.py} and are not
+typed by hand.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Per-point accelerator measurements.} Residency sweep of the
+layered-matrix probe ($d=2048$, 24 layers, batch 8, ten timing windows) on three
+accelerators, with the regime label produced by the released classifier
+($\theta_C=0.5$, $\theta_B=1$). $T$ is the mean per-step latency recorded for
+the point. These are per-point means; per-window raw records from the
+accelerator sessions were not retained (Methods).}
+\label{stab:accel_points}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{generated_accel_points}
+\end{table}

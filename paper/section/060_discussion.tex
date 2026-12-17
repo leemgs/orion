@@ -24,6 +24,18 @@ offloading, compression, scheduling and memory-pooling studies. Whether it
 predicts application outcomes is a hypothesis for production workloads, not a
 result of the present probes.
 
+A preregistered failure is more informative here than a marginal confirmation.
+It bounds what the coordinate can be used for: knowing that an exposed interval
+exists does not say whether a given implementation can hide the remainder, and in
+our decoding test the residual changed between sessions at identical
+configuration and sustained bandwidth. The reporting contract's separately
+timed $T_{\mathrm{comp}}$ and $T_{\mathrm{transfer}}$ fields are what makes
+that residual visible, so $R_B$ is best read as a floor-generating diagnostic
+and the achieved overlap should be measured rather than assumed. The framework
+would be contradicted, rather than merely qualified, by a measured
+configuration in which residency stops governing latency while compulsory
+traffic is unchanged, or a policy benefit that neither floor can bound.
+
 The analysis supports one practical conclusion: capacity and transfer pressure
 should not be inferred from latency alone. A defensible comparison should report
 the minimal field set in Table~\ref{tab:contract}, which fixes the denominator
@@ -35,9 +47,10 @@ number---is the principal reusable output of the study.
 
 The coordinate is not specific to machine learning. It asks for a declared
 capacity of one fast tier, an active byte count, the compulsory bytes per step,
-an achieved bandwidth and compute timed without transfer; an out-of-core,
-staging or compression study in any computational discipline whose working set
-exceeds a memory tier can report the same five quantities, and
+an achieved bandwidth and compute timed without transfer; an out-of-core sparse
+solver, a staging pipeline for simulation output, a compressed checkpoint reader
+or any other computational study whose working set exceeds a memory tier can
+report the same five quantities, and
 Supplementary Table~2 shows how far a categorical summary moves with the single
 convention it contains. We have not tested such a transfer, and the evidence
 reported here remains confined to inference.

@@ -13,6 +13,7 @@ sources by `build_package.py` (run `paper/run.sh` first). Upload checklist:
 |---|---|
 | `cover_letter.md` | Cover letter for *Nature Computational Science* (importance, fit for its readership, related-work and prior-discussion statements, publishing route). |
 | `ncs_compliance_report.md` | Pre-submission audit against the verified NCS Article rules. |
+| `CODE_SOFTWARE_CHECKLIST_GUIDE.md` | Answer sheet for the journal's Code and Software Submission Checklist (system requirements, installation, demo with run time, reproduction, licence, repository/tag). |
 | `presubmission_enquiry_ncs.md` | Optional enquiry text (nothing sent). |
 | `path_to_accept.md` | Top section is the current state and the author's remaining decisions; the rest is submission history. |
 | `build_package.py` | Rebuilds both upload archives from the built PDFs, the cover letter and the figures. |

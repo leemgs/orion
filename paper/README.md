@@ -20,7 +20,7 @@ From `nature.com/natcomputsci/content`, `.../submission-guidelines`,
 
 | Item | Nature Computational Science, Article | This manuscript |
 |---|---|---|
-| Main text | ≤ 3,500 words, excluding abstract, Methods, references, figure legends | ~2,600 words |
+| Main text | ≤ 3,500 words, excluding abstract, Methods, references, figure legends | 2,941 words |
 | Abstract | ≤ 150 words, unreferenced | 150 words |
 | Display items | ≤ 6 figures and/or tables | 4 |
 | Structure | Introduction (no heading) → Results → Discussion → Online Methods; topical subheadings in Results and Methods; none in the Discussion | as required |
@@ -48,6 +48,16 @@ order; it fails if any of them drifts.
   threshold-sensitivity table and reproduction instructions.
 - `figures/orion_regime_map.png` — analytical, not empirical, regime map.
 - `figures/orion_disk_tier.png` — two-tier decoding results.
+
+Both figures are drawn at (very nearly) their printed width — 0.95`\textwidth`
+and `\textwidth` — so their type is 6–7 pt in the PDF, inside the 5–7 pt range
+Nature Computational Science asks for. Regenerate them with
+`code/experiments/reproduce_regime_map.py` and
+`code/experiments/export_disk_tier.py`; do not rescale either PNG in LaTeX, or
+the lettering leaves that range.
+- `generated_accel_points.tex` — per-point accelerator values, the body of
+  Supplementary Table 3, exported from the committed JSON summaries so that
+  Table 1 can be reconstructed without the raw session outputs.
 - `generated_*.tex` — numerical macros and table bodies exported from the
   committed records (never hand-edited).
 - `check_submission.py` — journal-rule and structure audit (default target
@@ -73,8 +83,10 @@ A DOI the registry reports as not registered fails the build; an unreachable
 registry is only a warning. Built PDFs and LaTeX logs are uploaded as the
 `manuscript-pdfs` artifact.
 - `submission/` — reconciliation, pre-submission audit for the current target
-  (`ncs_compliance_report.md`), the NCS cover letter (`cover_letter.md`) and
-  presubmission enquiry (`presubmission_enquiry_ncs.md`), the simulated referee
+  (`ncs_compliance_report.md`), the NCS cover letter (`cover_letter.md`), the
+  pre-submission enquiry (`presubmission_enquiry_ncs.md`), the fill-in answer
+  sheet for the journal's Code and Software Submission Checklist
+  (`CODE_SOFTWARE_CHECKLIST_GUIDE.md`), the simulated referee
   panel, the disk-tier protocol, and the preregistration for the decisive
   confirmatory experiment (`preregistration.md`). Documents whose names contain
   `nc_`/`ncomms`/`_nature` describe the earlier Nature Communications and

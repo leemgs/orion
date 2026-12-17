@@ -11,7 +11,7 @@ publishing options, editorial policies, reporting standards) on the date above.
 
 | Requirement | Limit | Manuscript |
 |---|---|---|
-| Main text (no abstract/Methods/references/legends) | ≤ 3,500 words | 2,610 words |
+| Main text (no abstract/Methods/references/legends) | ≤ 3,500 words | 2,950 words |
 | Abstract | ≤ 150 words, unreferenced | 150 words, no citations |
 | Display items | ≤ 6 | 4 (Fig. 1, Table 1, Fig. 2, Table 2) |
 | References | ~≤ 50 | 46 |
@@ -23,11 +23,36 @@ publishing options, editorial policies, reporting standards) on the date above.
 `python paper/check_build.py` reports 0 overfull boxes, 0 undefined references
 and citations, and every cited key printed.
 
+Figure lettering is inside the 5–7 pt range Nature Computational Science asks
+for: both figures are drawn at their printed width (Fig. 1, 0.95`\textwidth`
+= 352 pt in the PDF; Fig. 2, `\textwidth` = 371 pt), with labels at 7.0 and
+6.6 pt and tick/legend text at 6.0 and 6.1/5.9 pt respectively. Rescaling either
+PNG in LaTeX would move that lettering out of range.
+
 ## Scientific reporting
 
 - The title and abstract state the limited contribution: an analytical
   formulation and a CPU-and-multi-accelerator proof of concept. The abstract
   carries no numbers that the text does not report.
+- The Results now state, for each of the two predictions, which test beds
+  support it and which do not: the residency prediction holds in direction on
+  the processor, on all three accelerators and in both decoding sessions, while
+  the overlap prediction failed and did not reproduce. The two are reported
+  separately and not averaged.
+- The failed overlap prediction is localised: the additive prediction for
+  synchronous streaming was accurate to 6% and 5%, so the residency coordinate
+  and the separately timed services behaved as specified; what did not hold was
+  the assumption that double buffering attains the ideal-overlap maximum. The
+  Discussion states what would falsify the framework rather than merely qualify
+  it.
+- The accelerator comparison no longer rests on averaged endpoints: every one of
+  the fifteen capacity-limited points exceeded the fully resident run
+  (1.06–4.13×), and replacing the anomalous resident point with the fastest
+  measured point leaves the direction unchanged (1.52–2.83×). Both quantities
+  are generated from the committed JSON, not typed.
+- Supplementary Table 3 lists all 31 residency-sweep points of the three
+  accelerators, so Table 1 can be reconstructed without the raw session outputs
+  that were not retained.
 - The Methods give trial counts, grids, timing procedures, seeds, summaries, the
   software versions of each run, and the absence of hypothesis testing. They also
   state the **five assumptions** behind the bound and say what each one changes
@@ -63,9 +88,16 @@ and citations, and every cited key printed.
    statement now names it. Nature Portfolio requires the licence of use to be
    described in the Code availability statement, so keep the two in step if the
    licence changes.
-2. **Code peer review.** Custom code is central to the claims, so the journal may
-   send the Software submission checklist before review; the repository URL and
-   reproduction commands are ready for that.
+2. **Code peer review.** Custom code is central to the claims, so the journal
+   will send the Software submission checklist before review. The answer sheet is
+   `CODE_SOFTWARE_CHECKLIST_GUIDE.md`; the repository README now carries the four
+   items the checklist asks a README to contain (system requirements,
+   installation, demo with expected output and run time, reproduction
+   instructions with run times).
+3. **Version of record.** The Data availability statement names the repository
+   tag `ncs-review-2026-12-17` in place of an archive DOI. Depositing that tag in
+   Zenodo or Code Ocean and replacing the tag with the DOI is the author's next
+   step.
 3. **Reporting summary.** Not required: it applies to life/clinical/social/
    ecology research and to solar-cell or lasing claims, none of which apply.
 4. **Publishing route.** Select traditional subscription at acceptance to keep

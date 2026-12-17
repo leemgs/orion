@@ -158,7 +158,15 @@ pinned host memory each step, so $R_C$ and $R_B$ were varied by construction.
 \NumAccel{} accelerators.} On every device, mean per-step latency in the
 capacity-limited region ($R_C<\theta_C$) exceeded that at full residency
 ($R_C\geq1$), by \AccelCapRatioMin--\AccelCapRatioMax$\times$
-(Table~\ref{tab:accel}). The magnitude, which is not predicted, is smaller on
+(Table~\ref{tab:accel}). The direction does not depend on the averaged
+endpoints: at each of the \AccelCapPointWords{} capacity-limited points the
+measured latency exceeded that of the fully resident run, by
+\AccelPointRatioMin--\AccelPointRatioMax$\times$ depending on device and point
+(Supplementary Table~3). Because that resident run is the
+point flagged below as a timing artifact on the two faster devices, we repeated
+the comparison against the fastest measured point ($R_C=0.92$); the direction
+survives and the ratio becomes \AccelFastRatioMin--\AccelFastRatioMax$\times$.
+The magnitude, which is not predicted, is smaller on
 the A100 and the TPU than on the T4; we did not isolate the cause. Latency is monotone in the number of
 offloaded layers on all three devices except at the fully resident point on the
 A100 and the TPU, consistent with a timing artifact of that point's
@@ -228,8 +236,22 @@ In a post hoc diagnostic, concurrent reads slowed computation by a median of
 \DtSlowCompMedian$\times$ and concurrent computation slowed reads by
 \DtSlowXferMedian$\times$, too little to account for the discrepancy. In this
 experiment $R_B$ alone therefore did not predict the benefit of overlap,
-consistent with the non-identifiability noted above. The test used a custom
-harness and a slow tier only a few times slower than RAM.
+consistent with the non-identifiability noted above. The failure is specific
+rather than diffuse: the additive prediction for synchronous streaming was
+accurate to \DtOneEThreeSync\% and \DtTwoEThreeSync\%, so residency and the
+separately timed services behaved as specified, and what did not hold was the
+assumption that double buffering attains the ideal-overlap maximum---and it
+failed session by session at a fixed configuration. The test used a custom
+harness and a slow tier only a few times slower than RAM, so it constrains the
+overlap coordinate rather than disk-resident serving.
+
+Across the three test beds the two predictions stand differently. The residency
+prediction holds in direction on the processor, on all \NumAccel{} accelerators
+and in both decoding sessions, and departs only at the operating point whose
+code path is structurally different. The overlap prediction is reachable on one
+accelerator and was tested where it could fail; it did not hold and did not
+reproduce. We report one supported and one unsupported prediction, and do not
+average them.
 
 \begin{figure}[t]
 \centering
