@@ -11,7 +11,7 @@ publishing options, editorial policies, reporting standards) on the date above.
 
 | Requirement | Limit | Manuscript |
 |---|---|---|
-| Main text (no abstract/Methods/references/legends) | ≤ 3,500 words | 2,599 words |
+| Main text (no abstract/Methods/references/legends) | ≤ 3,500 words | 2,610 words |
 | Abstract | ≤ 150 words, unreferenced | 150 words, no citations |
 | Display items | ≤ 6 | 4 (Fig. 1, Table 1, Fig. 2, Table 2) |
 | References | ~≤ 50 | 46 |

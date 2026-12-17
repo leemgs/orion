@@ -165,14 +165,14 @@ A100 and the TPU, consistent with a timing artifact of that point's
 structurally distinct code path (Methods).
 
 \emph{The overlap sweep spans $R_B=1$ on the T4.} Holding residency fixed and
-scaling compute produced measured points on both sides of the derived boundary,
-between $R_B=0.90$ and $R_B=1.19$. Their I/O-limited and
-coordination-dominated labels follow from the declared rule and therefore do
-not independently validate it; the run establishes physical reachability of both
-sides with separately timed services. On the A100 the controlled sweep stayed
-compute-bound ($R_B>2$), and on the TPU the XLA path's deferred execution makes
-the per-operation $R_B$ split unreliable; both need a larger-workload,
-preregistered run.
+scaling compute across the full sweep from $R_B=0.21$ to $1.76$ produced
+measured points on both sides of the derived boundary (nearest at $R_B=0.90$
+and $1.19$). Their I/O-limited and coordination-dominated labels follow from
+the declared rule and therefore do not independently validate it; the run
+establishes physical reachability of both sides with separately timed services.
+On the A100 the controlled sweep stayed compute-bound ($R_B>2$), and on the TPU
+the XLA path's deferred execution makes the per-operation $R_B$ split
+unreliable; both need a larger-workload, preregistered run.
 
 \begin{table}[t]
 \centering

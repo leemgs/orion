@@ -45,7 +45,7 @@ hardware replicates.
 
 The target is *Nature Computational Science* (Article, traditional
 subscription route). The verified format is within the journal limits:
-2,599 body words (≤ 3,500, excluding abstract, Methods, references and
+2,610 body words (≤ 3,500, excluding abstract, Methods, references and
 legends), a 150-word unreferenced abstract (≤ 150), 4 display items (≤ 6) and
 46 references (guideline ≤ 50). The built review package is the 27-page
 `paper/main.pdf` and the 4-page `paper/supplementary.pdf`.
