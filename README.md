@@ -38,8 +38,8 @@ The repository is organized into three areas for easier maintenance.
 
 This section answers, in the order of the Nature Portfolio *Code and Software
 Submission Checklist*, the four items that checklist asks a README to cover.
-Every command below reads the committed records or the released code; none
-needs network access.
+Every command below except `git clone` and `pip install` runs offline against
+the committed records or the released code; none of them needs network access.
 
 ### 1. System requirements
 

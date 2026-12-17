@@ -194,6 +194,12 @@ subscription = 게재비 0원). 점검 기준 커밋 `325baf0` (origin/main), �
 `python paper/check_build.py --references` (Overfull 0, Undefined 0, DOI/arXiv
 39/39 등록), `pytest` 50 passed / 4 skipped.
 
+CI 경고 하나는 **이슈가 아니다**: 워크플로가 "committed PDF differs from a fresh
+build"라고 남기는데, CI의 TeX Live와 커밋 PDF를 만든 TinyTeX(TeX Live 2026)의
+버전 차이로 stretchy brace 글리프 두 개(U+FE37/U+FE38)만 코드포인트가 다르다.
+CI 빌드 PDF와 커밋 PDF의 텍스트를 문자 단위로 비교한 결과 28쪽 동일, 차이는
+그 글리프 2개뿐이었다(공백 무시 비교). CI 결론은 success로 유지된다.
+
 ---
 
 ## 7. 리뷰어 문장 → 원고 위치 대응표
