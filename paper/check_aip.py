@@ -87,10 +87,10 @@ def check_static(single: str, n_bibitems: int) -> list[str]:
         findings.append("single file still calls \\bibliography")
     if "\\begin{thebibliography}" not in single:
         findings.append("single file has no inline thebibliography")
-    if single.count("\\bibitem") != n_bibitems:
+    n_found = single.count("\\bibitem")
+    if n_found != n_bibitems:
         findings.append(
-            f"inlined \\bibitem count {single.count('\\bibitem')} != "
-            f"main.bbl {n_bibitems}")
+            f"inlined \\bibitem count {n_found} != main.bbl {n_bibitems}")
     cls = ROOT / "sn-jnl.cls"
     if not cls.exists():
         findings.append("sn-jnl.cls is missing")

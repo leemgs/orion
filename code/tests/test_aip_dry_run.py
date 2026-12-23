@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 PAPER = Path(__file__).resolve().parents[2] / "paper"
 
 
@@ -12,6 +14,8 @@ def _load_check_aip():
 
 
 def test_aip_single_file_dry_run(tmp_path):
+    if not (PAPER / "main.bbl").exists():
+        pytest.skip("main.bbl is a build artifact (not tracked); run ./run.sh first")
     check_aip = _load_check_aip()
     single, n_bibitems = check_aip.build_single_tex()
     assert n_bibitems == 50
