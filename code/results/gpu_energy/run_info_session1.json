@@ -1,0 +1,108 @@
+{
+  "session": "s1",
+  "started_utc": "2026-12-23T22:39:50Z",
+  "script": "gpu_energy_probe.py",
+  "script_sha256": "8704f00bc199683c5adebdde924aa3b409616567748e5f99ed61d29f835f9546",
+  "protocol": "paper/submission/gpu_energy_protocol.md",
+  "smoke_test": false,
+  "seed": 20261224,
+  "device_index": 0,
+  "device_name": "Tesla T4",
+  "nvml_driver_version": "580.178.04",
+  "nvml_version": "13.580.178.04",
+  "memory_total_bytes": 16106127360,
+  "l2_cache_size_bytes": 4194304,
+  "multi_processor_count": 40,
+  "power_limit_w": 70.0,
+  "energy_counter_supported": true,
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "gpu_count": 2,
+  "grid": {
+    "stream_sizes_mib": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "h2d_sizes_mib": [
+      4,
+      16,
+      64,
+      256,
+      512
+    ],
+    "layer_d": 2048,
+    "layer_n": 24,
+    "layer_batch": 8,
+    "rc_fracs": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.75,
+      0.9,
+      1.0
+    ],
+    "rb_reps": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      12,
+      16,
+      24
+    ],
+    "rb_fixed_frac": 0.6,
+    "policies": [
+      "sync_pageable",
+      "sync_pinned",
+      "overlap_pinned"
+    ],
+    "windows": 10,
+    "warmup_steps": 3,
+    "target_window_s": 1.0,
+    "power_sample_s": 0.05
+  },
+  "idle_baseline": [
+    {
+      "where": "before",
+      "seconds": 3.0004714899999954,
+      "power_mean_w": 27.053894736842103,
+      "power_min_w": 26.97,
+      "power_max_w": 27.762,
+      "power_samples_n": 57,
+      "energy_counter_j": 83.846,
+      "energy_counter_rate_w": 27.9442748512835
+    },
+    {
+      "where": "after",
+      "seconds": 3.000306577999936,
+      "power_mean_w": 38.64778947368421,
+      "power_min_w": 31.902,
+      "power_max_w": 45.028,
+      "power_samples_n": 57,
+      "energy_counter_j": 114.5,
+      "energy_counter_rate_w": 38.16276671176983
+    }
+  ],
+  "finished_utc": "2026-12-23T22:52:19Z",
+  "n_records": 640,
+  "records_by_experiment": {
+    "stream": 100,
+    "h2d": 100,
+    "layered": 440
+  }
+}

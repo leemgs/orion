@@ -194,3 +194,87 @@ accelerator sessions were not retained (Methods).}
 \setlength{\tabcolsep}{4pt}
 \input{generated_accel_points}
 \end{table}
+
+\subsection{GPU energy telemetry and fixed-policy comparison}
+
+Board-level GPU energy was measured on an NVIDIA Tesla T4 (16~GB device memory,
+4~MiB L2 cache, 70~W board power limit, driver 580.178.04) in the Kaggle free
+GPU runtime in two independent sessions (2026-12-23 22:39:50--22:52:19~UTC and
+22:53:18--23:05:43~UTC; identical script SHA-256
+\texttt{8704f00b\ldots}; 640 raw records per session: 100 streaming, 100
+host-to-device and 440 layered). The protocol, grid and hypotheses were
+committed before measurement
+(\path{paper/submission/gpu_energy_protocol.md}). Energy was read from the NVML
+cumulative counter \texttt{nvmlDeviceGetTotalEnergyConsumption} (mJ resolution)
+before and after every timed window; NVML \texttt{power.draw} was sampled at
+about 19~Hz as a trapezoidal cross-check. The NVML reading covers the whole
+board (GPU die, GDDR6 memory and voltage regulation) and is not a chip-only,
+HBM-only or DRAM-interface measurement; host CPU/DRAM energy is outside the
+counter. Idle baseline power sampled for 3~s before and after each session was
+26.5--38.6~W; the main text quotes gross energies (including that baseline) and
+Supplementary Table~\ref{stab:gpu_energy} adds idle-subtracted values.
+
+\emph{H1 (cache boundary).} A 4~MiB buffer (inside L2) reached
+\GpuStreamLTwoBw~GB~s$^{-1}$ and \GpuStreamLTwoPj~pJ/bit gross
+(\GpuStreamLTwoIncPj~pJ/bit idle-subtracted), against \GpuStreamDrBw~GB~s$^{-1}$ and
+\GpuStreamDrPj~pJ/bit gross (\GpuStreamDrIncPj~pJ/bit) at 512~MiB; both
+directions hold. \emph{H2 (PCIe ingest).} Pinned host-to-device copies reached
+\GpuHTwoDPinnedBw~GB~s$^{-1}$ at \GpuHTwoDPinnedPj~pJ/bit gross
+(\GpuHTwoDPinnedIncPj~pJ/bit idle-subtracted) and pageable copies
+\GpuHTwoDPageableBw~GB~s$^{-1}$ at \GpuHTwoDPageablePj~pJ/bit gross
+(\GpuHTwoDPageableIncPj~pJ/bit).
+
+\emph{H3--H5 (layered probe).} The residency direction held for every policy:
+capacity-limited mean step latency relative to the fully resident step
+(\GpuFullResidentMs~ms, \GpuResidentJ~J) was \GpuPgRatio$\times$ for
+\texttt{sync\_pageable}, \GpuSyncRatio$\times$ for \texttt{sync\_pinned} and
+\GpuOvlRatio$\times$ for \texttt{overlap\_pinned}. The additive prediction
+$T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ held within \GpuSyncAddErrMaxPct\% over
+the 18 synchronous points (within 1.6\% for pinned staging). Pinned
+double-buffered overlap matched the ideal speed-up $1+\min(R_B,1/R_B)$ within
+\GpuOvlIdealErrMaxPct\% throughout the residency sweep ($R_B<1$; speed-up
+\GpuOvlRcMin--\GpuOvlRcMax$\times$), but when per-layer compute was raised at
+$R_B=0.6$--1.8 it reached only \GpuOvlRbMidMin--\GpuOvlRbMidMax$\times$ against
+\GpuOvlRbIdealMin--\GpuOvlRbIdealMax$\times$ ideal (peak \GpuOvlRbPeak$\times$ at
+$R_B=\GpuOvlRbPeakR$). Step energy fell monotonically with residency, from
+\GpuRcZeroSyncJ~J at $R_C=0$ (moving \GpuRcZeroMB~MB) to \GpuResidentJ~J fully
+resident. The \GpuRcZeroDeltaJ~J increment corresponds to \GpuRcZeroPjBit~pJ per
+transferred bit gross, which is \GpuFloorRatioMin--\GpuFloorRatioMax$\times$ the
+Eq.~6 floor for the same bytes using the published 3.9--20~pJ/bit values
+(\GpuFloorHbmJ--\GpuFloorDramHiJ~J); the floor is a lower bound, not a forecast.
+Across the 44 layered points, point-mean step latencies of the two sessions
+differed by a median of \GpuSessionDiffMedPct\% and at most
+\GpuSessionDiffMaxPct\%. No chip-only energy sensor, HBM/GDDR6-interface
+breakdown, production serving stack or real model checkpoint was used.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Measured board-level energy per bit on a Tesla T4.} Streaming
+reads (\texttt{torch.sum} over float32 buffers) and host-to-device copies, two
+independent sessions, $n=20$ pooled windows per row (10 per session). Bandwidth
+is CUDA-event bytes moved divided by window time; gross energy is the NVML
+cumulative-counter difference per bit moved; idle-subtracted energy removes the
+session's measured idle board power. All values include board-level overhead
+and are not chip-only or DRAM-interface energies.}
+\label{stab:gpu_energy}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated_gpu_energy_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Layered probe across the $(R_C,R_B)$ coordinate with fixed
+policies (Tesla T4).} Pooled means over ten windows per point in each of two
+independent sessions ($n=20$); $T$ is the end-to-end step time (mean $\pm$ s.d.);
+$E$ is measured step energy (NVML cumulative counter per step) and $E$ (pJ/bit)
+the gross energy per transferred bit. ``speed-up'' compares
+\texttt{overlap\_pinned} with \texttt{sync\_pinned} at the matching point;
+``ideal'' is $1+\min(R_B,1/R_B)=T_{\mathrm{sync}}^{\mathrm{ideal}}/\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$.
+Sweep $R_C$ varies the resident fraction at \texttt{comp\_repeats}$=1$; sweep
+$R_B$ varies \texttt{comp\_repeats} at $R_C=14/24$.}
+\label{stab:gpu_policy}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_policy_table}
+\end{table}

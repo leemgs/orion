@@ -1,0 +1,27 @@
+{
+  "title": "ORION: Separating memory capacity from data movement in neural network inference",
+  "upload_type": "software",
+  "description": "<p>Measurement code, committed raw records and analysis scripts accompanying the manuscript \"Separating memory capacity from data movement in neural network inference\". Records include processor pointer-chain trials, a preregistered two-tier disk-decoding experiment, accelerator per-point summaries, board-level GPU NVML energy telemetry and a fixed-policy comparison on an NVIDIA Tesla T4 (two independent sessions, per-window raw JSONL), and the analytical hardware-context constants with their sources.</p><p>License: MIT. No fabrication: every measured number comes from committed records; the datasheet-level constants are explicitly labelled analytical and are not measurements.</p>",
+  "creators": [
+    {
+      "name": "Lim, Geunsik",
+      "affiliation": "College of Information and Communication Engineering, Sungkyunkwan University (SKKU), Suwon, South Korea",
+      "orcid": "0000-0003-1845-7132"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "memory hierarchy",
+    "data movement",
+    "energy per bit",
+    "neural network inference",
+    "roofline model"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/leemgs/orion",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}

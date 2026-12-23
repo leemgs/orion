@@ -16,7 +16,7 @@ review process").
 
 | Checklist item | How it is satisfied | Where |
 |---|---|---|
-| Compiled standalone software and/or source code with version details | Python package `orion` plus the experiment scripts, tagged `ne-review-2026-12-24`; the tag is the version of record for review | https://github.com/leemgs/orion |
+| Compiled standalone software and/or source code with version details | Python package `orion` plus the experiment scripts, tagged `ne-review-2026-12-24-r2`; the tag is the version of record for review | https://github.com/leemgs/orion |
 | A small (simulated or real) dataset to demo the software | The committed measured records are themselves the demo data: 98 processor records, 360 two-tier decoding records, three per-point accelerator summaries, and the computed summaries | `code/results/cpu_probe/`, `code/results/disk_tier/`, `code/results/colab_probe/` |
 | README with system requirements | Requirements table: Linux (tested Ubuntu 24.04, KVM guest); Python ≥ 3.9 (tested 3.11.18, 3.12.13); numpy ≥ 1.24 (tested 2.4.6 and 2.5.2), scipy ≥ 1.11, matplotlib ≥ 3.8, pytest ≥ 7.4; C11 compiler (`cc`, tested GCC 13.3) for the pointer-chain kernel; pdflatex + bibtex only to rebuild the PDFs; no non-standard hardware for analysis, figures or tests; a CUDA 12.x device (PyTorch ≥ 2.4) or TPU (`torch_xla`) only for re-measurement | `README.md` § "Reviewer guide: code and software checklist", item 1 |
 | README with installation guide and typical install time | `pip install numpy scipy matplotlib pytest` (or `pip install -e ".[plot]"`); under two minutes with a warm pip cache, nothing is compiled | `README.md`, item 2 |
@@ -28,8 +28,8 @@ review process").
 | Checklist item | Entry |
 |---|---|
 | Licence | MIT (OSI-approved), file `LICENSE` in the repository root; also named in the manuscript's Code availability statement |
-| Link to the code in an open-source repository | https://github.com/leemgs/orion (`ne-review-2026-12-24`) |
-| Digital object identifier | None yet. The exact reviewed commit is identifiable by that tag; a Zenodo deposit of the same tag is the author's next step and would be cited in Code availability |
+| Link to the code in an open-source repository | https://github.com/leemgs/orion (`ne-review-2026-12-24-r2`) |
+| Digital object identifier | None yet. The exact reviewed commit is identifiable by that tag; archive metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`) is ready for a Zenodo deposit of the same tag, after which the DOI is added to Code availability |
 | Where the code's functionality (pseudocode) is described | **Online Methods** of the manuscript (definitions, classifier rule, bound, timing procedures) and `code/README.md`; the executable definitions are `code/orion/ratios.py` (R_C, R_B, labelling) and `code/orion/lower_bound.py` (service-time bound) |
 
 ## Notes for the editor, if a comments box is available
@@ -37,9 +37,13 @@ review process").
 - The simulated backend (`code/experiments/simulated_backend.py`) exists only to
   test the analysis pipeline; every number in the manuscript comes from measured
   records, and the simulated path is labelled wherever it can be run.
-- Accelerator raw per-window records were not retained; the per-point summaries
-  that are retained are listed in Supplementary Table 3, and the harness that
-  produced them is released so the runs can be repeated on review hardware.
+- For the legacy three-accelerator sweeps (Colab T4, A100, TPU v5e) raw
+  per-window records were not retained; the per-point summaries that are
+  retained are listed in Supplementary Table 3, and the harness that produced
+  them is released so the runs can be repeated on review hardware. The two
+  Kaggle Tesla T4 energy/policy sessions retain all 1,280 raw per-window JSONL
+  records (`code/results/gpu_energy/`), the script SHA-256 and driver version;
+  their NVML energy readings are board-level, not chip-only or DRAM-interface.
 - Table 1 and Fig. 2 (memory tiers and movement-energy floor) are analytical
   datasheet/literature calculations, not measurements; their constants and
   sources are in `code/results/hardware_context/hardware_tiers.json` and are

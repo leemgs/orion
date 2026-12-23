@@ -31,4 +31,7 @@ def test_full_cpu_table_matches_committed_summary():
 def test_accel_table_reports_fastest_point_ratio():
     tex = (e.ROOT / "paper" / "generated_accel_table.tex").read_text(encoding="utf-8")
     assert "vs fastest" in tex
-    assert tex.count("$\\times$") == 6  # two ratio columns x three accelerators
+    # two ratio columns x (three legacy accelerators + two Kaggle T4 sessions)
+    assert tex.count("$\\times$") == 10
+    assert "Kaggle S1" in tex and "Kaggle S2" in tex
+    assert "$\\pm$" in tex

@@ -20,18 +20,17 @@ bytes and sustained bandwidth, and isolate compute time.
 Equations~\eqref{eq:nonresident_fraction} and~\eqref{eq:exposed_fraction} then
 state which part of the pressure cannot be removed by placement or ideal
 overlap. This creates a common reporting layer under otherwise incomparable
-offloading, compression, scheduling and memory-pooling studies. Whether it
-predicts application outcomes is a hypothesis for production workloads, not a
-result of the present probes.
+offloading, compression, scheduling and memory-pooling studies. Its predictive
+value for production workloads remains a hypothesis.
 
 A preregistered failure is more informative here than a marginal confirmation.
-It bounds what the coordinate can be used for: knowing that an exposed interval
-exists does not say whether a given implementation can hide the remainder, and in
-our decoding test the residual changed between sessions at identical
-configuration and sustained bandwidth. The reporting contract's separately
-timed $T_{\mathrm{comp}}$ and $T_{\mathrm{transfer}}$ fields are what makes
-that residual visible, so $R_B$ is best read as a floor-generating diagnostic
-and the achieved overlap should be measured rather than assumed. The framework
+It bounds what the coordinate can be used for: an exposed interval does not
+say whether an implementation can hide the remainder; in our decoding test the
+residual changed between sessions at identical configuration, and pinned T4
+overlap attained the ideal bound for $R_B<1$ but not near $R_B\approx1$. The reporting
+contract's separately timed $T_{\mathrm{comp}}$ and $T_{\mathrm{transfer}}$
+fields make that residual visible, so $R_B$ is best read as a floor-generating
+diagnostic and the achieved overlap should be measured rather than assumed. The framework
 would be contradicted, rather than merely qualified, by a measured
 configuration in which residency stops governing latency while compulsory
 traffic is unchanged, or a policy benefit that neither floor can bound.
@@ -52,9 +51,8 @@ and packaging choices that set $T_{\mathrm{transfer}}$ and $e_{\mathrm{bit}}$,
 and applies equally to in-memory and near-memory architectures. It asks for a declared
 capacity of one fast tier, an active byte count, the compulsory bytes per step,
 an achieved bandwidth and compute timed without transfer; an out-of-core sparse
-solver, a staging pipeline for simulation output, a compressed checkpoint reader
-or any other computational study whose working set exceeds a memory tier can
-report the same five quantities, and
+solver or staging pipeline whose working set exceeds a memory tier can report
+the same five quantities, and
 Supplementary Table~2 shows how far a categorical summary moves with the single
 convention it contains. We have not tested such a transfer, and the evidence
 reported here remains confined to inference.
@@ -99,13 +97,13 @@ categorical label is reported (default $0.5$).\\
 
 Several limitations are material. The present evidence comes from one
 processor, three accelerators (two GPUs and a TPU) with small synthetic
-probes, and one 355-million-parameter model decoded from a disk tier on one
-virtual machine; it does not include production serving stacks, models of
-billions of parameters, concurrent requests, energy measurements, policy comparisons or unseen-hardware
-classifier tests. The standard deviations describe repeated trials on one
-machine and the accelerator ratios repeated windows within single runs; neither
-quantifies run-to-run or hardware-population uncertainty, and no causal
-inference is supported. The pointer-chain endpoints span several hierarchy
+probes, one 355-million-parameter model decoded from a disk tier on one virtual
+machine, and board-level energy telemetry with a fixed-policy comparison on one
+T4; it does not include production serving stacks, models of billions of
+parameters, concurrent requests, chip-level energy sensors or unseen-hardware
+classifier tests. The standard deviations describe repeated trials or windows
+on one machine; the two T4 sessions agree closely but neither quantifies
+hardware-population uncertainty, and no causal inference is supported. The pointer-chain endpoints span several hierarchy
 transitions, so their ratio is not a universal effect size. The assumptions
 listed in Methods mark where the ratios stop meaning what their names suggest: a
 partitioned cache makes $C_{\mathrm{fast}}$ an upper bound, traffic split over
@@ -114,8 +112,8 @@ queueing that the bound does not contain.
 
 A decisive follow-up should preregister operating-point grids around
 $R_C=0.5$ and $R_B=1$, collect raw event traces on at least two accelerator
-architectures on dedicated hardware with repeated sessions, compare fixed
-orchestration policies on production serving stacks, and repeat the analysis
+architectures on dedicated hardware with repeated sessions, extend
+fixed-policy comparisons to production serving stacks, and repeat the analysis
 across plausible residency conventions rather than tune a threshold on the
 evaluation data. Until then, the contribution is the identifiable coordinate,
 its bounds and reporting contract, and a bounded falsification attempt---not

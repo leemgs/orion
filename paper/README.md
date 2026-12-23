@@ -21,14 +21,14 @@ From `nature.com/natelectron/content`, `.../submission-guidelines`,
 
 | Item | Nature Electronics, Article | This manuscript |
 |---|---|---|
-| Main text | typically up to 3,500 words, excluding abstract, Methods, references, figure legends | 3,472 words |
+| Main text | typically up to 3,500 words, excluding abstract, Methods, references, figure legends | 3,500 words |
 | Abstract | approximately 150 words, unreferenced | 149 words |
 | Display items | up to 6 figures and/or tables | 6 (Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3) |
 | Structure | Introduction (without heading) → a few short topical headings → Conclusions → Methods (subheadings) | as required |
 | References | typically up to 50; titles required for Articles; website URLs parenthetical in text | 50 (`reference-data.bib`) |
 | Data availability | standalone section after Methods | `section/080_data_availability.tex` |
 | Code availability | standalone section, after Data availability and before the references | `section/085_code_availability.tex` |
-| Extended Data | optional, up to 10 items | none; supplementary derivations in the standalone SI (`supplementary.pdf`, 6 pp.) |
+| Extended Data | optional, up to 10 items | none; supplementary derivations in the standalone SI (`supplementary.pdf`, 9 pp.) |
 | Initial submission | needs no special formatting; PDF accepted; TeX submitted as compiled PDF | `main.pdf`, `supplementary.pdf` |
 | Reporting summary | only for specified physical-science claims / life, clinical, social, ecology | not applicable |
 | Code peer review | Software submission checklist for new code central to the claims | public repository + `NE_SUBMISSION_CHECKLIST.md` |
@@ -71,6 +71,10 @@ the lettering leaves that range.
 - `generated_cpu_table.tex` — all 14 processor points with mean ± s.d. and
   95% bootstrap CI (Supplementary Table 1).
 - `generated_rb_uncertainty.tex` — macros for the cell-level R_B bootstrap.
+- `generated_gpu_energy.tex`, `generated_gpu_energy_table.tex`,
+  `generated_gpu_energy_policy_table.tex` — macros and Supplementary Tables 4–5
+  for the Tesla T4 board-level energy and fixed-policy probe
+  (`code/experiments/analyze_gpu_energy.py`).
 - `generated_*.tex` — numerical macros and table bodies exported from the
   committed records (never hand-edited).
 - `check_submission.py` — Nature Electronics rule and structure audit
@@ -81,12 +85,17 @@ the lettering leaves that range.
   the page width) in the manuscript or SI, no undefined references or
   citations, cited keys all printed, and (`--references`) every DOI/arXiv id
   registered in the DOI registry.
+- `check_aip.py` — dry-run conversion of the manuscript into a single TeX file
+  with the `.bbl` inlined (AIP-style submission); `--compile` also builds it.
 
 ### Continuous integration
 
 `.github/workflows/desk-reject.yml` runs on every push to `main` or `claude/**`
 and on pull requests: `check_submission.py`, `./run.sh`, `check_build.py
 --references`, a warning if the committed PDFs are stale, and the code tests.
+`check_aip.py` is run locally (the repository's GitHub App connection cannot
+edit workflow files, so the CI step is documented instead of wired in):
+`cd paper && python check_aip.py --compile`.
 Reproduce locally with:
 
 ```bash
@@ -157,13 +166,18 @@ python code/experiments/colab_regime_measurement.py --backend numpy --quick
 python code/experiments/export_paper_results.py
 python code/experiments/reproduce_regime_map.py
 python code/experiments/threshold_sensitivity.py --export
+python code/experiments/analyze_gpu_energy.py
 ```
 
 The first two commands execute real CPU measurements. Exact timings vary by
 machine. The third exports reported values from JSON into LaTeX macros. The
 fourth generates an analytical schematic and does not execute an experiment.
 The fifth recounts labels from the committed two-tier records and regenerates
-Supplementary Table 2; it measures nothing.
+Supplementary Table 2; the sixth re-analyses the committed T4 GPU-energy
+records into `code/results/gpu_energy/summary.json` and Supplementary
+Tables 4–5; neither measures anything. Re-measuring the T4 energy probe needs a
+CUDA GPU with NVML (`python code/experiments/gpu_energy_probe.py`, protocol
+`submission/gpu_energy_protocol.md`).
 
 ## Evidence boundary
 
@@ -171,9 +185,11 @@ The repository also includes a separately labelled simulated analysis path,
 which is useful for software testing but is not evidence for claims in the
 submitted manuscript. The committed CUDA/XLA summaries support only the
 accelerator proof-of-concept reported in the paper. Do not reintroduce earlier
-draft claims about five-platform calibration, strategy inversion, classifier
-accuracy, or accelerator energy unless the corresponding raw traces, analysis,
-and Methods are added and independently checked.
+draft claims about five-platform calibration, strategy inversion, or classifier
+accuracy. The T4 board-level energy results are supported only at the scope
+reported (one GPU model, board-level NVML counter, two independent sessions,
+fixed policies on a synthetic layered probe); they must not be extended to
+chip-level, DRAM-interface or other-GPU claims without new records.
 
 ## Final author checks
 
@@ -192,8 +208,10 @@ Before uploading to the journal portal:
    requirements in the live submission portal.
 6. Select the **traditional subscription** publishing route at acceptance (no
    APC) and decline the Gold open-access option.
-7. Preferably archive the exact code/data release in a persistent repository and
-   add its DOI to the Data availability statement.
+7. Archive the exact code/data release in a persistent repository and add its
+   DOI to the Data availability statement: `CITATION.cff`, `.zenodo.json` and
+   `SHA256SUMS.txt` are prepared at the repository root for a one-step deposit
+   of the release tag.
 
 No checklist can guarantee editorial acceptance. The manuscript states its
 small synthetic, non-replicated scope so that editors and reviewers can

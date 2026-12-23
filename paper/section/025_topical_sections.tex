@@ -23,10 +23,9 @@ $\theta_B=1$ from equality of computation and transfer time, giving three
 operational labels (Fig.~\ref{fig:regime_map}): capacity-limited
 ($R_C<\theta_C$); I/O-limited ($R_C\geq\theta_C$ and $R_B<\theta_B$); and
 coordination-dominated ($R_C\geq\theta_C$ and $R_B\geq\theta_B$). These are
-screening labels, not causal bottleneck estimates: a ``capacity-limited'' point
-need not have capacity as its largest latency term, and continuous ratios with
-dimensional timings carry the evidence. The capacity boundary is a convention,
-not a critical point, whereas crossing $R_B=1$ changes the sign of the
+screening labels, not causal bottleneck estimates; continuous ratios carry
+the evidence. The capacity boundary is a convention, whereas crossing
+$R_B=1$ changes the sign of the
 ideal-overlap remainder: for $R_B<1$, at least
 $T_{\mathrm{transfer}}-T_{\mathrm{comp}}$ cannot be hidden. Because the
 residency convention is arbitrary, we recomputed the labels of both two-tier
@@ -133,8 +132,7 @@ LPDDR5 edge module ($R_C=\HwRcOrinSeventy$); adding the key--value cache and
 activations lowers every value. A 405-billion-parameter footprint of
 \HwModelFourOhFiveGB~GB exceeds the capacity of any single accelerator in
 Table~\ref{tab:hardware_context} ($R_C\leq\HwRcMITwoFourOhFive$), so weights
-must be evicted or sharded. The same footprint sets the transfer time: one
-pass of the 70-billion-parameter weights takes
+must be evicted or sharded. One pass of the 70-billion-parameter weights takes
 \HwTransferSeventyMITwo--\HwTransferSeventyHOne~ms at these HBM bandwidths,
 against \HwTransferSeventyOrin~ms over the edge LPDDR5 interface
 (Table~\ref{tab:hardware_context} and Fig.~\ref{fig:hardware_context}a).
@@ -167,8 +165,8 @@ arithmetic: a factor of \HwRatioHbmTwoMin--\HwRatioHbmTwoMax{} for HBM2 and
 \HwRatioDramMin--\HwRatioDramMax{} for off-chip DRAM
 (Fig.~\ref{fig:hardware_context}b). Finer-node logic lowers $e_{\mathrm{op}}$
 and raises this crossover, so the comparison is conservative. These are
-datasheet-level analytical values, not measurements; the probes below test the
-coordinate, not these energy estimates.
+datasheet-level analytical values, not measurements; the T4 sessions below add
+measured board-level energies and compare them with this floor.
 
 \begin{table}[t]
 \centering
@@ -219,9 +217,8 @@ $\CpuLlcMean\pm\CpuLlcSd$~ns at 48~MiB ($R_C=1$),
 $\CpuBoundaryMean\pm\CpuBoundarySd$~ns at 96~MiB ($R_C=0.5$), and
 $\CpuLargeMean\pm\CpuLargeSd$~ns at 256~MiB ($R_C=0.188$; mean $\pm$ s.d. across
 trials); Supplementary Table~1 lists all 14 measured working sets with mean
-$\pm$ s.d. and a 95\% bootstrap interval for the mean. The non-monotonic intermediate points show
-that cache level, translation, virtualisation and system noise matter, and the
-data show no discontinuity at the conventional $R_C=0.5$ label. A separate
+$\pm$ s.d. and a 95\% bootstrap interval for the mean. Intermediate points are
+non-monotonic, and no discontinuity appears at $R_C=0.5$. A separate
 layered-matrix harness run on a CPU gave the same residency direction
 (Methods).
 
@@ -240,17 +237,13 @@ pinned host memory each step, so $R_C$ and $R_B$ were varied by construction.
 \NumAccel{} accelerators.} On every device, mean per-step latency in the
 capacity-limited region ($R_C<\theta_C$) exceeded that at full residency
 ($R_C\geq1$), by \AccelCapRatioMin--\AccelCapRatioMax$\times$
-(Table~\ref{tab:accel}). The direction does not depend on the averaged
-endpoints: at each of the \AccelCapPointWords{} capacity-limited points the
-measured latency exceeded that of the fully resident run, by
-\AccelPointRatioMin--\AccelPointRatioMax$\times$ depending on device and point
-(Supplementary Table~3). Because that resident run is the
-point flagged below as a timing artifact on the two faster devices, we repeated
-the comparison against the fastest measured point ($R_C=0.92$); the direction
-survives and the ratio becomes \AccelFastRatioMin--\AccelFastRatioMax$\times$
-(Table~\ref{tab:accel}).
-The magnitude, which is not predicted, is smaller on
-the A100 and the TPU than on the T4; we did not isolate the cause. Latency is monotone in the number of
+(Table~\ref{tab:accel}). At each of the \AccelCapPointWords{} capacity-limited points it exceeded the
+fully resident run by \AccelPointRatioMin--\AccelPointRatioMax$\times$ depending
+on device and point (Supplementary Table~3). Because that resident run is flagged
+below as a timing artifact on the two faster devices, the comparison against the
+fastest measured point ($R_C=0.92$) gives
+\AccelFastRatioMin--\AccelFastRatioMax$\times$ (Table~\ref{tab:accel}).
+The unpredicted magnitude is smaller on the A100 and TPU than on the T4. Latency is monotone in the number of
 offloaded layers on all three devices except at the fully resident point on the
 A100 and the TPU, consistent with a timing artifact of that point's
 structurally distinct code path (Methods).
@@ -258,22 +251,49 @@ structurally distinct code path (Methods).
 \emph{The overlap sweep spans $R_B=1$ on the T4.} Holding residency fixed and
 scaling compute across the full sweep from $R_B=0.21$ to $1.76$ produced
 measured points on both sides of the derived boundary (nearest at $R_B=0.90$
-and $1.19$). Their I/O-limited and coordination-dominated labels follow from
-the declared rule and therefore do not independently validate it; the run
-establishes physical reachability of both sides with separately timed services.
+and $1.19$). The labels follow from the declared rule and do not independently
+validate it; the run shows both sides are physically reachable.
 On the A100 the controlled sweep stayed compute-bound ($R_B>2$), and on the TPU
 the XLA path's deferred execution makes the per-operation $R_B$ split
 unreliable; both need a larger-workload, preregistered run.
 
+\emph{Two preregistered T4 sessions measured board-level energy and fixed
+policies.} In two independent Kaggle Tesla T4 sessions
+(Table~\ref{tab:accel}; $n=10$ windows per point per session), the residency
+direction held for all three policies and the NVML cumulative energy counter
+was read around every window. Streaming reads reached
+\GpuStreamLTwoBw~GB~s$^{-1}$ at \GpuStreamLTwoPj~pJ/bit (4~MiB, L2-resident)
+against \GpuStreamDrBw~GB~s$^{-1}$ at \GpuStreamDrPj~pJ/bit (512~MiB, device
+memory); pinned host-to-device copies reached \GpuHTwoDPinnedBw~GB~s$^{-1}$ at
+\GpuHTwoDPinnedPj~pJ/bit gross against \GpuHTwoDPageableBw~GB~s$^{-1}$ pageable.
+Step energy fell from \GpuRcZeroSyncJ~J at $R_C=0$ (moving \GpuRcZeroMB~MB) to
+\GpuResidentJ~J resident, and the \GpuRcZeroDeltaJ~J increment lies
+\GpuFloorRatioMin--\GpuFloorRatioMax$\times$ above the
+Eq.~\eqref{eq:energy_floor} floor for those bytes. The additive prediction held
+within \GpuSyncAddErrMaxPct\%, and pinned double-buffered overlap matched
+$1+\min(R_B,1/R_B)$ within \GpuOvlIdealErrMaxPct\% for $R_B<1$ (up to
+\GpuOvlRcMax$\times$) but fell short for $R_B=0.6$--1.8
+(\GpuOvlRbMidMin--\GpuOvlRbMidMax$\times$ against
+\GpuOvlRbIdealMin--\GpuOvlRbIdealMax$\times$ ideal): as in the two-tier test,
+$R_B$ bounds the exposed interval without predicting achieved overlap.
+
 \begin{table}[t]
 \centering
 \caption{\textbf{Residency comparison across accelerators.} Descriptive
-comparison across \NumAccel{} accelerators (layered probe,
-$d=2048$). $T$ is mean per-step latency; ``Ratio'' is capacity-limited over
-resident. The direction (ratio $>1$) is the predicted effect; magnitudes are
-device-dependent and not predicted.}
+comparison across the accelerator probes (layered probe, $d=2048$). $T$ is mean
+per-step latency; ``Ratio'' is capacity-limited over resident. The direction
+(ratio $>1$) is the predicted effect; magnitudes are device-dependent and not
+predicted. The two Kaggle T4 rows are the preregistered two-session energy and
+policy probe (policy \texttt{sync\_pinned}; $n=10$ timing windows per point in
+each of two independent sessions, warm-up step discarded; ``$\pm$'' is the s.d.
+across windows in the resident column and across the five capacity-limited
+points in the cap.-lim.\ column; 95\% bootstrap intervals and the per-session
+policy comparison are in Supplementary Tables~4 and~5). The Tesla T4 Colab,
+A100 and TPU~v5e rows are the earlier single-session runs with per-point
+summaries only (no raw per-window records, so no s.d. is available); their
+overlap-sweep column states the overlap coverage.}
 \label{tab:accel}
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{2pt}
 \footnotesize
 \input{generated_accel_table.tex}
 \end{table}
@@ -288,8 +308,7 @@ direct input--output that bypasses the page cache (Methods). Batch size sets
 $T_{\mathrm{comp}}$ and the number of pinned blocks sets $R_C$, giving
 \DtCells{} operating points with $R_C$ from \DtRCMin{} to \DtRCMax{} and $R_B$
 from \DtRBMin{} to \DtRBMax{}. At each point we compared synchronous streaming
-with double-buffered overlap of transfer and computation, in two independent
-sessions of \DtRunsPerCell{} runs. The predictions
+with double-buffered overlap in two independent sessions of \DtRunsPerCell{} runs. The predictions
 $T_{\mathrm{sync}}=T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ and
 $T_{\mathrm{overlap}}=\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$, and the
 success criteria, were fixed in the repository before any policy latency was
@@ -318,16 +337,12 @@ second (\DtFlipSTwoMin--\DtFlipSTwoMax), while the sustained read bandwidth of t
 shared virtual machine ranged from \DtBandwidthMinGBs{} to \DtBandwidthMaxGBs~GB~s$^{-1}$.
 In a post hoc diagnostic, concurrent reads slowed computation by a median of
 \DtSlowCompMedian$\times$ and concurrent computation slowed reads by
-\DtSlowXferMedian$\times$, too little to account for the discrepancy. In this
-experiment $R_B$ alone therefore did not predict the benefit of overlap,
-consistent with the non-identifiability noted above. The failure is specific
-rather than diffuse: the additive prediction for synchronous streaming was
+\DtSlowXferMedian$\times$, too little to account for the discrepancy. The
+failure is specific: the additive prediction for synchronous streaming was
 accurate to \DtOneEThreeSync\% and \DtTwoEThreeSync\%, so residency and the
-separately timed services behaved as specified, and what did not hold was the
-assumption that double buffering attains the ideal-overlap maximum---and it
-failed session by session at a fixed configuration. The test used a custom
-harness and a slow tier only a few times slower than RAM, so it constrains the
-overlap coordinate rather than disk-resident serving. A cell-level bootstrap
+separately timed services behaved as specified; what failed was the assumption
+that double buffering attains the ideal-overlap maximum. The harness used a slow
+tier only a few times slower than RAM. A cell-level bootstrap
 that resamples the ten runs per cell places unity inside the 95\% interval of
 the cell-mean $R_B$ for \RbUncCrossOne{} of \RbUncCells{} cells in session 1
 (batch \RbUncOneBatch, \RbUncOnePinned{} pinned blocks: $R_B=\RbUncOneR$,
@@ -336,23 +351,24 @@ session 2, leaving \RbUncStableOne{} and \RbUncStableTwo{} of \RbUncCells{}
 labels stable to resampling; \RbUncNearThetaC{} cells per session have $R_C$
 within 10\% of the declared $\theta_C$ (Supplementary Note).
 
-Across the three test beds the two predictions stand differently. The residency
+Across the test beds the two predictions stand differently. The residency
 prediction holds in direction on the processor, on all \NumAccel{} accelerators
 and in both decoding sessions, and departs only at the operating point whose
-code path is structurally different. The overlap prediction is reachable on one
-accelerator and was tested where it could fail; it did not hold and did not
-reproduce. We report one supported and one unsupported prediction, and do not
-average them.
+code path is structurally different. The overlap prediction was tested where it
+could fail: in disk decoding it did not hold and did not reproduce, whereas
+pinned double buffering on the T4 matched the ideal bound for $R_B<1$ and fell
+short near $R_B\approx1$. We report both without averaging.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/orion_disk_tier.png}
 \caption{\textbf{Two-tier decoding of a language model.} \textbf{a}, Latency per
 decode step against residency $R_C$ for four batch sizes under synchronous
-(solid) and overlapped (dashed) streaming; mean $\pm$ s.d. of five runs in the
-first session; the dotted line is $\theta_C=0.5$. \textbf{b}, Speed-up of overlap
-over synchronous streaming against $R_B$ in both sessions (error bars, 95\%
-bootstrap intervals over runs) and the ideal-overlap prediction
-$1+\min(R_B,1/R_B)$.}
+(solid) and overlapped (dashed) streaming; points are means of $n=5$ runs per
+policy in the first session; the dotted line is $\theta_C=0.5$. \textbf{b},
+Speed-up of overlap over synchronous streaming against $R_B$ in both sessions
+(means of $n=5$ runs per policy in each of the two sessions; error bars, 95\%
+percentile bootstrap intervals over the five runs) and the ideal-overlap
+prediction $1+\min(R_B,1/R_B)$.}
 \label{fig:disk_tier}
 \end{figure}

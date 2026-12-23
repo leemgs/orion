@@ -13,9 +13,12 @@ declined at the editorial stage on 24 December 2026 (06:07 KST) without
 external review. In response, we have retargeted and restructured the
 manuscript for *Nature Electronics*, added an explicitly analytical
 hardware/energy context grounded in vendor datasheets and published circuit
-energy measurements, and expanded the uncertainty analysis. We have **not**
-added new hardware or power measurements, and the manuscript states this
-evidence boundary plainly.
+energy measurements, expanded the uncertainty analysis, and added **measured
+board-level GPU energy and a fixed-policy comparison on an NVIDIA Tesla T4**
+(two independent sessions with raw per-window NVML energy/power records). The
+new energy measurement is board-level telemetry, not a chip-only or
+HBM-interface measurement, and the manuscript states this evidence boundary
+plainly.
 
 **The problem and why it matters to the broad electronics readership.** Running
 large neural networks is now limited less by arithmetic than by how data move
@@ -60,20 +63,29 @@ manuscript labels these items as analytical in the text, captions and Methods.
 The measured evidence itself is a deliberately bounded proof of concept: a
 compiled pointer-chain probe on one server processor, layered-matrix sweeps on
 three accelerators from two vendors (NVIDIA Tesla T4 and A100, Google TPU v5e),
-and GPT-2-medium decoding from a disk tier on one shared virtual machine.
+GPT-2-medium decoding from a disk tier on one shared virtual machine, and two
+preregistered Tesla T4 sessions that measured board-level energy with the NVML
+cumulative counter and compared fixed offloading policies across the
+$(R_C,R_B)$ coordinate (gross energy per bit: 21.6 pJ/bit for L2-resident
+streaming, 30.8 pJ/bit for device-memory streaming, 449 pJ/bit for pinned
+host-to-device copies at 12.4 GB/s; step energy 1.73 J at $R_C=0$ against
+0.144 J fully resident).
 
 **What the evidence does and does not show.** The residency prediction is
 directionally consistent on the processor, on all three accelerators (all 15
 capacity-limited points exceed the fully resident run by 1.06–4.13×, and the
 fastest-point comparison by 1.52–2.83×) and in both decoding sessions. The
 preregistered overlap prediction failed and did not reproduce between
-sessions; we report this negative result in full, alongside a cell-level
+sessions in disk decoding, while pinned double buffering on the T4 matched the
+ideal-overlap bound for transfer-dominated steps ($R_B<1$) and fell short near
+$R_B\approx1$; we report both outcomes in full, alongside a cell-level
 bootstrap of $R_B$ showing that 15/16 and 16/16 overlap labels are stable to
 within-session resampling. We make no claim about production serving stacks,
-models of billions of parameters, measured power, policy rankings, per-device
-boundary values or hardware-population generalisation. A persistent archive DOI
+models of billions of parameters, chip-level energy sensors, policy rankings
+across production stacks, per-device boundary values or hardware-population
+generalisation. A persistent archive DOI
 is not yet assigned; the reviewed version is identified by the repository tag
-`ne-review-2026-12-24` and the exact commit, and all data and analysis code
+`ne-review-2026-12-24-r2` and the exact commit, and all data and analysis code
 are available during review at https://github.com/leemgs/orion (MIT licence).
 
 **Why *Nature Electronics*.** The journal spans memory, digital circuits,
@@ -91,7 +103,9 @@ traditional subscription route, which carries no article processing charge
 competing interests. AI coding assistants (Anthropic Claude through Claude Code
 and OpenAI Codex) were used throughout the project for code, text and analysis,
 and executed the processor and language-model measurements in cloud sandbox
-sessions; the accelerator measurements were run by the author. This use, and
+sessions; the earlier accelerator sweeps were run by the author, and the T4
+energy/policy sessions were executed by an AI assistant through the author's
+Kaggle account with the released script. This use, and
 the provenance of every result, is disclosed in the Methods; AI tools are not
 authors and the author is accountable for the work.
 

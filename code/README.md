@@ -40,6 +40,8 @@ code/
 │   ├── reproduce_regime_map.py #   manuscript Fig. 1: analytical regime map (no empirical data)
 │   ├── hardware_context.py      #   manuscript Table 1 + Fig. 2: analytical datasheet context (not measured)
 │   ├── rb_uncertainty.py        #   cell-level R_B bootstrap interval for the two-tier grid
+│   ├── gpu_energy_probe.py      #   preregistered NVML power/energy + fixed-policy probe (Tesla T4)
+│   ├── analyze_gpu_energy.py    #   T4 energy summaries, bootstrap CIs and Supplementary Tables 4-5
 │   └── reproduce_classifier_ablation.py  # (legacy simulator) Orion_HW vs Orion_Full
 ├── utils/
 │   ├── stats.py                #   Bootstrap CI, Wilcoxon test, SweepStats
@@ -101,6 +103,7 @@ Two scripts perform **real** measurements (wall-clock / CUDA-event timing, nothi
 
 - `experiments/colab_regime_measurement.py` — varies R_C (residency) and R_B (overlap) on real hardware; auto-detects a CUDA GPU, a TPU (via XLA), or a CPU. Measured on **three accelerators of two vendors** — NVIDIA Tesla T4 (2.83× capacity crossover; its sweep spans θ_B=1), NVIDIA A100 (1.35×), and Google TPU v5e (1.23×) — see [`results/colab_probe/README.md`](results/colab_probe/README.md). The residency direction is descriptively consistent on all three; magnitudes are device-dependent and not predicted. Spanning θ_B=1 demonstrates reachability, not independent validation of a classification defined by that threshold.
 - `experiments/cpu_hierarchy_probe.py` — pointer-chasing latency sweep over this machine's real cache hierarchy (L2/L3/DRAM); mean dependent-load latency rises from **6.8 ns at 0.5 MiB to 169.7 ns at 256 MiB**, non-monotonically in between (see [`results/cpu_probe/README.md`](results/cpu_probe/README.md)).
+- `experiments/gpu_energy_probe.py` + `experiments/analyze_gpu_energy.py` — preregistered board-level NVML energy telemetry and fixed-policy comparison on a Tesla T4 (two independent sessions, raw per-window records; see [`results/gpu_energy/README.md`](results/gpu_energy/README.md)). The NVML reading is board-level, not chip-only or DRAM-interface.
 
 Together they are small, qualitative confirmations of the capacity crossover;
 they do **not** substitute a preregistered, replicated accelerator campaign.
@@ -125,6 +128,7 @@ python experiments/export_disk_tier.py                   # Fig. 2 + disk-tier ma
 python experiments/threshold_sensitivity.py --export  # Supplementary Table 2
 python experiments/hardware_context.py               # Table 1 and Fig. 2 (analytical, not measured)
 python experiments/rb_uncertainty.py                 # cell-level R_B bootstrap macros
+python experiments/analyze_gpu_energy.py             # T4 energy summaries + Supplementary Tables 4-5
 ```
 
 Each command reads the committed JSON/JSONL records; none measures anything.

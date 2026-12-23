@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software or the ORION measurement records, please cite the repository version and the accompanying manuscript."
+type: software
+title: "ORION: Separating memory capacity from data movement in neural network inference"
+abstract: >-
+  Measurement code, committed raw records and analysis scripts accompanying the
+  manuscript "Separating memory capacity from data movement in neural network
+  inference". The records include processor pointer-chain trials, a two-tier
+  disk-decoding experiment, accelerator summaries, board-level GPU NVML energy
+  telemetry on a Tesla T4 and the analytical hardware-context constants with
+  their sources.
+authors:
+  - family-names: Lim
+    given-names: Geunsik
+    orcid: "https://orcid.org/0000-0003-1845-7132"
+    affiliation: "College of Information and Communication Engineering, Sungkyunkwan University (SKKU), Suwon, South Korea"
+repository-code: "https://github.com/leemgs/orion"
+url: "https://github.com/leemgs/orion"
+license: MIT
+version: "ne-review-2026-12-24-r2+"
+date-released: "2026-12-24"
+keywords:
+  - memory hierarchy
+  - data movement
+  - energy per bit
+  - neural network inference
+  - roofline model

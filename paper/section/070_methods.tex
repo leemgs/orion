@@ -171,8 +171,13 @@ bootstrap confidence interval for the mean (10{,}000 resamples of the seven
 committed per-trial latencies, fixed seed for reproducibility). This interval
 describes within-machine trial variability only; because $n=1$ machine, it is
 not a confidence interval over a hardware population, and no accelerator interval
-is reported because per-window raw records were not retained from the accelerator
-runs. No claim of statistical significance is made. Supplementary Table~1 reports all 14 pointer-chain points with mean $\pm$ s.d.
+is reported for the earlier accelerator sweeps because per-window raw records
+were not retained from those runs. For the T4 energy sessions per-window
+records are retained and we report mean $\pm$ s.d. and 95\% percentile bootstrap
+intervals (10{,}000 resamples, seed 20261224) across the ten windows per
+session and pooled across the two independent sessions ($n=20$), with window
+count and session count stated beside every summary. No claim of statistical
+significance is made. Supplementary Table~1 reports all 14 pointer-chain points with mean $\pm$ s.d.
 and a 95\% percentile bootstrap interval for the mean. For the two-tier
 decoding grid, a cell-level bootstrap of $R_B$ resamples the ten measured runs
 per cell (10{,}000 resamples, seed $20261201+100\times$batch$+$pinned blocks)
@@ -214,6 +219,41 @@ interval were added after the results were seen and are post hoc; the latter
 did not change the outcome. The experiment was executed by an AI assistant in a
 cloud sandbox, as described below.
 
+\subsection*{GPU energy telemetry and fixed-policy comparison}
+
+Board-level GPU energy was measured on an NVIDIA Tesla T4 (16~GB device memory,
+4~MiB L2 cache, 70~W board power limit, driver 580.178.04) in the Kaggle free
+GPU runtime in two independent sessions (separate kernel runs; script SHA-256
+recorded in each run log). The protocol, grid and hypotheses were committed
+before measurement (\path{paper/submission/gpu_energy_protocol.md}). Energy is
+read from the NVML cumulative counter
+\texttt{nvmlDeviceGetTotalEnergyConsumption} (mJ resolution) immediately before
+and after each timed window, and NVML \texttt{power.draw} is sampled in a
+background thread (nominal 50~ms, about 19~Hz) and integrated trapezoidally as a
+cross-check. The reading covers the whole board (GPU die, GDDR6 memory and
+voltage regulation) and is \emph{not} a chip-only, HBM-only or
+DRAM-interface measurement; host CPU/DRAM energy is outside the counter. Idle
+baseline power was sampled for 3~s before and after each session
+(27--39~W) and is reported rather than silently subtracted; gross energies are
+quoted in the main text. Every window is one timing window with $n=10$ windows
+per point per session and two sessions ($n=20$ pooled), and all windows are
+written as raw JSONL records (\path{code/results/gpu_energy/}).
+
+Three blocks were run. (i)~Streaming reads of float32 buffers from 1 to 512~MiB
+with \texttt{torch.sum}. (ii)~Host$\to$device copies of 4--512~MiB from pinned
+and pageable host buffers. (iii)~The layered matmul probe ($d=2048$, 24 layers,
+batch 8, fp32) across resident fraction $f\in\{0,\ldots,1\}$ at
+\texttt{comp\_repeats}$=1$ and across \texttt{comp\_repeats}$\in\{1,\ldots,24\}$
+at $f=0.6$, with the fixed policies \texttt{sync\_pageable},
+\texttt{sync\_pinned}, \texttt{overlap\_pinned} (double-buffered copy stream)
+and the resident reference. Three warm-up steps were discarded per point;
+$T_{\mathrm{comp}}$ (isolated full-step compute) and
+$T_{\mathrm{transfer}}$ (isolated copy of the same bytes) were re-timed in
+every window with CUDA events, and $T_{\mathrm{total}}$ is the window event
+time divided by the window's step count (each window at least about 1~s).
+$R_B=T_{\mathrm{comp}}/T_{\mathrm{transfer}}$ is computed per window and
+$R_C=n_{\mathrm{resident}}/24$.
+
 \subsection*{Use of AI tools and data provenance}
 
 AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
@@ -227,7 +267,10 @@ assistants using the released scripts. The
 accelerator measurements (Table~\ref{tab:accel}) were run by the author on
 cloud runtimes; an assistant transcribed the per-point summaries printed by the
 harness into the repository files, and the raw session outputs were not retained, so these values cannot be
-re-derived from raw records. Reported values are outputs of the released code
+re-derived from raw records. The Tesla T4 energy and fixed-policy sessions
+were executed by an AI assistant through the author's Kaggle account with the
+released \path{gpu_energy_probe.py}; the script SHA-256, driver version and raw
+per-window records of both sessions are retained in the repository. Reported values are outputs of the released code
 run on real hardware, and the numerical macros and tables in the text are
 regenerated from the committed records by script. Reference existence and
 metadata were checked against the DOI registry, Crossref and arXiv. AI tools
@@ -237,12 +280,15 @@ integrity of the work.
 \subsection*{Reproducibility boundary}
 
 The repository contains the CPU and two-tier decoding raw JSONL records,
+the raw per-window JSONL records of the two T4 energy sessions, the
 per-accelerator JSON summaries, machine-readable aggregate summaries, and the export scripts that
-generate Table~\ref{tab:accel}, Supplementary Tables~1 and~2 and the numerical
+generate Tables~\ref{tab:accel} and Supplementary Tables~1--5 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
 evidence. The accelerator summaries support only the proof-of-concept
 comparisons reported here and are not a substitute for raw event traces or
-independent hardware replication.
+independent hardware replication; the T4 energy sessions retain raw
+per-window records and two independent sessions but cover one board and no
+chip-only sensor.
 
 

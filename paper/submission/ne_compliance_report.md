@@ -1,4 +1,4 @@
-# Nature Electronics pre-submission audit — 2026-12-24
+# Nature Electronics pre-submission audit — 2026-12-24 (round 2: measured T4 GPU energy)
 
 Target: *Nature Electronics* (ISSN 2520-1131), **Article**, **traditional
 subscription** publishing route (₩0 APC). Rules verified on
@@ -16,8 +16,8 @@ in `cover_letter_NE.md`.
 
 | Requirement | NE Article guideline | Manuscript |
 |---|---|---|
-| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,472 words** |
-| Abstract | approximately 150 words, unreferenced | **149 words**, no citations |
+| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,500 words** |
+| Abstract | approximately 150 words, unreferenced | **143 words**, no citations |
 | Display items | up to 6 figures and/or tables | **6** (Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3) |
 | Structure | Introduction (no heading) → short topical headings → Conclusions → Methods (subheadings) | as required: 6 topical `\section*` headings, `Conclusions`, 9 Methods subsections |
 | References | typically up to 50; titles required for Articles | **50** entries, all with titles; sequential numbering; DOI/arXiv registry check 43/43 |
@@ -28,8 +28,10 @@ in `cover_letter_NE.md`.
 
 `python paper/check_build.py --references` reports 0 overfull boxes, 0 undefined
 references or citations, 50 references cited and printed, 43/43 DOI/arXiv
-identifiers registered. Built PDFs: `paper/main.pdf` (32 pp.) and
-`paper/supplementary.pdf` (6 pp.).
+identifiers registered. Built PDFs: `paper/main.pdf` (35 pp.) and
+`paper/supplementary.pdf` (9 pp., including new Supplementary Note and
+Supplementary Tables 4–5). `paper/check_aip.py --compile` verifies a
+single-file TeX dry run with the 50 `.bbl` entries inlined.
 
 Figure lettering is inside the 5–7 pt range NE asks for (all figures drawn at
 their printed width, type ~5.7–6.5 pt). Fig. 2 (new) is drawn from datasheet
@@ -38,12 +40,16 @@ measured.
 
 ## Scientific reporting
 
-- **Evidence boundary unchanged and explicit**: one processor (Xeon Platinum
-  8370C, virtualised), three single-session accelerator sweeps (NVIDIA T4 and
-  A100, Google TPU v5e; per-point summaries only), and two sessions of GPT-2
-  medium disk-tier decoding on one shared virtual machine. No power/energy
-  measurement, no device/circuit/silicon data, no production serving-stack
-  results.
+- **Evidence boundary explicit**: one processor (Xeon Platinum 8370C,
+  virtualised), three legacy single-session accelerator sweeps (NVIDIA T4 and
+  A100, Google TPU v5e; per-point summaries only), two sessions of GPT-2
+  medium disk-tier decoding on one shared virtual machine, and — new in round
+  2 — two independent Kaggle Tesla T4 sessions with **measured board-level NVML
+  energy** and a fixed-policy comparison (raw per-window JSONL records,
+  `code/results/gpu_energy/`; protocol `gpu_energy_protocol.md` committed at
+  `5e28550` before measurement; script SHA-256 `8704f00b…`). No
+  device/circuit/silicon data, no chip-only energy sensor, no production
+  serving-stack results.
 - **New analytical electronics context (clearly labelled, not measured)**:
   Section “Memory tiers and the energy floor”, Table 1, Fig. 2 and Eq. (6).
   Vendor specifications retrieved 2026-12-24: NVIDIA H100 SXM (80 GB HBM3,
@@ -67,16 +73,33 @@ measured.
   measured point comparison are tabulated; Table 2 now shows both ratios
   (vs resident and vs fastest). The resident-point timing artifact on A100/TPU
   is acknowledged.
-- **Negative result**: overlap prediction failed and did not reproduce; reported
-  in full without averaging with the supported residency prediction.
+- **Measured GPU energy (new)**: NVML cumulative energy counter (mJ) + 19 Hz
+  `power.draw`; 4 MiB L2-resident streaming 326.5 GB/s at 21.6 pJ/bit gross vs
+  512 MiB device memory 277.2 GB/s at 30.8 pJ/bit; pinned host→device 12.4 GB/s
+  at 449 pJ/bit vs pageable 4.7 GB/s at 897 pJ/bit; layered probe resident
+  2.19 ms / 0.144 J → R_C=0 pinned sync 34.7 ms / 1.73 J (pageable 90.1 ms /
+  3.49 J; pinned overlap 32.7 ms / 1.60 J); 1.58 J increment is 25–126× the
+  Eq. 6 floor for those bytes. Board-level caveat (die + GDDR6 + VRM; idle
+  baseline 26.5–38.6 W reported) stated in Methods, captions and SI.
+- **Overlap and policy comparison (new)**: additive T_comp+T_transfer held
+  within 6.4% (≤1.6% pinned); pinned double-buffered overlap matched the ideal
+  1+min(R_B,1/R_B) within 1.7% for R_B<1 (speed-up 1.06–1.69×) but reached only
+  1.30–1.34× against 1.56–1.86× ideal at R_B=0.6–1.8; the disk-tier failure and
+  non-reproduction stand as a negative result — both reported without averaging.
+- **Session reproducibility (new)**: two independent sessions had identical
+  script SHA-256; point-mean step latencies differed by a median of 0.3% and at
+  most 6%; n=10 windows/point/session (n=20 pooled), 95% bootstrap CIs
+  (10,000 resamples, seed 20261224) in Supplementary Table 5.
 
 ## Availability statements
 
-- **Data availability** names the repository tag `ne-review-2026-12-24`, the
-  four result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
-  `hardware_context`), what each contains, the missing raw accelerator traces,
-  and the threshold-sensitivity / R_B-bootstrap summaries. No archive DOI is
-  assigned.
+- **Data availability** names the repository tag `ne-review-2026-12-24-r2`, the
+  five result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
+  `gpu_energy`, `hardware_context`), what each contains (including raw
+  per-window T4 NVML records), the missing raw traces of the legacy accelerator
+  sweeps, and the threshold-sensitivity / R_B-bootstrap summaries. Archive
+  metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`) is prepared; no
+  archive DOI is assigned.
 - **Code availability** names the repository, MIT licence, measurement and
   analysis scripts including `hardware_context.py` and `rb_uncertainty.py`, and
   the README's checklist coverage.
@@ -101,7 +124,7 @@ measured.
    answer text is in `CODE_SOFTWARE_CHECKLIST_GUIDE.md` and the readiness
    summary in `NE_SUBMISSION_CHECKLIST.md`.
 3. **Version of record:** commit the exact version and tag it
-   `ne-review-2026-12-24`; deposit that tag in a persistent repository and add
+   `ne-review-2026-12-24-r2`; deposit that tag in a persistent repository and add
    the DOI to Data/Code availability before acceptance.
 4. **Portal history disclosure:** the portal will ask whether the manuscript
    was discussed with NE editors or submitted elsewhere; disclose

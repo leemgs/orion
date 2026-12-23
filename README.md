@@ -6,9 +6,11 @@ ORION is an analytical formulation and open measurement protocol for describing
 hierarchical-memory operating points with two dimensionless ratios:
 **R_C** (fast-memory capacity / active working set) and **R_B** (isolated compute
 time / compulsory-transfer time). The submitted evidence is deliberately
-limited to synthetic proof-of-concept measurements on one CPU and three
-accelerators of two vendors. It does not establish population-level accelerator
-generality, policy rankings, or sharp regime transitions.
+limited to proof-of-concept measurements on one CPU, three accelerators of two
+vendors, a disk-decoding model and board-level energy telemetry plus a
+fixed-policy comparison on one NVIDIA Tesla T4. It does not establish
+population-level accelerator generality, policy rankings across production
+stacks, or sharp regime transitions.
 
 Target journal: **Nature Electronics** (Article, traditional
 subscription route: no article processing charge). See
@@ -91,6 +93,16 @@ python experiments/reproduce_regime_map.py --output /tmp/regime_map.png
 
 Expected output: one line, `wrote /tmp/regime_map.png`, in about 1 s.
 
+A third demo re-analyses the two committed T4 GPU-energy sessions (no GPU
+needed) and rewrites the summaries and LaTeX macros:
+
+```bash
+python code/experiments/analyze_gpu_energy.py
+```
+
+Expected output: four `wrote …` lines (summary JSON, macros, two supplementary
+table bodies), in under 1 s.
+
 ### 4. Instructions for use
 
 Each number, table and figure in the article is regenerated from the committed
@@ -107,6 +119,7 @@ records by one command (all paths from the repository root):
 | Supplementary Table 2 (threshold sensitivity) | `python code/experiments/threshold_sensitivity.py --export` | < 1 s |
 | Supplementary Table 1 (processor points) | `python code/experiments/export_paper_results.py` | < 1 s |
 | Supplementary Table 3 (per-point accelerator values) | `python code/experiments/export_paper_results.py` | < 1 s |
+| Table 2 Kaggle T4 rows, Supplementary Tables 4–5, GPU-energy macros | `python code/experiments/analyze_gpu_energy.py` then `python code/experiments/export_paper_results.py` | < 1 s |
 | Both PDFs | `cd paper && ./run.sh` (needs LaTeX) | ~40 s |
 
 Re-measuring instead of re-analysing:
@@ -114,6 +127,7 @@ Re-measuring instead of re-analysing:
 ```bash
 python code/experiments/cpu_hierarchy_probe.py --c-fast-mib 48   # pointer chain, one CPU
 python code/experiments/colab_regime_measurement.py     # auto-detects CUDA / TPU / CPU
+python code/experiments/gpu_energy_probe.py --session s3 --outdir /tmp/gpu_energy   # NVML energy probe, CUDA GPU
 ```
 
 The first command re-measures the processor over 14 working sets with seven
@@ -128,7 +142,7 @@ decoding harness needs the GPT-2 medium weights (see
 
 - **Licence**: MIT (`LICENSE`), an OSI-approved licence.
 - **Repository and version**: https://github.com/leemgs/orion, tag
-  `ne-review-2026-12-24` for the version accompanying the manuscript. No
+  `ne-review-2026-12-24-r2` for the version accompanying the manuscript. No
   archive DOI is claimed at submission.
 - **Description of the code's functionality**: the Online Methods and
   `code/README.md` give the algorithm; the ratio and labelling definitions in
@@ -139,19 +153,22 @@ the text are the ones `code/orion/ratios.py` implements, and the bound is
 ## Current submission state
 
 The review package is evidence-aligned: the manuscript reports the committed
-CPU pointer-chain and layered-matrix measurements and three accelerator summary
-runs, while the regime map is explicitly analytical. Reported values are
-exported from committed JSON/JSONL records; the simulated path is used only for
-software testing. Accelerator summaries are not raw event traces or independent
-hardware replicates.
+CPU pointer-chain and layered-matrix measurements, three legacy accelerator
+summary runs, and two preregistered Tesla T4 sessions with raw per-window NVML
+energy/power records and a fixed-policy comparison, while the regime map is
+explicitly analytical. Reported values are exported from committed JSON/JSONL
+records; the simulated path is used only for software testing. The legacy
+accelerator summaries are not raw event traces or independent hardware
+replicates; the T4 energy probe is board-level telemetry (not a chip-only or
+HBM-interface measurement) on one GPU model.
 
 The target is *Nature Electronics* (Article, traditional subscription route).
 The verified format is within the journal limits (checked against
-nature.com/natelectron on 2026-12-24): 3,472 body words (≤ 3,500, excluding
-abstract, Methods, references and legends), a 149-word unreferenced abstract
+nature.com/natelectron on 2026-12-24): 3,500 body words (≤ 3,500, excluding
+abstract, Methods, references and legends), a 143-word unreferenced abstract
 (≤ 150), 6 display items (≤ 6: Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3,
 Table 3) and 50 references (guideline ≤ 50). The built review package is the
-32-page `paper/main.pdf` and the 6-page `paper/supplementary.pdf`. Figure
+35-page `paper/main.pdf` and the 9-page `paper/supplementary.pdf`. Figure
 lettering is 5.7-6.5 pt at the printed size (NE asks for 5-7 pt).
 
 The electronics context added for NE is explicitly analytical, not measured:
@@ -159,8 +176,11 @@ Table 1 and Fig. 2 are computed from vendor datasheets (NVIDIA H100/H200,
 AMD MI300X, NVIDIA Jetson AGX Orin) and published per-bit/per-operation energy
 estimates (Horowitz 2014; O'Connor et al. 2017), with all constants and sources
 in `code/results/hardware_context/hardware_tiers.json`. The measured evidence
-boundary is unchanged: one CPU, three single-session accelerator summary runs,
-and two two-tier decoding sessions on one shared virtual machine.
+boundary is: one CPU, three legacy single-session accelerator summary runs, two
+two-tier decoding sessions on one shared virtual machine, and two preregistered
+Tesla T4 sessions with board-level NVML energy telemetry and a fixed-policy
+comparison (`code/results/gpu_energy/`; protocol
+`paper/submission/gpu_energy_protocol.md`).
 
 Run the release checks from the repository root:
 
@@ -189,8 +209,11 @@ repository root.
 ## Evidence and availability
 
 Raw records and machine-readable summaries are version controlled in
-`code/results/cpu_probe/`, `code/results/colab_probe/` and
-`code/results/disk_tier/`. The last directory also holds the θ_C threshold
+`code/results/cpu_probe/`, `code/results/colab_probe/`,
+`code/results/disk_tier/` and `code/results/gpu_energy/` (raw per-window NVML
+energy/power records of the two T4 sessions). Archive metadata
+(`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`) is included at the root for
+a persistent deposit. The last directory also holds the θ_C threshold
 sensitivity recomputation (`threshold_sensitivity.json`), regenerated from the
 committed two-tier records by `code/experiments/threshold_sensitivity.py`
 (Supplementary Table 2); it is a re-analysis, not a new measurement. The public

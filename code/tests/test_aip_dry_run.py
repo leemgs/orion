@@ -1,0 +1,23 @@
+import importlib.util
+from pathlib import Path
+
+PAPER = Path(__file__).resolve().parents[2] / "paper"
+
+
+def _load_check_aip():
+    spec = importlib.util.spec_from_file_location("check_aip", PAPER / "check_aip.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_aip_single_file_dry_run(tmp_path):
+    check_aip = _load_check_aip()
+    single, n_bibitems = check_aip.build_single_tex()
+    assert n_bibitems == 50
+    assert check_aip.check_static(single, n_bibitems) == []
+    assert "\\input{" not in single
+    rc = check_aip.main(["--out", str(tmp_path / "main_single.tex")])
+    assert rc == 0
+    assert (tmp_path / "main_single.tex").exists()
+    assert (tmp_path / "sn-jnl.cls").exists()
