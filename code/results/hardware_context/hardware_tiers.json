@@ -1,0 +1,66 @@
+{
+  "note": "Datasheet-level constants for the analytical memory-hierarchy context of the manuscript. These are NOT measurements made in this repository and must never be reported as such. Values are vendor-reported peak specifications and published per-bit/per-operation energy estimates.",
+  "retrieved": "2026-12-24",
+  "unit_conventions": {
+    "GB": "1e9 bytes (decimal GB, as used on vendor datasheets)",
+    "bandwidth_gbs": "1e9 bytes per second",
+    "energy_pj_per_bit": "picojoules per bit"
+  },
+  "model_footprints": {
+    "7B_fp16": {"parameters_billion": 7, "bytes_gb": 14.0, "dtype": "fp16", "note": "2 bytes per parameter; weights only"},
+    "70B_fp16": {"parameters_billion": 70, "bytes_gb": 140.0, "dtype": "fp16", "note": "2 bytes per parameter; weights only"},
+    "405B_fp16": {"parameters_billion": 405, "bytes_gb": 810.0, "dtype": "fp16", "note": "2 bytes per parameter; weights only"}
+  },
+  "memory_tiers": [
+    {
+      "id": "h100_sxm",
+      "device": "NVIDIA H100 SXM",
+      "memory_type": "HBM3",
+      "capacity_gb": 80.0,
+      "bandwidth_gbs": 3350.0,
+      "fp32_tflops": 67.0,
+      "fp16_tensor_tflops_dense": 989.0,
+      "source": "NVIDIA H100 Tensor Core GPU product specifications and datasheet (nvidia.com/en-us/data-center/h100; H100 datasheet, Sep 2022); FP16 Tensor value is dense (sparse 1,979 TFLOPS).",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h100/"
+    },
+    {
+      "id": "h200_sxm",
+      "device": "NVIDIA H200 SXM",
+      "memory_type": "HBM3e",
+      "capacity_gb": 141.0,
+      "bandwidth_gbs": 4800.0,
+      "fp32_tflops": 67.0,
+      "fp16_tensor_tflops_dense": 989.0,
+      "source": "NVIDIA H200 Tensor Core GPU datasheet (141 GB HBM3e, 4.8 TB/s; FP32 67 TFLOPS; FP16 Tensor 1,979 TFLOPS with sparsity, 990 dense).",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/"
+    },
+    {
+      "id": "mi300x",
+      "device": "AMD Instinct MI300X",
+      "memory_type": "HBM3",
+      "capacity_gb": 192.0,
+      "bandwidth_gbs": 5300.0,
+      "fp32_tflops": 163.4,
+      "fp16_tensor_tflops_dense": 1307.4,
+      "source": "AMD Instinct MI300X data sheet (192 GB HBM3; 5.3 TB/s peak theoretical memory bandwidth; FP32 vector 163.4 TFLOPS; FP16 1,307.4 TFLOPS).",
+      "source_url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300x-data-sheet.pdf"
+    },
+    {
+      "id": "jetson_agx_orin_64gb",
+      "device": "NVIDIA Jetson AGX Orin 64GB",
+      "memory_type": "LPDDR5",
+      "capacity_gb": 64.0,
+      "bandwidth_gbs": 204.8,
+      "fp32_tflops": 5.32,
+      "fp16_tensor_tflops_dense": null,
+      "source": "NVIDIA Jetson AGX Orin Series data sheet DS-10662-001 v1.2 (64 GB 256-bit LPDDR5, 204.8 GB/s maximum memory bandwidth; 5.32 FP32 TFLOPS CUDA cores).",
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcf21/jetson-orin/nvidia-jetson-agx-orin-technical-brief.pdf"
+    }
+  ],
+  "energy_references": {
+    "sram_pj_per_bit": {"low": 0.16, "high": 1.6, "basis": "Horowitz (2014): 32-bit SRAM read 5 pJ (~0.16 pJ/bit); 64-bit read from 1 MB cache 100 pJ (~1.6 pJ/bit).", "doi": "10.1109/ISSCC.2014.6757323"},
+    "hbm2_pj_per_bit": {"value": 3.9, "basis": "O'Connor et al. (2017): HBM2 access ~3.9 pJ/bit (3.92-3.97 pJ/bit in the text). Used as an on-package stacked-DRAM reference; HBM3/HBM3e per-bit energy is NOT assumed equal.", "doi": "10.1145/3123939.3124545"},
+    "offchip_dram_pj_per_bit": {"low": 10.0, "high": 20.0, "basis": "Horowitz (2014): DRAM I/O >20 pJ/bit today; even with efficient I/O the DRAM access remains ~10 pJ/bit.", "doi": "10.1109/ISSCC.2014.6757323"},
+    "logic_pj_per_op_45nm": {"int32_add": 0.1, "fp32_add": 0.9, "basis": "Horowitz (2014), 45 nm, 0.9 V: 32-bit integer add 0.1 pJ; 32-bit floating-point add 0.9 pJ.", "doi": "10.1109/ISSCC.2014.6757323"}
+  }
+}

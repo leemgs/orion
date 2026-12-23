@@ -4,19 +4,32 @@
 
 When model weights, activations and key--value (KV) caches exceed accelerator
 memory, inference latency is governed less by arithmetic than by how execution
-coordinates data movement across device memory, host memory and
-storage~\cite{ma2026inference,gholami2024memorywall}. Because inference
+coordinates data movement across the memory hierarchy---from on-die SRAM
+caches, through on-package stacked DRAM such as high-bandwidth memory (HBM), to
+off-chip DRAM and storage~\cite{ma2026inference,gholami2024memorywall}. The
+electronic cost of that hierarchy rises steeply with distance: a 32-bit on-die
+SRAM read costs a few picojoules, whereas an off-chip DRAM access costs around
+a nanojoule and its interface alone more than 20~pJ per
+bit~\cite{horowitz2014computing}; a contemporary HBM2 stack consumes about
+3.9~pJ/bit~\cite{oconnor2017finegrained}. Because inference
 accounts for much of the recurring cost and energy of deployed models, this coordination
 has direct economic and environmental
-stakes~\cite{iea2024electricity,stojkovic2025dynamollm,juniewicz2026hyperscaler},
+stakes~\cite{iea2024electricity,stojkovic2025dynamollm,juniewicz2026hyperscaler}
+(\url{https://www.iea.org/reports/electricity-2024};
+\url{https://epoch.ai/data-insights/hyperscaler-capex-vs-cash-flow}),
 and it recurs across autoregressive language
 models~\cite{grattafiori2024llama,jiang2024mixtral}, vision and
 vision--language models~\cite{dosovitskiy2021vit,li2023blip2} and
 retrieval-augmented pipelines~\cite{johnson2019faiss}. Hardware analyses
 identify memory capacity, bandwidth and interconnect latency as governing
-constraints~\cite{zhou2024survey,li2024llm,miao2025towards}.
+constraints~\cite{zhou2024survey,li2024llm,miao2025towards}; device-level
+in-memory computing attacks the same cost by computing where data
+reside~\cite{sebastian2020memory,legallo2018mixed}, but any hierarchy still
+poses the placement and movement questions addressed here.
 
-Systems relieve this pressure along many axes. Serving frameworks manage the KV
+The memory subsystem itself is part of the response: stacked HBM packages,
+interposers and host-memory expansion change fast-tier capacity, link bandwidth
+and energy per bit. Systems relieve this pressure along many axes. Serving frameworks manage the KV
 cache and schedule
 requests~\cite{kwon2023pagedattention,yu2022orca,du2025prefillonly,jin2024p};
 offloading and memory-pooling systems spill weights or activations to host
@@ -58,7 +71,9 @@ independently measurable residency $R_C$ and overlap $R_B$ separate capacity
 pressure from exposed transfer without using total latency to explain itself.
 Second, bounds that map diagnosis to intervention: a conservative service-time
 bound yields a minimum non-resident share $\max(0,1-R_C)$ and an unhideable
-transfer share $\max(0,1-R_B)$; only $R_B=1$ is a derived crossover, whereas
+transfer share $\max(0,1-R_B)$, and the same non-resident bytes imply an energy
+floor $E_{\mathrm{move}}\geq D_{\mathrm{nr}}e_{\mathrm{bit}}$; only $R_B=1$
+is a derived crossover, whereas
 $R_C=0.5$ is a declared convention whose sensitivity must be reported. Third, a
 falsifiable open protocol with bounded evidence: a compiled processor probe and
 layered-matrix runs on \NumAccel{} accelerators of two vendors and a language

@@ -1,0 +1,520 @@
+{
+  "source_records": [
+    "code/results/disk_tier/records.jsonl",
+    "code/results/disk_tier/records_run2.jsonl"
+  ],
+  "theta_c": 0.5,
+  "theta_b": 1.0,
+  "resamples": 10000,
+  "seed_note": "seed = 20261201 + batch*100 + pinned_blocks",
+  "sessions": {
+    "session_1": {
+      "n_records": 180,
+      "cells": 16,
+      "runs_per_cell": [
+        10
+      ],
+      "cells_crossing_theta_b": 1,
+      "crossing_cells": [
+        {
+          "batch": 128,
+          "pinned_blocks": 12,
+          "R_B": 0.9806475889146082,
+          "R_B_ci95": [
+            0.940523237848509,
+            1.0190496613852469
+          ]
+        }
+      ],
+      "labels_stable_fraction": 0.9375,
+      "cells_within_10pct_of_theta_c": 2,
+      "near_theta_c_cells": [
+        {
+          "batch": 64,
+          "pinned_blocks": 6,
+          "R_C": 0.5220262367699027
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 0,
+          "R_C": 0.4909746732209269
+        }
+      ],
+      "per_cell": [
+        {
+          "batch": 1,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.15246130835326172,
+          "R_B": 0.1471466356705237,
+          "R_B_ci95": [
+            0.13703199956950554,
+            0.1564742878187345
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 1,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.3643459812649463,
+          "R_B": 0.2003612933123217,
+          "R_B_ci95": [
+            0.19292161647552195,
+            0.20721119196833787
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 1,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.5762306541766309,
+          "R_B": 0.3053793425150831,
+          "R_B_ci95": [
+            0.2925480477230235,
+            0.31653730956001136
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 1,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.7881153270883153,
+          "R_B": 0.5995774433335227,
+          "R_B_ci95": [
+            0.5809169500879126,
+            0.6170651444915873
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.21418399695494433,
+          "R_B": 0.420394308268088,
+          "R_B_ci95": [
+            0.4022839167577826,
+            0.43739679760672345
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.41063799771620835,
+          "R_B": 0.5731382096186186,
+          "R_B_ci95": [
+            0.551255805011048,
+            0.596446244913213
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.6070919984774721,
+          "R_B": 0.8578712821553548,
+          "R_B_ci95": [
+            0.8274350400329947,
+            0.8906782594718047
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.8035459992387362,
+          "R_B": 1.73492579341572,
+          "R_B_ci95": [
+            1.689720800717188,
+            1.7773929194959317
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "coordination-dominated"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.36270164902653684,
+          "R_B": 0.2800076885590207,
+          "R_B_ci95": [
+            0.26660385645920587,
+            0.2945304911243313
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.5220262367699027,
+          "R_B": 0.3691150123112247,
+          "R_B_ci95": [
+            0.35294838619108904,
+            0.39054593672931653
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.6813508245132684,
+          "R_B": 0.5471736776066347,
+          "R_B_ci95": [
+            0.514120857473422,
+            0.5878848788326912
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.8406754122566342,
+          "R_B": 1.0976453853648327,
+          "R_B_ci95": [
+            1.0378137354921655,
+            1.160865894259827
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "coordination-dominated"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.4909746732209269,
+          "R_B": 0.5010819660031507,
+          "R_B_ci95": [
+            0.47207115741763445,
+            0.5315470568953292
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.6182310049156953,
+          "R_B": 0.6608652598355331,
+          "R_B_ci95": [
+            0.6260065475764864,
+            0.695562379628156
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.7454873366104635,
+          "R_B": 0.9806475889146082,
+          "R_B_ci95": [
+            0.940523237848509,
+            1.0190496613852469
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": true,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.8727436683052318,
+          "R_B": 1.9817723131625091,
+          "R_B_ci95": [
+            1.8366673363415966,
+            2.1190495824726927
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "coordination-dominated"
+        }
+      ]
+    },
+    "session_2": {
+      "n_records": 180,
+      "cells": 16,
+      "runs_per_cell": [
+        10
+      ],
+      "cells_crossing_theta_b": 0,
+      "crossing_cells": [],
+      "labels_stable_fraction": 1.0,
+      "cells_within_10pct_of_theta_c": 2,
+      "near_theta_c_cells": [
+        {
+          "batch": 64,
+          "pinned_blocks": 6,
+          "R_C": 0.5220262367699027
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 0,
+          "R_C": 0.4909746732209269
+        }
+      ],
+      "per_cell": [
+        {
+          "batch": 1,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.15246130835326172,
+          "R_B": 0.17625006517865457,
+          "R_B_ci95": [
+            0.1576064573235515,
+            0.19918014023236255
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 1,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.3643459812649463,
+          "R_B": 0.2269775510409247,
+          "R_B_ci95": [
+            0.2044430517366917,
+            0.25303743496312964
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 1,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.5762306541766309,
+          "R_B": 0.3536384744923318,
+          "R_B_ci95": [
+            0.31624772445738275,
+            0.3966856836770064
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 1,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.7881153270883153,
+          "R_B": 0.7451230076478167,
+          "R_B_ci95": [
+            0.6620565081793085,
+            0.8420151873408044
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.21418399695494433,
+          "R_B": 0.16220076921277402,
+          "R_B_ci95": [
+            0.1548045947114534,
+            0.16899051352484315
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.41063799771620835,
+          "R_B": 0.21499170287099084,
+          "R_B_ci95": [
+            0.20173163950842396,
+            0.22708207922721102
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.6070919984774721,
+          "R_B": 0.3304836004818999,
+          "R_B_ci95": [
+            0.31251925199641334,
+            0.34950899210886327
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 16,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.8035459992387362,
+          "R_B": 0.6596511503460085,
+          "R_B_ci95": [
+            0.6418605649567471,
+            0.6813097471539901
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.36270164902653684,
+          "R_B": 0.26267431852734885,
+          "R_B_ci95": [
+            0.2538887577879553,
+            0.26964682589142985
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.5220262367699027,
+          "R_B": 0.35093753910591713,
+          "R_B_ci95": [
+            0.34042678050106284,
+            0.3601670118802313
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.6813508245132684,
+          "R_B": 0.5334094115764633,
+          "R_B_ci95": [
+            0.510281635161512,
+            0.5552335416603036
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 64,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.8406754122566342,
+          "R_B": 1.0603800160417083,
+          "R_B_ci95": [
+            1.0009916784776296,
+            1.1170695526903165
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "coordination-dominated"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 0,
+          "n_runs": 10,
+          "R_C": 0.4909746732209269,
+          "R_B": 0.38917579509122896,
+          "R_B_ci95": [
+            0.3769860292515419,
+            0.40283797298859464
+          ],
+          "overlap_test_applies": false,
+          "ci_crosses_theta_B": false,
+          "label": "capacity-limited"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 6,
+          "n_runs": 10,
+          "R_C": 0.6182310049156953,
+          "R_B": 0.5206388162141256,
+          "R_B_ci95": [
+            0.5034621428194496,
+            0.5369980821192708
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 12,
+          "n_runs": 10,
+          "R_C": 0.7454873366104635,
+          "R_B": 0.7821451988038922,
+          "R_B_ci95": [
+            0.7463311189194249,
+            0.8193429508675681
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "I/O-limited"
+        },
+        {
+          "batch": 128,
+          "pinned_blocks": 18,
+          "n_runs": 10,
+          "R_C": 0.8727436683052318,
+          "R_B": 1.5734547236037781,
+          "R_B_ci95": [
+            1.4725968127645093,
+            1.672528326817097
+          ],
+          "overlap_test_applies": true,
+          "ci_crosses_theta_B": false,
+          "label": "coordination-dominated"
+        }
+      ]
+    }
+  }
+}

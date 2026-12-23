@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Assemble the Nature Computational Science upload packages from the built PDFs.
+"""Assemble the Nature Electronics upload packages from the built PDFs.
 
 Two archives are produced at the repository root:
 
-* ``orion_NatureComputationalScience_submission.zip`` — the review package:
-  manuscript PDF, Supplementary Information PDF, cover letter (PDF and Markdown),
+* ``orion_NatureElectronics_submission.zip`` — the review package:
+  manuscript PDF, Supplementary Information PDF, NE cover letter (PDF and Markdown),
   the figure files at submission resolution, and the LaTeX/pdfLaTeX sources.
-* ``NCS_upload_files.zip`` — the flat set of files a submission portal asks for
+* ``NE_upload_files.zip`` — the flat set of files a submission portal asks for
   (manuscript, SI, cover letter, figures).
 
 Nothing is generated from thin air: both archives are copies of files in this
@@ -34,7 +34,7 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parents[1]
 REPO = PAPER.parent
 SUB = PAPER / "submission"
-LETTER_MD = SUB / "cover_letter.md"
+LETTER_MD = SUB / "cover_letter_NE.md"
 
 REQUIRED = (PAPER / "main.pdf", PAPER / "supplementary.pdf", LETTER_MD)
 SOURCES = sorted((PAPER / "section").glob("*.tex")) + [
@@ -44,6 +44,7 @@ SOURCES = sorted((PAPER / "section").glob("*.tex")) + [
     *sorted(PAPER.glob("generated_*.tex")),
 ]
 FIGURES = (PAPER / "figures" / "orion_regime_map.png",
+           PAPER / "figures" / "orion_hardware_context.png",
            PAPER / "figures" / "orion_disk_tier.png")
 
 README_TEXT = """ORION — submission package
@@ -51,17 +52,18 @@ README_TEXT = """ORION — submission package
 
 Manuscript: "Separating memory capacity from data movement in neural network
 inference"
-Target journal: Nature Computational Science (Article)
+Target journal: Nature Electronics (Article)
 Publishing route: traditional subscription (no article processing charge)
 
 Contents
 --------
-Manuscript_Lim_NatureComputationalScience.pdf   compiled manuscript (review copy)
+Manuscript_Lim_NatureElectronics.pdf            compiled manuscript (review copy)
 Supplementary_Information.pdf                   derivations, assumptions,
                                                 sensitivity table, reproduction
-Cover_Letter.pdf / Cover_Letter.md               cover letter
+Cover_Letter_NE.pdf / Cover_Letter_NE.md        NE cover letter
 Figure1_regime_map.png                          Fig. 1 (analytical diagram)
-Figure2_two_tier_decoding.png                   Fig. 2 (two-tier decoding)
+Figure2_hardware_context.png                    Fig. 2 (analytical datasheet context)
+Figure3_two_tier_decoding.png                   Fig. 3 (two-tier decoding)
 source/                                         LaTeX sources, class file,
                                                 bibliography, figures, build scripts
 
@@ -102,7 +104,7 @@ def render_letter_pdf(markdown: str, out: Path) -> bool:
         story.append(Paragraph(text, style))
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=25 * mm,
                             rightMargin=25 * mm, topMargin=22 * mm, bottomMargin=22 * mm,
-                            title="Cover letter — Nature Computational Science",
+                            title="Cover letter — Nature Electronics",
                             author="Geunsik Lim")
     doc.build(story)
     return True
@@ -129,28 +131,30 @@ def main() -> int:
             print("WARNING: reportlab is not installed; packaging the cover letter "
                   "as Markdown only", file=sys.stderr)
 
-        review = REPO / "orion_NatureComputationalScience_submission.zip"
+        review = REPO / "orion_NatureElectronics_submission.zip"
         with zipfile.ZipFile(review, "w", zipfile.ZIP_DEFLATED) as z:
-            z.write(PAPER / "main.pdf", "Manuscript_Lim_NatureComputationalScience.pdf")
+            z.write(PAPER / "main.pdf", "Manuscript_Lim_NatureElectronics.pdf")
             z.write(PAPER / "supplementary.pdf", "Supplementary_Information.pdf")
-            z.write(LETTER_MD, "Cover_Letter.md")
+            z.write(LETTER_MD, "Cover_Letter_NE.md")
             if have_pdf:
-                z.write(letter_pdf, "Cover_Letter.pdf")
+                z.write(letter_pdf, "Cover_Letter_NE.pdf")
             z.write(FIGURES[0], "figures/Figure1_regime_map.png")
-            z.write(FIGURES[1], "figures/Figure2_two_tier_decoding.png")
+            z.write(FIGURES[1], "figures/Figure2_hardware_context.png")
+            z.write(FIGURES[2], "figures/Figure3_two_tier_decoding.png")
             add_tree(z, SOURCES, PAPER, prefix="source/paper/")
             z.writestr("README.txt", README_TEXT)
 
-        upload = REPO / "NCS_upload_files.zip"
+        upload = REPO / "NE_upload_files.zip"
         with zipfile.ZipFile(upload, "w", zipfile.ZIP_DEFLATED) as z:
-            z.write(PAPER / "main.pdf", "Manuscript_Lim_NatureComputationalScience.pdf")
+            z.write(PAPER / "main.pdf", "Manuscript_Lim_NatureElectronics.pdf")
             z.write(PAPER / "supplementary.pdf", "Supplementary_Information.pdf")
             if have_pdf:
-                z.write(letter_pdf, "Cover_Letter.pdf")
+                z.write(letter_pdf, "Cover_Letter_NE.pdf")
             else:
-                z.write(LETTER_MD, "Cover_Letter.md")
+                z.write(LETTER_MD, "Cover_Letter_NE.md")
             z.write(FIGURES[0], "Figure1_regime_map.png")
-            z.write(FIGURES[1], "Figure2_two_tier_decoding.png")
+            z.write(FIGURES[1], "Figure2_hardware_context.png")
+            z.write(FIGURES[2], "Figure3_two_tier_decoding.png")
 
     for path in (review, upload):
         size = path.stat().st_size / 2**20

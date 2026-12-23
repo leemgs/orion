@@ -2,16 +2,16 @@
 %%  Springer Nature / Nature-family journal template
 %%  Class file required: sn-jnl.cls
 %%  Download: https://www.springernature.com/gp/authors/campaigns/latex-author-support
-%%  Target journal: Nature Computational Science (Article); Nature-family template.
-%%    Nature Computational Science Article format (verified 2026-12-17 at
-%%    nature.com/natcomputsci/content): main text <= 3,500 words excluding
-%%    abstract, Methods, references and figure legends; abstract <= 150 words,
-%%    unreferenced; <= 6 display items; Introduction (no heading) -> Results ->
-%%    Discussion -> Online Methods, with topical subheadings in Results and
-%%    Methods and none in the Discussion; typically <= 50 references; a
-%%    standalone Data availability section and a Code availability section
-%%    placed after it and before the references. Publishing route: traditional
-%%    subscription (no APC).
+%%  Target journal: Nature Electronics (Article); Nature-family template.
+%%    Nature Electronics Article format (verified 2026-12-24 at
+%%    nature.com/natelectron/content and /submission-guidelines): main text
+%%    typically up to 3,500 words excluding abstract, Methods, references and
+%%    figure legends; abstract approximately 150 words, unreferenced; up to 6
+%%    display items (figures and/or tables); Introduction (without heading) ->
+%%    a few short topical headings -> Conclusions -> Methods (divided by
+%%    topical subheadings); references typically up to 50; standalone Data
+%%    availability and Code availability sections after the Methods and before
+%%    the references. Publishing route: traditional subscription (no APC).
 %%
 %%  This is the single entry file for the paper. Build: ./run.sh
 %%  (pdflatex → bibtex → pdflatex × 2  →  main.pdf)
@@ -51,7 +51,7 @@
 \usepackage{diagbox}
 
 %% ---- Continuous line numbers (review copy) ------------------------
-%% Line numbering is not required for an initial Nature Computational Science
+%% Line numbering is not required for an initial Nature Electronics
 %% submission; it is kept because reviewers read the PDF, and the patch below
 %% keeps numbers running through amsmath display equations that lineno
 %% otherwise skips. Comment out \linenumbers (issued after \begin{document})
@@ -80,6 +80,8 @@
 \input{generated_results}
 \input{generated_disk_tier}
 \input{generated_threshold_sensitivity}
+\input{generated_hardware_context}
+\input{generated_rb_uncertainty}
 
 %% ---- ORCID icon (optional) ------------------------------
 \usepackage{scalerel}
@@ -126,18 +128,18 @@
 %% the \abstract{...} definition above.
 \maketitle
 
-%% ---- Main text (NCS order: Introduction without heading, Results with
-%% topical subheadings, Discussion without subheadings) ------------------
+%% ---- Main text (NE order: Introduction without heading, short topical
+%% headings, Conclusions without subheadings) ---------------------------
 \input{section/010_introduction}
-\input{section/025_results_ncs}
-\input{section/060_discussion}
+\input{section/025_topical_sections}
+\input{section/060_conclusions}
 
-%% ---- Online Methods (NCS: after the Discussion) -----------------------
+%% ---- Methods (NE: after the Conclusions, divided by topical subheadings)
 %% Methods cite no additional references.
 \input{section/070_methods}
 
-%% ---- Availability statements (NCS: Data availability, then Code
-%% availability, both before the references) -----------------------------
+%% ---- Availability statements (NE order: Data availability, then Code
+%% availability, after Methods and before the references) ----------------
 \input{section/080_data_availability.tex}
 \input{section/085_code_availability.tex}
 

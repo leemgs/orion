@@ -6,14 +6,17 @@
 All data supporting the reported processor, accelerator and language-model
 measurements are included in the public repository at
 \url{https://github.com/leemgs/orion} (the version accompanying this manuscript
-is the repository tag \texttt{ncs-review-2026-12-17}), under
-\texttt{code/results/cpu\_probe/}, \texttt{code/results/colab\_probe/} and
-\texttt{code/results/disk\_tier/}. These directories contain the raw JSONL
+is the repository tag \texttt{ne-review-2026-12-24}), under
+\texttt{code/results/cpu\_probe/}, \texttt{code/results/colab\_probe/},
+\texttt{code/results/disk\_tier/} and \texttt{code/results/hardware\_context/}. These directories contain the raw JSONL
 records of the processor and language-model measurements, the machine-readable
-JSON summaries used in the text and tables, and the recomputed label counts of
+JSON summaries used in the text and tables, the recomputed label counts of
 Supplementary Table~2
-(\texttt{code/results/disk\_tier/threshold\_sensitivity.json}); for the
+(\texttt{code/results/disk\_tier/threshold\_sensitivity.json}), the $R_B$
+bootstrap summary (\texttt{code/results/disk\_tier/rb\_uncertainty.json}) and
+the datasheet constants of the analytical hardware context with their sources
+(\texttt{code/results/hardware\_context/hardware\_tiers.json}); for the
 accelerators only per-point summaries exist, because the raw session outputs
-were not retained, and the per-point values behind Table~1 are tabulated in
+were not retained, and the per-point values behind Table~\ref{tab:accel} are tabulated in
 Supplementary Table~3 so that the reported means can be reconstructed without
 them. No archive DOI is assigned to this release.

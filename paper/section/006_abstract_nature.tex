@@ -1,19 +1,19 @@
-%% Abstract (Nature Computational Science Article): <= 150 words, unreferenced,
+%% Abstract (Nature Electronics Article): approximately 150 words, unreferenced,
 %% aimed at readers outside the field. Every claim is bounded by the evidence
 %% in the main text. check_submission.py enforces the 150-word limit.
 \abstract{%
 \setstretch{2}
-Neural network inference is limited less by arithmetic speed than by how
-efficiently data move between fast and slow memory and accounts for much of the
-energy and cost of deployed models. Offloading, caching and compression relieve
-this pressure, yet gains are hard to compare: operating conditions are
-usually unreported and common bandwidth measures reuse the latency they should
-explain. We describe an operating point by two independently measurable ratios:
-how much active data resides in fast memory, and computation time relative to
-the transfers it must hide. A conservative service-time bound yields two floors
-that no placement or scheduling policy can remove, plus the quantities needed to
-recompute both ratios. Probes on a processor, three accelerators from two
-vendors and a disk-decoding language model show the protocol is executable and
-latency rises as residency falls; in a preregistered test the overlap ratio did
-not predict the benefit of overlap.
+Neural network inference is limited less by arithmetic than by data movement
+across the memory hierarchy---from on-die caches to high-bandwidth memory,
+DRAM and storage---and movement dominates energy in deployed models. Offloading,
+caching and compression relieve this pressure, yet gains are hard to compare:
+conditions go unreported and bandwidth ratios reuse the latency they explain. An operating point has two measurable ratios: the
+share of active data resident in fast memory, and computation time relative to
+the compulsory transfer it must hide. A conservative service-time bound yields
+two floors no placement or scheduling policy can remove, an energy floor
+follows from the same bytes, and a reporting contract makes both ratios
+recomputable. Probes on a processor, three accelerators from two vendors and a
+disk-decoding model show the protocol is executable and latency rises
+as residency falls; a preregistered test found the overlap ratio did not
+predict overlap benefit.
 }

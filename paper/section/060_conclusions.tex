@@ -1,5 +1,5 @@
-\section*{Discussion}
-\label{sec:discussion}
+\section*{Conclusions}
+\label{sec:conclusions}
 
 The two-ratio description separates two questions that are often conflated in
 hierarchical-memory optimisation: whether the active data can reside in the
@@ -45,7 +45,11 @@ convention, and lets an independent reader recompute $(R_C,R_B)$ without the
 original latency trace. This reporting contract---not any single measured
 number---is the principal reusable output of the study.
 
-The coordinate is not specific to machine learning. It asks for a declared
+The coordinate is not specific to machine learning. In electronics practice it
+separates capacity decisions---more HBM stacks, package memory or host DRAM,
+which raise $C_{\mathrm{fast}}$ and lower $D_{\mathrm{nr}}$---from bandwidth
+and packaging choices that set $T_{\mathrm{transfer}}$ and $e_{\mathrm{bit}}$,
+and applies equally to in-memory and near-memory architectures. It asks for a declared
 capacity of one fast tier, an active byte count, the compulsory bytes per step,
 an achieved bandwidth and compute timed without transfer; an out-of-core sparse
 solver, a staging pipeline for simulation output, a compressed checkpoint reader

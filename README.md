@@ -10,7 +10,7 @@ limited to synthetic proof-of-concept measurements on one CPU and three
 accelerators of two vendors. It does not establish population-level accelerator
 generality, policy rankings, or sharp regime transitions.
 
-Target journal: **Nature Computational Science** (Article, traditional
+Target journal: **Nature Electronics** (Article, traditional
 subscription route: no article processing charge). See
 [paper/README.md](paper/README.md) for the build, evidence boundary, and final
 author checks.
@@ -24,8 +24,8 @@ The repository is organized into three areas for easier maintenance.
 | Directory | Contents | Documentation |
 |-----------|----------|---------------|
 | [`code/`](code/) | ORION measurement framework and scripts for reproducing the paper's results (Python) | [code/README.md](code/README.md) |
-| [`paper/`](paper/) | Nature Computational Science manuscript, supplementary information, figures, references, and build scripts | [paper/README.md](paper/README.md) |
-| [`ppt/`](ppt/) | Presentation materials (Korean and English slides, including the NCS presentation) | — |
+| [`paper/`](paper/) | Nature Electronics manuscript, supplementary information, figures, references, and build scripts | [paper/README.md](paper/README.md) |
+| [`ppt/`](ppt/) | Presentation materials (Korean and English slides, including the earlier NCS presentation) | — |
 
 ---
 
@@ -101,6 +101,8 @@ records by one command (all paths from the repository root):
 | Table 1 (accelerator comparison) and the macros quoted in the text | `python code/experiments/export_paper_results.py` | < 1 s |
 | Table 2 (reporting contract) | typeset directly in `paper/section/060_discussion.tex` | — |
 | Fig. 1 (analytical regime map) | `python code/experiments/reproduce_regime_map.py` | ~1 s |
+| Table 1 (hardware context) and Fig. 2 (analytical) | `python code/experiments/hardware_context.py` | < 1 s |
+| R_B bootstrap uncertainty macros | `python code/experiments/rb_uncertainty.py` | < 1 s |
 | Fig. 2 and the two-tier macros | `python code/experiments/export_disk_tier.py` (after `analyze_disk_tier.py`, above) | ~1 s |
 | Supplementary Table 2 (threshold sensitivity) | `python code/experiments/threshold_sensitivity.py --export` | < 1 s |
 | Supplementary Table 1 (processor points) | `python code/experiments/export_paper_results.py` | < 1 s |
@@ -126,7 +128,7 @@ decoding harness needs the GPT-2 medium weights (see
 
 - **Licence**: MIT (`LICENSE`), an OSI-approved licence.
 - **Repository and version**: https://github.com/leemgs/orion, tag
-  `ncs-review-2026-12-17` for the version accompanying the manuscript. No
+  `ne-review-2026-12-24` for the version accompanying the manuscript. No
   archive DOI is claimed at submission.
 - **Description of the code's functionality**: the Online Methods and
   `code/README.md` give the algorithm; the ratio and labelling definitions in
@@ -143,14 +145,22 @@ exported from committed JSON/JSONL records; the simulated path is used only for
 software testing. Accelerator summaries are not raw event traces or independent
 hardware replicates.
 
-The target is *Nature Computational Science* (Article, traditional
-subscription route). The verified format is within the journal limits:
-2,950 body words (≤ 3,500, excluding abstract, Methods, references and
-legends), a 150-word unreferenced abstract (≤ 150), 4 display items (≤ 6) and
-46 references (guideline ≤ 50). The built review package is the 28-page
-`paper/main.pdf` and the 5-page `paper/supplementary.pdf`, whose lettering is
-set to 6-7 pt at the printed size of both figures (Nature Computational Science
-asks for 5-7 pt).
+The target is *Nature Electronics* (Article, traditional subscription route).
+The verified format is within the journal limits (checked against
+nature.com/natelectron on 2026-12-24): 3,472 body words (≤ 3,500, excluding
+abstract, Methods, references and legends), a 149-word unreferenced abstract
+(≤ 150), 6 display items (≤ 6: Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3,
+Table 3) and 50 references (guideline ≤ 50). The built review package is the
+32-page `paper/main.pdf` and the 6-page `paper/supplementary.pdf`. Figure
+lettering is 5.7-6.5 pt at the printed size (NE asks for 5-7 pt).
+
+The electronics context added for NE is explicitly analytical, not measured:
+Table 1 and Fig. 2 are computed from vendor datasheets (NVIDIA H100/H200,
+AMD MI300X, NVIDIA Jetson AGX Orin) and published per-bit/per-operation energy
+estimates (Horowitz 2014; O'Connor et al. 2017), with all constants and sources
+in `code/results/hardware_context/hardware_tiers.json`. The measured evidence
+boundary is unchanged: one CPU, three single-session accelerator summary runs,
+and two two-tier decoding sessions on one shared virtual machine.
 
 Run the release checks from the repository root:
 
@@ -172,9 +182,9 @@ To assemble the upload archives from the built PDFs (run `paper/run.sh` first):
 python paper/submission/build_package.py
 ```
 
-This writes `NCS_upload_files.zip` (flat portal upload set) and
-`orion_NatureComputationalScience_submission.zip` (review package with
-sources) at the repository root.
+This writes `NE_upload_files.zip` (flat portal upload set) and
+`orion_NatureElectronics_submission.zip` (review package with sources) at the
+repository root.
 
 ## Evidence and availability
 

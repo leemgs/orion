@@ -1,9 +1,7 @@
-%% Nature Computational Science Article: a "Results" section divided by topical
-%% subheadings; technical detail lives in the Online Methods.
-\section*{Results}
-\label{sec:results}
-
-\subsection*{A two-ratio operating coordinate}
+%% Nature Electronics Article: Introduction (no heading) -> short topical
+%% headings -> Conclusions -> Methods (subheadings). Technical detail lives in
+%% the Methods.
+\section*{A two-ratio operating coordinate}
 \label{sec:regime}
 
 We describe a hierarchical-memory operating point using
@@ -49,7 +47,7 @@ same constants as the released classifier and contains no empirical data.}
 \label{fig:regime_map}
 \end{figure}
 
-\subsection*{Irreducible costs and predictions}
+\section*{Irreducible costs and predictions}
 \label{sec:model}
 
 For accounting purposes, define non-overlapping critical-path contributions so
@@ -106,12 +104,10 @@ reducing compulsory traffic or increasing sustained link bandwidth is
 necessary. If both tests pass, the residual directs measurement toward
 synchronisation, launch, contention or locality costs.
 
-Both ratios are computable from datasheets before any run. For example, a
-70B-parameter model holds roughly $140$~GB of weights in \texttt{fp16}. On a
-single $40$~GB accelerator, $R_C=40/(140+K)\leq 40/140\approx 0.29<0.5$ for any
-KV/activation footprint $K\geq0$, so no offloading schedule can remove the
-majority-eviction cost; four such accelerators ($C_{\mathrm{fast}}=160$~GB)
-give $R_C\approx1$. This is an illustrative calculation, not a measurement.
+Both ratios are computable from datasheets before any run: a
+70-billion-parameter model holds about \HwModelSeventyGB~GB of fp16 weights,
+so a single 40~GB accelerator admits $R_C\leq 40/140\approx0.29$ and four such
+accelerators give $R_C\approx1$ (illustrative, not measured).
 
 The formulation makes two falsifiable predictions. First, reducing residency
 while holding the access pattern fixed should expose a higher memory-access
@@ -124,7 +120,92 @@ equal $(R_C,R_B)$ does not imply equal latency, and this non-identifiability
 defines the residual phenomena that must be measured rather than attributed to
 capacity or bandwidth.
 
-\subsection*{Residency effects on a processor}
+\section*{Memory tiers and the energy floor}
+\label{sec:hardware_context}
+
+The same coordinate can be read against component datasheets. Weights
+dominate: a 70-billion-parameter model in 16-bit precision holds
+\HwModelSeventyGB~GB of weights. It exceeds the
+80~GB HBM3 of an NVIDIA H100 SXM ($R_C=\HwRcHOneSeventy$), nearly fills an
+NVIDIA H200 SXM with 141~GB HBM3e ($R_C=\HwRcHTwoSeventy$) and an AMD Instinct
+MI300X with 192~GB HBM3 ($R_C=\HwRcMITwoSeventy$), and does not fit a 64~GB
+LPDDR5 edge module ($R_C=\HwRcOrinSeventy$); adding the key--value cache and
+activations lowers every value. A 405-billion-parameter footprint of
+\HwModelFourOhFiveGB~GB exceeds the capacity of any single accelerator in
+Table~\ref{tab:hardware_context} ($R_C\leq\HwRcMITwoFourOhFive$), so weights
+must be evicted or sharded. The same footprint sets the transfer time: one
+pass of the 70-billion-parameter weights takes
+\HwTransferSeventyMITwo--\HwTransferSeventyHOne~ms at these HBM bandwidths,
+against \HwTransferSeventyOrin~ms over the edge LPDDR5 interface
+(Table~\ref{tab:hardware_context} and Fig.~\ref{fig:hardware_context}a).
+
+The compulsory non-resident bytes also carry an energy floor. If
+$e_{\mathrm{bit}}$ is the energy per bit moved on the limiting tier, then
+\begin{equation}
+E_{\mathrm{move}}\geq D_{\mathrm{nr}}\,e_{\mathrm{bit}}.
+\label{eq:energy_floor}
+\end{equation}
+Published estimates place $e_{\mathrm{bit}}$ at
+\HwSramPjBitLow--\HwSramPjBitHigh~pJ/bit for on-die SRAM
+reads\cite{horowitz2014computing}, about \HwHbmTwoPjBit~pJ/bit for an HBM2
+stack\cite{oconnor2017finegrained}, and
+\HwDramPjBitLow--\HwDramPjBitHigh~pJ/bit for off-chip DRAM
+I/O\cite{horowitz2014computing}. Against 32-bit arithmetic at 45~nm
+(\HwOpIntPj--\HwOpFpPj~pJ per operation\cite{horowitz2014computing}), movement
+energy equals arithmetic energy at an arithmetic intensity
+$e_{\mathrm{bit}}/(8e_{\mathrm{op}})$ of
+\HwCrossoverHbmTwoMin--\HwCrossoverHbmTwoMax~operations per byte for HBM2 and
+\HwCrossoverDramMin--\HwCrossoverDramMax~for off-chip DRAM---below the FP32
+bandwidth ridge points of the H100 SXM and H200 SXM (\HwRidgeHOne{} and
+\HwRidgeHTwo~FLOP/byte, respectively). A kernel can therefore sit below the
+familiar bandwidth roofline and still spend more energy moving data than
+computing. For one 70-billion-parameter pass, the movement floor is about
+\HwEnergyHbmTwoJ~J at the HBM2 reference and
+\HwEnergyDramLowJ--\HwEnergyDramHighJ~J for off-chip DRAM, against
+\HwEnergyComputeLowJ--\HwEnergyComputeHighJ~J for 140~GFLOP of 32-bit
+arithmetic: a factor of \HwRatioHbmTwoMin--\HwRatioHbmTwoMax{} for HBM2 and
+\HwRatioDramMin--\HwRatioDramMax{} for off-chip DRAM
+(Fig.~\ref{fig:hardware_context}b). Finer-node logic lowers $e_{\mathrm{op}}$
+and raises this crossover, so the comparison is conservative. These are
+datasheet-level analytical values, not measurements; the probes below test the
+coordinate, not these energy estimates.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Datasheet-level operating points and movement-energy floors
+(analytical, not measured).} $R_C=C_{\mathrm{fast}}/W$ and
+$T_{\mathrm{transfer}}=D/B$ for weights-only fp16 footprints (7, 70 and 405
+billion parameters) on four vendor-reported memory configurations; key--value
+cache and activations are excluded and would lower $R_C$. $E_{\mathrm{move}}$
+is the floor from Eq.~\eqref{eq:energy_floor} for one 70-billion-parameter
+weight pass using published per-bit energies: $^\dagger$HBM2 reference
+\HwHbmTwoPjBit~pJ/bit (not a measurement of HBM3 or HBM3e); $^\ddagger$off-chip
+DRAM \HwDramPjBitLow--\HwDramPjBitHigh~pJ/bit for the LPDDR5 edge tier.
+Specifications are vendor peak values (NVIDIA, AMD) retrieved on 24 December
+2026 and are not sustained measurements.}
+\label{tab:hardware_context}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\input{generated_hardware_table}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/orion_hardware_context.png}
+\caption{\textbf{Analytical memory-hierarchy context.} \textbf{a}, Residency
+$R_C=C_{\mathrm{fast}}/W$ for weights-only fp16 footprints (vertical dotted
+lines at 7, 70 and 405 billion parameters) on four vendor-reported memory
+configurations; the dashed line is the convention $\theta_C=0.5$ and the solid
+grey line is full residency. \textbf{b}, Energy floor for one
+70-billion-parameter fp16 weight pass (140~GB) from Eq.~\eqref{eq:energy_floor}
+at published per-bit energies, compared with 140~GFLOP of 32-bit arithmetic at
+0.1--0.9~pJ per operation; horizontal bars span the published ranges. Both
+panels are computed from datasheet and literature constants; no data are
+measured here.}
+\label{fig:hardware_context}
+\end{figure}
+
+\section*{Residency effects on a processor}
 \label{sec:experiments}
 
 We evaluated working-set sensitivity on an Intel Xeon Platinum 8370C processor
@@ -137,14 +218,15 @@ $\CpuSmallMean\pm\CpuSmallSd$~ns at 0.5~MiB ($R_C=96$),
 $\CpuLlcMean\pm\CpuLlcSd$~ns at 48~MiB ($R_C=1$),
 $\CpuBoundaryMean\pm\CpuBoundarySd$~ns at 96~MiB ($R_C=0.5$), and
 $\CpuLargeMean\pm\CpuLargeSd$~ns at 256~MiB ($R_C=0.188$; mean $\pm$ s.d. across
-trials; Supplementary Table~1). The non-monotonic intermediate points show
+trials); Supplementary Table~1 lists all 14 measured working sets with mean
+$\pm$ s.d. and a 95\% bootstrap interval for the mean. The non-monotonic intermediate points show
 that cache level, translation, virtualisation and system noise matter, and the
 data show no discontinuity at the conventional $R_C=0.5$ label. A separate
 layered-matrix harness run on a CPU gave the same residency direction
 (Methods).
 
 
-\subsection*{Residency and overlap on accelerators}
+\section*{Residency and overlap on accelerators}
 \label{sec:gpu}
 
 We ran the layered program on \NumAccel{} accelerators of distinct
@@ -165,7 +247,8 @@ measured latency exceeded that of the fully resident run, by
 (Supplementary Table~3). Because that resident run is the
 point flagged below as a timing artifact on the two faster devices, we repeated
 the comparison against the fastest measured point ($R_C=0.92$); the direction
-survives and the ratio becomes \AccelFastRatioMin--\AccelFastRatioMax$\times$.
+survives and the ratio becomes \AccelFastRatioMin--\AccelFastRatioMax$\times$
+(Table~\ref{tab:accel}).
 The magnitude, which is not predicted, is smaller on
 the A100 and the TPU than on the T4; we did not isolate the cause. Latency is monotone in the number of
 offloaded layers on all three devices except at the fully resident point on the
@@ -190,11 +273,12 @@ $d=2048$). $T$ is mean per-step latency; ``Ratio'' is capacity-limited over
 resident. The direction (ratio $>1$) is the predicted effect; magnitudes are
 device-dependent and not predicted.}
 \label{tab:accel}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
 \input{generated_accel_table.tex}
 \end{table}
 
-\subsection*{Two-tier decoding of a language model}
+\section*{Two-tier decoding of a language model}
 \label{sec:disk_tier}
 
 To test the predictions on a real model rather than synthetic layer stacks, we
@@ -243,7 +327,14 @@ separately timed services behaved as specified, and what did not hold was the
 assumption that double buffering attains the ideal-overlap maximum---and it
 failed session by session at a fixed configuration. The test used a custom
 harness and a slow tier only a few times slower than RAM, so it constrains the
-overlap coordinate rather than disk-resident serving.
+overlap coordinate rather than disk-resident serving. A cell-level bootstrap
+that resamples the ten runs per cell places unity inside the 95\% interval of
+the cell-mean $R_B$ for \RbUncCrossOne{} of \RbUncCells{} cells in session 1
+(batch \RbUncOneBatch, \RbUncOnePinned{} pinned blocks: $R_B=\RbUncOneR$,
+interval \RbUncOneLo--\RbUncOneHi) and \RbUncCrossTwo{} of \RbUncCells{} in
+session 2, leaving \RbUncStableOne{} and \RbUncStableTwo{} of \RbUncCells{}
+labels stable to resampling; \RbUncNearThetaC{} cells per session have $R_C$
+within 10\% of the declared $\theta_C$ (Supplementary Note).
 
 Across the three test beds the two predictions stand differently. The residency
 prediction holds in direction on the processor, on all \NumAccel{} accelerators

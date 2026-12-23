@@ -65,31 +65,27 @@ def abstract_word_count(text: str) -> int:
 def body_word_count() -> int:
     """Main text (no Methods): everything except floats and equations."""
     total = 0
-    for name in ("010_introduction", "025_results_ncs", "060_discussion"):
+    for name in ("010_introduction", "025_topical_sections", "060_conclusions"):
         tex = (ROOT / "section" / f"{name}.tex").read_text(encoding="utf-8")
         tex = re.sub(r"(?s)\\begin\{(table|figure|equation)\}.*?\\end\{\1\}", " ", tex)
         total += _rendered_words(tex)
     return total
 
 
-# Limits per target journal (Article type). Default and current target: Nature
-# Computational Science (abstract <= 150 words unreferenced, main text <=
-# 3,500 words excluding abstract/Methods/references/legends, <= 6 display items,
-# ~<= 50 references, Introduction without heading -> Results -> Discussion ->
-# Online Methods, Data availability then Code availability before the
-# references). "ncomms" keeps the limits of the withdrawn Nature Communications
-# submission; the earlier Nature-target rules are in git history.
+# Limits per target journal (Article type). Current target: Nature
+# Electronics (abstract ~150 words unreferenced, main text typically up to
+# 3,500 words excluding abstract/Methods/references/legends, up to 6 display
+# items, references typically up to 50, Introduction without heading -> a few
+# short topical headings -> Conclusions -> Methods (subheadings) -> Data
+# availability -> Code availability -> References). Earlier Nature
+# Computational Science / Nature Communications limits are in git history.
 JOURNALS = {
-    "ncs": {"name": "Nature Computational Science", "title_max_words": None,
-            "title_max_chars": 75, "summary_max_words": 150, "summary_cited": False,
-            "body_target": 3500, "body_max": 3500, "subheading_max": 40,
-            "ref_max": 50, "items_max": 6, "page_estimate": False, "structure": True},
-    "ncomms": {"name": "Nature Communications (withdrawn target)", "title_max_words": 15,
-               "title_max_chars": None, "summary_max_words": 200, "summary_cited": False,
-               "body_target": 5000, "body_max": 5000, "subheading_max": None,
-               "ref_max": 70, "items_max": 10, "page_estimate": False, "structure": False},
+    "ne": {"name": "Nature Electronics", "title_max_words": None,
+           "title_max_chars": None, "summary_max_words": 150, "summary_cited": False,
+           "body_target": 3500, "body_max": 3500, "subheading_max": None,
+           "ref_max": 50, "items_max": 6, "page_estimate": False, "structure": True},
 }
-J = JOURNALS["ncs"]
+J = JOURNALS["ne"]
 TITLE_MAX_CHARS = 75
 SUMMARY_MAX_WORDS = 200
 BODY_TARGET_WORDS = 2500
@@ -117,7 +113,7 @@ INITIAL_SUBMISSION_MAX_MB = 30
 def display_item_words() -> tuple[int, int]:
     """(number of display items, their combined word-equivalent)."""
     count = equiv = 0
-    for name in ("010_introduction", "025_results_ncs", "060_discussion"):
+    for name in ("010_introduction", "025_topical_sections", "060_conclusions"):
         tex = (ROOT / "section" / f"{name}.tex").read_text(encoding="utf-8")
         for env in re.finditer(r"(?s)\\begin\{(table|figure)\}.*?\\end\{\1\}", tex):
             count += 1
@@ -140,52 +136,75 @@ SUPPLEMENTARY = ("900_appendix",)
 METHODS_FILE = "070_methods"
 
 
+def reference_title_findings() -> list[str]:
+    """NE requires titles of cited articles in the reference list."""
+    bib = (ROOT / "reference-data.bib").read_text(encoding="utf-8")
+    entries = re.findall(r"@\w+\{([^,\s]+),(.*?)\n\}", bib, flags=re.S)
+    findings = []
+    for key, body in entries:
+        if not re.search(r"(?m)^\s*title\s*=", body):
+            findings.append(f"reference-data.bib: {key} has no title (NE requires "
+                            "article titles)")
+    return findings
+
+
 def structure_findings() -> list[str]:
-    """Nature Computational Science Article order: Introduction (no heading),
-    Results, Discussion (no subheadings), Online Methods, Data availability,
-    Code availability, then references. Enforced for the NCS target only."""
+    """Nature Electronics Article order: Introduction (no heading) -> short
+    topical headings -> Conclusions (no subheadings) -> Methods (subheadings) ->
+    Data availability -> Code availability -> References."""
     main_tex = re.sub(r"(?m)^\s*%.*$", "", (ROOT / "main.tex").read_text(encoding="utf-8"))
     order = [m.group(1).removesuffix(".tex")
              for m in re.finditer(r"\\input\{(?:\./)?section/([^}]+)\}", main_tex)]
     expected = ["001_title", "005_author_nature", "006_abstract_nature", "010_introduction",
-                "025_results_ncs", "060_discussion", METHODS_FILE,
+                "025_topical_sections", "060_conclusions", METHODS_FILE,
                 "080_data_availability", "085_code_availability", "095_reference_nature",
                 "090_ack"]
     findings = []
     if order != expected:
         findings.append("main.tex: section order " + " -> ".join(order) +
-                        " (NCS Article: Introduction, Results, Discussion, Methods, "
-                        "Data availability, Code availability, References)")
+                        " (NE Article: Introduction, topical headings, Conclusions, "
+                        "Methods, Data availability, Code availability, References)")
     introduction = (ROOT / "section" / "010_introduction.tex").read_text(encoding="utf-8")
     if re.search(r"\\section\*?\{Introduction\}", introduction):
-        findings.append("section/010_introduction.tex: NCS Articles run the Introduction "
+        findings.append("section/010_introduction.tex: NE Articles run the Introduction "
                         "without a heading")
-    results = (ROOT / "section" / "025_results_ncs.tex").read_text(encoding="utf-8")
-    if not re.search(r"\\section\*\{Results\}", results):
-        findings.append("section/025_results_ncs.tex: no \\section*{Results} heading "
-                        "(NCS Articles divide the text into Results and Discussion)")
-    discussion = (ROOT / "section" / "060_discussion.tex").read_text(encoding="utf-8")
-    if not re.search(r"\\section\*\{Discussion\}", discussion):
-        findings.append("section/060_discussion.tex: no Discussion heading")
-    if re.search(r"(?m)^\\(?:sub)?section\*?\{(?!Discussion\})", discussion):
-        findings.append("section/060_discussion.tex: the NCS Discussion must not contain "
+    topical = (ROOT / "section" / "025_topical_sections.tex").read_text(encoding="utf-8")
+    headings = re.findall(r"\\section\*?\{([^}]*)\}", topical)
+    if len(headings) < 2:
+        findings.append("section/025_topical_sections.tex: expected several short topical "
+                        "headings (\\section*{...})")
+    if any(h.strip().lower() == "results" for h in headings):
+        findings.append("section/025_topical_sections.tex: NE Articles use short topical "
+                        "headings, not a 'Results' heading")
+    if re.search(r"\\subsection\*?\{", topical):
+        findings.append("section/025_topical_sections.tex: use short top-level topical "
+                        "headings (\\section*), not nested subsections")
+    conclusions = (ROOT / "section" / "060_conclusions.tex").read_text(encoding="utf-8")
+    if not re.search(r"\\section\*?\{Conclusions\}", conclusions):
+        findings.append("section/060_conclusions.tex: missing \\section*{Conclusions}")
+    if re.search(r"(?m)^\\(?:sub)?section\*?\{(?!Conclusions\})", conclusions):
+        findings.append("section/060_conclusions.tex: Conclusions must not contain "
                         "subheadings")
     for name in ("080_data_availability", "085_code_availability"):
         text = (ROOT / "section" / f"{name}.tex").read_text(encoding="utf-8")
         if not re.search(r"\\section\*?\{", text):
             findings.append(f"section/{name}.tex: no section heading")
     methods = (ROOT / "section" / f"{METHODS_FILE}.tex").read_text(encoding="utf-8")
+    if len(re.findall(r"\\subsection\*?\{", methods)) < 2:
+        findings.append(f"section/{METHODS_FILE}.tex: Methods must be divided by topical "
+                        "subheadings")
     for moved in ("Data availability", "Code availability"):
         if re.search(r"\\(sub)?section\*?\{" + moved + r"\}", methods):
             findings.append(f"section/{METHODS_FILE}.tex: '{moved}' must be a standalone "
                             "section after the Methods, not a Methods subsection")
     return findings
 
+
 def main() -> int:
     global J
     import argparse
     ap = argparse.ArgumentParser(description="Audit manuscript sources against journal rules.")
-    ap.add_argument("--journal", choices=sorted(JOURNALS), default="ncs")
+    ap.add_argument("--journal", choices=sorted(JOURNALS), default="ne")
     J = JOURNALS[ap.parse_args().journal]
     jn = J["name"]
     failures: list[str] = []
@@ -258,6 +277,7 @@ def main() -> int:
     main_tex = (ROOT / "main.tex").read_text(encoding="utf-8")
     if J.get("structure"):
         failures += structure_findings()
+    failures += reference_title_findings()
     if not re.search(r"\\section\*\{Funding", main_tex):
         print("WARNING: no Funding statement (Nature requires one after Acknowledgements; "
               "state the funding, or that there was none)", file=sys.stderr)

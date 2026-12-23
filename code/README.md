@@ -3,7 +3,7 @@
 Reference implementation for:
 
 > **"Separating memory capacity from data movement in neural network inference"**  
-> Primary submission target: *Nature Computational Science* (Article, traditional subscription route)
+> Primary submission target: *Nature Electronics* (Article, traditional subscription route)
 
 This directory contains the Orion measurement framework and the scripts used to reproduce the manuscript's figures, tables, and regime-classification results. The code documentation follows the manuscript framing: ORION provides a measurement discipline for memory-bound inference -- two independently measurable ratios plus a reporting contract -- with proof-of-concept evidence, and it keeps a strict distinction between simulated reproduction and real-hardware measurements.
 
@@ -38,6 +38,8 @@ code/
 │   ├── reproduce_table3.py     #   (legacy simulator) workload generality, not a manuscript table
 │   ├── reproduce_figure2.py    #   (legacy simulator) regime map + decomposition, not the manuscript figure
 │   ├── reproduce_regime_map.py #   manuscript Fig. 1: analytical regime map (no empirical data)
+│   ├── hardware_context.py      #   manuscript Table 1 + Fig. 2: analytical datasheet context (not measured)
+│   ├── rb_uncertainty.py        #   cell-level R_B bootstrap interval for the two-tier grid
 │   └── reproduce_classifier_ablation.py  # (legacy simulator) Orion_HW vs Orion_Full
 ├── utils/
 │   ├── stats.py                #   Bootstrap CI, Wilcoxon test, SweepStats
@@ -115,12 +117,14 @@ summaries, not raw device-event traces. No archive DOI is claimed.
 
 ```bash
 cd code
-python experiments/export_paper_results.py          # Table 1, Supplementary Tables 1 and 3, text macros
+python experiments/export_paper_results.py          # Table 2, Supplementary Tables 1 and 3, text macros
 python experiments/analyze_disk_tier.py \
   results/disk_tier/records.jsonl results/disk_tier/records_run2.jsonl \
   --summary results/disk_tier/summary_two_sessions.json
 python experiments/export_disk_tier.py                   # Fig. 2 + disk-tier macros
 python experiments/threshold_sensitivity.py --export  # Supplementary Table 2
+python experiments/hardware_context.py               # Table 1 and Fig. 2 (analytical, not measured)
+python experiments/rb_uncertainty.py                 # cell-level R_B bootstrap macros
 ```
 
 Each command reads the committed JSON/JSONL records; none measures anything.
@@ -501,7 +505,7 @@ python experiments/reproduce_figure2.py --save-csv
   title   = {Separating memory capacity from data movement in neural
              network inference},
   author  = {Lim, Geunsik and others},
-  journal = {Nature Computational Science (submitted)},
+  journal = {Nature Electronics (submitted)},
   year    = {2026},
   note    = {Manuscript in preparation},
 }

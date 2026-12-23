@@ -1,6 +1,6 @@
 # ORION manuscript
 
-This directory contains the **Nature Computational Science** (Article)
+This directory contains the **Nature Electronics** (Article)
 submission sources for **“Separating memory capacity from data movement in
 neural network inference.”** The submission is intentionally scoped to an
 analytical formulation plus a proof of concept measured on one CPU and three
@@ -11,26 +11,29 @@ Publishing route: **traditional subscription** — no article processing charge.
 (The Gold open-access option costs £9,390/$12,850/€10,850 and is not selected:
 the author's constraint is zero cost at acceptance.)
 
-## What the target journal requires (verified 2026-12-17)
+## What the target journal requires (verified 2026-12-24)
 
-From `nature.com/natcomputsci/content`, `.../submission-guidelines`,
+From `nature.com/natelectron/content`, `.../submission-guidelines`,
+`.../submission-guidelines/initial-formatting`,
 `.../submission-guidelines/aip-and-formatting`,
 `.../submission-guidelines/publishing-options` and
-`.../editorial-policies/reporting-standards`:
+`.../editorial-policies` and `.../editorial-policies/ai`:
 
-| Item | Nature Computational Science, Article | This manuscript |
+| Item | Nature Electronics, Article | This manuscript |
 |---|---|---|
-| Main text | ≤ 3,500 words, excluding abstract, Methods, references, figure legends | 2,941 words |
-| Abstract | ≤ 150 words, unreferenced | 150 words |
-| Display items | ≤ 6 figures and/or tables | 4 |
-| Structure | Introduction (no heading) → Results → Discussion → Online Methods; topical subheadings in Results and Methods; none in the Discussion | as required |
-| References | typically ≤ 50 | 46 |
-| Data availability | mandatory, standalone section | `section/080_data_availability.tex` |
-| Code availability | standalone section, **after Data availability and before the references** | `section/085_code_availability.tex` |
-| Initial submission | free format; PDF accepted; TeX should be submitted as a compiled PDF | `main.pdf`, `supplementary.pdf` |
-| Reporting summary | required only for life/clinical/social/ecology and for solar-cell or lasing claims — **not** for this paper | not needed |
-| Code peer review | custom code central to the claims must be available to referees | public repository |
-| AI use | documented in the Methods; AI tools are not authors | `070_methods.tex` |
+| Main text | typically up to 3,500 words, excluding abstract, Methods, references, figure legends | 3,472 words |
+| Abstract | approximately 150 words, unreferenced | 149 words |
+| Display items | up to 6 figures and/or tables | 6 (Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3) |
+| Structure | Introduction (without heading) → a few short topical headings → Conclusions → Methods (subheadings) | as required |
+| References | typically up to 50; titles required for Articles; website URLs parenthetical in text | 50 (`reference-data.bib`) |
+| Data availability | standalone section after Methods | `section/080_data_availability.tex` |
+| Code availability | standalone section, after Data availability and before the references | `section/085_code_availability.tex` |
+| Extended Data | optional, up to 10 items | none; supplementary derivations in the standalone SI (`supplementary.pdf`, 6 pp.) |
+| Initial submission | needs no special formatting; PDF accepted; TeX submitted as compiled PDF | `main.pdf`, `supplementary.pdf` |
+| Reporting summary | only for specified physical-science claims / life, clinical, social, ecology | not applicable |
+| Code peer review | Software submission checklist for new code central to the claims | public repository + `NE_SUBMISSION_CHECKLIST.md` |
+| AI use | transparent declaration; AI tools are not authors | `070_methods.tex` ("Use of AI tools and data provenance") |
+| Publishing route | Traditional subscription (₩0 APC) available for Articles | traditional subscription |
 
 Run `python check_submission.py` to re-verify the numeric limits and the section
 order; it fails if any of them drifts.
@@ -41,28 +44,39 @@ order; it fails if any of them drifts.
 - `supplementary.tex` — standalone Supplementary Information.
 - `section/001_title.tex`, `005_author_nature.tex`,
   `006_abstract_nature.tex`, `010_introduction.tex`,
-  `025_results_ncs.tex`, `060_discussion.tex`, `070_methods.tex`,
+  `025_topical_sections.tex`, `060_conclusions.tex`, `070_methods.tex`,
   `080_data_availability.tex`, `085_code_availability.tex`,
-  `090_ack.tex`, and `095_reference_nature.tex` — main-manuscript components.
+  `090_ack.tex`, and `095_reference_nature.tex` — main-manuscript components
+  (NE order: Introduction without heading → short topical headings →
+  Conclusions → Methods → availability statements → references).
 - `section/900_appendix.tex` — supplementary derivations, assumptions,
   threshold-sensitivity table and reproduction instructions.
-- `figures/orion_regime_map.png` — analytical, not empirical, regime map.
-- `figures/orion_disk_tier.png` — two-tier decoding results.
+- `figures/orion_regime_map.png` — Fig. 1, analytical regime map (not empirical).
+- `figures/orion_hardware_context.png` — Fig. 2, analytical memory-hierarchy
+  context computed from vendor datasheets and published energy estimates
+  (not measured).
+- `figures/orion_disk_tier.png` — Fig. 3, two-tier decoding results.
 
-Both figures are drawn at (very nearly) their printed width — 0.95`\textwidth`
-and `\textwidth` — so their type is 6–7 pt in the PDF, inside the 5–7 pt range
-Nature Computational Science asks for. Regenerate them with
-`code/experiments/reproduce_regime_map.py` and
-`code/experiments/export_disk_tier.py`; do not rescale either PNG in LaTeX, or
+All three figures are drawn at (very nearly) their printed width, with type at
+about 5.7–6.5 pt in the PDF (NE asks for 5–7 pt). Regenerate them with
+`code/experiments/reproduce_regime_map.py`,
+`code/experiments/hardware_context.py` and
+`code/experiments/export_disk_tier.py`; do not rescale any PNG in LaTeX, or
 the lettering leaves that range.
 - `generated_accel_points.tex` — per-point accelerator values, the body of
   Supplementary Table 3, exported from the committed JSON summaries so that
-  Table 1 can be reconstructed without the raw session outputs.
+  Table 2 can be reconstructed without the raw session outputs.
+- `generated_hardware_context.tex` / `generated_hardware_table.tex` — macros
+  and Table 1 body for the analytical datasheet context.
+- `generated_cpu_table.tex` — all 14 processor points with mean ± s.d. and
+  95% bootstrap CI (Supplementary Table 1).
+- `generated_rb_uncertainty.tex` — macros for the cell-level R_B bootstrap.
 - `generated_*.tex` — numerical macros and table bodies exported from the
   committed records (never hand-edited).
-- `check_submission.py` — journal-rule and structure audit (default target
-  `ncs`; `--journal ncomms` reproduces the withdrawn Nature Communications
-  limits, and the earlier Nature-target rules are in git history).
+- `check_submission.py` — Nature Electronics rule and structure audit
+  (abstract ≤150 words, main text ≤3,500 words, ≤6 display items, ≤50
+  references with titles, NE section order; earlier journal limits are in git
+  history).
 - `check_build.py` — post-build audit: no overfull boxes (tables/figures within
   the page width) in the manuscript or SI, no undefined references or
   citations, cited keys all printed, and (`--references`) every DOI/arXiv id
@@ -83,14 +97,16 @@ A DOI the registry reports as not registered fails the build; an unreachable
 registry is only a warning. Built PDFs and LaTeX logs are uploaded as the
 `manuscript-pdfs` artifact.
 - `submission/` — reconciliation, pre-submission audit for the current target
-  (`ncs_compliance_report.md`), the NCS cover letter (`cover_letter.md`), the
+  (`ne_compliance_report.md`, `NE_SUBMISSION_CHECKLIST.md`), the NE cover
+  letter (`cover_letter_NE.md`), the earlier NCS audit and cover letter
+  (`ncs_compliance_report.md`, `cover_letter.md`), the
   pre-submission enquiry (`presubmission_enquiry_ncs.md`), the fill-in answer
   sheet for the journal's Code and Software Submission Checklist
   (`CODE_SOFTWARE_CHECKLIST_GUIDE.md`), the simulated referee
   panel, the disk-tier protocol, and the preregistration for the decisive
   confirmatory experiment (`preregistration.md`). Documents whose names contain
-  `nc_`/`ncomms`/`_nature` describe the earlier Nature Communications and
-  Nature targets and are kept as history. The preregistered analysis is locked
+  `nc_`/`ncomms`/`_nature`/`ncs` describe the earlier Nature Communications and
+  Nature Computational Science targets and are kept as history. The preregistered analysis is locked
   in `../code/experiments/analyze_prereg.py` and the data-collection plumbing in
   `../code/experiments/prereg_harvest.py` (tests in
   `../code/tests/test_analyze_prereg.py` and

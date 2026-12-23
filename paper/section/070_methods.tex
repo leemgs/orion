@@ -45,6 +45,28 @@ With concurrent requests, observed latency also contains queueing and
 scheduling delay, which the bound does not model and which the residual above
 the bound absorbs.
 
+\subsection*{Analytical memory-tier and energy model}
+
+Table~\ref{tab:hardware_context} and Fig.~\ref{fig:hardware_context} are
+analytical illustrations, not measurements. Capacity, peak bandwidth and FP32
+throughput were taken from vendor specifications retrieved on 24 December 2026:
+NVIDIA H100 SXM (80~GB HBM3, 3.35~TB~s$^{-1}$, 67~TFLOPS FP32), NVIDIA H200
+SXM (141~GB HBM3e, 4.8~TB~s$^{-1}$, 67~TFLOPS FP32), AMD Instinct MI300X
+(192~GB HBM3, 5.3~TB~s$^{-1}$, 163.4~TFLOPS FP32) and NVIDIA Jetson AGX Orin
+64GB (64~GB LPDDR5, 204.8~GB~s$^{-1}$, 5.32~TFLOPS FP32). Weight footprints
+use 2 bytes per parameter (fp16) and exclude the key--value cache and
+activations. $R_C$ and $T_{\mathrm{transfer}}$ follow Eq.~\eqref{eq:ratios} and
+use vendor peak rather than sustained bandwidth. The energy floor
+(Eq.~\eqref{eq:energy_floor}) uses published 45-nm estimates: 0.16--1.6~pJ/bit
+for on-die SRAM reads and 10--20~pJ/bit for off-chip DRAM, 0.1 and 0.9~pJ per
+32-bit integer and floating-point add, and the HBM2 value of 3.9~pJ/bit as an
+on-package reference (HBM3 and HBM3e are not assumed to share it). Arithmetic
+energy for a 70-billion-parameter pass uses 2~FLOPs per parameter. All values
+and their sources are committed in
+\path{code/results/hardware_context/hardware_tiers.json}; the generator
+\path{code/experiments/hardware_context.py} regenerates the table, macros and
+figure.
+
 \subsection*{Sensitivity to the residency convention}
 
 Labels for both sessions of the two-tier experiment were recomputed at
@@ -129,7 +151,9 @@ stored in the JSON summary.
 The compiled pointer-chain run used Python 3.12.13, NumPy 2.5.2, and GCC 13.3;
 the earlier layered-matrix harness check used Python 3.11.15, but that summary
 did not capture the NumPy version. Seeds, grids, timing code, CPU raw records,
-and all reported summaries are version controlled. Accelerator JSON files
+and all reported summaries are version controlled. The analytical hardware
+context and the $R_B$ uncertainty resampling read committed inputs only and
+perform no measurement. Accelerator JSON files
 retain per-point summaries but not raw device-event timestamps. Reproduction
 commands are version controlled. The analytical regime
 map reads threshold constants from the same module as the classifier. The
@@ -148,7 +172,12 @@ committed per-trial latencies, fixed seed for reproducibility). This interval
 describes within-machine trial variability only; because $n=1$ machine, it is
 not a confidence interval over a hardware population, and no accelerator interval
 is reported because per-window raw records were not retained from the accelerator
-runs. No claim of statistical significance is made. Hardware-platform
+runs. No claim of statistical significance is made. Supplementary Table~1 reports all 14 pointer-chain points with mean $\pm$ s.d.
+and a 95\% percentile bootstrap interval for the mean. For the two-tier
+decoding grid, a cell-level bootstrap of $R_B$ resamples the ten measured runs
+per cell (10{,}000 resamples, seed $20261201+100\times$batch$+$pinned blocks)
+and flags the cells whose 95\% interval contains $\theta_B=1$
+(\path{code/experiments/rb_uncertainty.py}). Hardware-platform
 generalisation requires independent machines and is left for future work.
 
 \subsection*{Two-tier decoding experiment}
