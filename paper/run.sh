@@ -28,21 +28,26 @@ if [[ "${1:-}" == "--submission" ]]; then
   perl -i -ne 'print unless /^\s*url\s*=\s*\{[^}]*\},?\s*$/' "${BIB}"
 fi
 
-echo "[1/4] pdflatex (first pass) — ${MAIN}..."
+echo "[1/5] pdflatex (first pass) — ${MAIN}..."
 pdflatex -interaction=nonstopmode "${MAIN}.tex"
 
-echo "[2/4] bibtex..."
+echo "[2/5] bibtex..."
 bibtex "${MAIN}"
 
-echo "[3/4] pdflatex (second pass)..."
+echo "[3/5] pdflatex (second pass)..."
 pdflatex -interaction=nonstopmode "${MAIN}.tex"
 
-echo "[4/4] pdflatex (final pass)..."
+echo "[4/5] pdflatex (final pass)..."
+pdflatex -interaction=nonstopmode "${MAIN}.tex"
+
+# One extra pass guarantees label/reference stability across TeX Live versions
+# whose pagination differs slightly from the machine the PDFs were built on.
+echo "[5/5] pdflatex (label-stability pass)..."
 pdflatex -interaction=nonstopmode "${MAIN}.tex"
 
 echo "Done: ${MAIN}.pdf"
 
-# Supplementary Information (separate Nature Computational Science submission file)
+# Supplementary Information (separate Nature Electronics submission file)
 SUPP="supplementary"
 echo "[SI] building ${SUPP}.pdf..."
 pdflatex -interaction=nonstopmode "${SUPP}.tex"
