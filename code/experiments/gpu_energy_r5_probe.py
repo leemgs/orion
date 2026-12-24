@@ -2006,7 +2006,9 @@ Y1_DECODE_STEPS = 32
 Y1_THREAD_SETTINGS = ["1", "default"]
 
 # Y2 industrial-scale released checkpoints (fp16)
-Y2_DECODE_STEPS = 16
+Y2_DECODE_MIN_STEPS = 16
+Y2_DECODE_MAX_STEPS = 64
+Y2_DECODE_TARGET_S = 1.5
 Y2_MODELS = [
     {"tag": "opt2p7b", "model_ids": ["facebook/opt-2.7b", "gpt2-xl"],
      "seed_off": 21, "seq": 512},
@@ -2024,7 +2026,9 @@ Y2_FRAC = 0.5
 Y3_MODEL_ID = "facebook/opt-1.3b"
 Y3_FALLBACK_MODEL_ID = "gpt2-large"
 Y3_SEQ = 512
-Y3_DECODE_STEPS = 32
+Y3_DECODE_MIN_STEPS = 16
+Y3_DECODE_MAX_STEPS = 64
+Y3_DECODE_TARGET_S = 1.5
 Y3_DECODE_POINTS = [
     {"policy": "resident", "frac": 1.0},
     {"policy": "sync_pinned", "frac": 0.0},
@@ -2047,7 +2051,9 @@ Y4_BATCHES = [1, 2, 4, 8]
 Y4_POLICIES = ["resident", "sync_pinned", "overlap_pinned"]
 Y4_FRAC = 0.5
 Y4_KV_SEQLENS = [128, 512, 1024, 2048]
-Y4_KV_DECODE_STEPS = 32
+Y4_KV_DECODE_MIN_STEPS = 16
+Y4_KV_DECODE_MAX_STEPS = 64
+Y4_KV_DECODE_TARGET_S = 1.5
 Y4_KV_POLICIES = ["resident", "sync_pinned"]
 Y4_WINDOWS = 10
 Y4_WARMUP = 3
@@ -2055,6 +2061,7 @@ Y4_TARGET_WINDOW_S = 1.0
 Y4_MAX_STEPS = 200
 Y4_IDLE_BLOCKS = 3
 Y4_IDLE_BLOCK_S = 10.0
+Y4_IDLE_SETTLE_S = 20.0
 
 
 def _snapshot_pinned_layer(layer, torch_mod) -> dict:
@@ -2387,6 +2394,14 @@ def run_y1(torch_mod, pynvml_mod, base_meta, log=print):
 # ---------------------------------------------------------------------------
 # Y2: industrial-scale released checkpoints (2.7B and 7B-class, fp16)
 # ---------------------------------------------------------------------------
+def _adaptive_decode_steps(pilot_per_token_s, min_steps: int, max_steps: int,
+                           target_s: float) -> int:
+    if pilot_per_token_s is None or pilot_per_token_s <= 0:
+        return min_steps
+    d = int(math.ceil(target_s / pilot_per_token_s))
+    return int(min(max_steps, max(min_steps, d)))
+
+
 def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
     records: list[dict] = []
     info: dict = {"tag": spec["tag"]}
@@ -2412,7 +2427,9 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
 
     n_layers = int(minfo["n_layers"])
     T = int(spec["seq"])
-    D = int(spec["decode_steps"])
+    MAXD = int(spec.get("decode_max_steps", Y2_DECODE_MAX_STEPS))
+    MIND = int(spec.get("decode_min_steps", Y2_DECODE_MIN_STEPS))
+    TARGETD = float(spec.get("decode_target_s", Y2_DECODE_TARGET_S))
     vocab = int(minfo["vocab_size"])
     n_off = int(round(Y2_FRAC * n_layers))
     n_res = n_layers - n_off
@@ -2425,7 +2442,9 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
     info["bytes_per_layer"] = bytes_per_layer
     info["decoder_param_bytes"] = bytes_per_layer * n_layers
     info["seq_len"] = T
-    info["decode_steps"] = D
+    info["decode_max_steps"] = MAXD
+    info["decode_min_steps"] = MIND
+    info["decode_target_s"] = TARGETD
     info["n_resident_layers"] = n_res
     info["n_offloaded_layers"] = n_off
     log(f"[Y2-{spec['tag']}] {minfo['model_id']} placement={placement} "
@@ -2439,22 +2458,23 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
     del ref_out
     torch_mod.cuda.synchronize()
     tok_seq = [gen_first]
+    ref_by_step: dict[int, object] = {}
     dec_in = torch_mod.tensor([[gen_first]], dtype=torch_mod.long, device="cuda:0")
     pre_out, cur_cache = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
-    dec_last = None
-    for _ in range(D):
+    for s in range(1, MAXD + 1):
         lg, cur_cache = _model_logits(torch_mod, model, dec_in, cache=cur_cache, use_cache=True)
-        dec_last = lg[:, -1, :].detach().clone()
+        dec_last = lg[:, -1, :].detach().clone().float()
+        ref_by_step[s] = dec_last
         nxt = int(dec_last.argmax(dim=-1)[0].item())
         tok_seq.append(nxt)
         dec_in = torch_mod.tensor([[nxt]], dtype=torch_mod.long, device="cuda:0")
-    ref_decode_last = dec_last.float().clone()
-    del pre_out, cur_cache, dec_last, dec_in
+        del lg
+    del pre_out, cur_cache, dec_in
     gc.collect()
     torch_mod.cuda.empty_cache()
     info["decode_token_ids_head"] = tok_seq[:8]
     decode_inputs = [torch_mod.tensor([[t]], dtype=torch_mod.long, device="cuda:0")
-                     for t in tok_seq[:D]]
+                     for t in tok_seq[:MAXD]]
     torch_mod.cuda.reset_peak_memory_stats()
     info["peak_allocated_bytes_after_ref"] = int(torch_mod.cuda.max_memory_allocated())
 
@@ -2467,11 +2487,18 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
         for i in range(n_layers):
             layers_module[i] = orig[i]
 
-    # ---------- resident policies ----------
     def measure_point(phase, pol, f):
         n_off_p = 0 if pol == "resident" else n_layers - int(round(f * n_layers))
         n_res_p = n_layers - n_off_p
         r_c = 1.0 if pol == "resident" else n_res_p / n_layers
+        D_pt = None
+
+        def xfer_fn():
+            for k in range(n_off_p):
+                for key, ht in host_pinned[k].items():
+                    shell_sd0[key].copy_(ht, non_blocking=True)
+
+        ps = [PowerSampler(pynvml_mod, h) for h in handles_used]
         if phase == "prefill":
             def comp_fn():
                 saved = list(layers_module)
@@ -2481,11 +2508,19 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
                     layers_module[k] = saved[k]
                 return lg
 
-            def step_capture():
+            def step_fn():
                 lg, _ = _model_logits(torch_mod, model, ids)
                 return lg
+            pilot = pilot_time(torch_mod, step_fn, reps=2)
+            steps = choose_ops(pilot, target_s=Y2_TARGET_WINDOW_S, max_ops=Y2_MAX_STEPS)
+            for _ in range(Y2_WARMUP):
+                step_fn()
+            log(f"[Y2-{spec['tag']}] phase=prefill policy={pol} n_off={n_off_p} "
+                f"pilot={pilot*1e3:.1f} ms steps={steps}")
         else:
-            # fresh cache per window; comp measured as isolated resident 1-token step
+            # pilot: time 4 decode tokens on a throwaway cache, then pick D so
+            # that the window lasts ~Y2_DECODE_TARGET_S (>=1.5 s) because the
+            # NVML cumulative energy counter updates coarsely
             def comp_fn_factory(cache_comp):
                 saved = list(layers_module)
 
@@ -2499,42 +2534,39 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
                     return lg
                 return comp_fn
 
-            def step_capture_factory(cache_init):
+            def step_capture_factory(cache_init, d_steps):
                 def step_capture():
                     last = None
-                    for tok in decode_inputs:
+                    for tok in decode_inputs[:d_steps]:
                         lg, _ = _model_logits(torch_mod, model, tok, cache=cache_init,
                                               use_cache=True)
                         last = lg
                     return last
                 return step_capture
 
-        def xfer_fn():
-            for k in range(n_off_p):
-                for key, ht in host_pinned[k].items():
-                    shell_sd0[key].copy_(ht, non_blocking=True)
-
-        ps = [PowerSampler(pynvml_mod, h) for h in handles_used]
-        if phase == "prefill":
-            step_fn = step_capture
-            pilot = pilot_time(torch_mod, step_fn, reps=2)
-            steps = choose_ops(pilot, target_s=Y2_TARGET_WINDOW_S, max_ops=Y2_MAX_STEPS)
-            for _ in range(Y2_WARMUP):
-                step_fn()
-        else:
-            _, cache_ref = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
-            def _pilot_step():
-                return step_capture_factory(cache_ref)()
-            pilot = pilot_time(torch_mod, _pilot_step, reps=1)
-            steps = 1
-            del cache_ref
+            _, cache_pilot = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
+            n_pilot = min(4, MAXD)
+            _sync_all(torch_mod)
+            t0 = time.perf_counter()
+            for tok in decode_inputs[:n_pilot]:
+                _model_logits(torch_mod, model, tok, cache=cache_pilot, use_cache=True)
+            _sync_all(torch_mod)
+            pilot_tok = (time.perf_counter() - t0) / n_pilot
+            del cache_pilot
             torch_mod.cuda.empty_cache()
-        _sync_all(torch_mod)
-        log(f"[Y2-{spec['tag']}] phase={phase} policy={pol} n_off={n_off_p} "
-            f"pilot={pilot*1e3:.1f} ms steps={steps}")
+            D_pt = _adaptive_decode_steps(pilot_tok, MIND, MAXD, TARGETD)
+            steps = 1
+            for _ in range(Y2_WARMUP):
+                _, cache_w = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
+                for tok in decode_inputs[:D_pt]:
+                    _model_logits(torch_mod, model, tok, cache=cache_w, use_cache=True)
+                del cache_w
+            torch_mod.cuda.empty_cache()
+            log(f"[Y2-{spec['tag']}] phase=decode policy={pol} n_off={n_off_p} "
+                f"pilot={pilot_tok*1e3:.1f} ms/token D={D_pt}")
+
         for w in range(Y2_WINDOWS):
             if phase == "prefill":
-                step_fn = step_capture
                 saved_out = {}
 
                 def step_capture_w():
@@ -2550,6 +2582,7 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
                 del out
                 saved_out["out"] = None
                 n_tokens_step = T
+                denom = steps
                 logit_check = "last_position_vs_fp16_resident"
             else:
                 _, cache_init = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
@@ -2562,7 +2595,7 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
                 comp_fn_c = comp_fn_factory(cache_comp)
                 t_comp = isolated_time(torch_mod, comp_fn_c, reps=2)
                 t_xfer = isolated_time(torch_mod, xfer_fn, reps=2) if n_off_p > 0 else None
-                step_w = step_capture_factory(cache_init)
+                step_w = step_capture_factory(cache_init, D_pt)
                 saved_out = {}
 
                 def step_capture_d():
@@ -2572,28 +2605,29 @@ def _run_scale_model(torch_mod, pynvml_mod, base_meta, spec, log=print):
                 m = timed_window_multi(torch_mod, pynvml_mod, handles_used, ps,
                                        step_capture_d, 1)
                 out = saved_out.get("out")
-                md = float((out[:, -1, :].float() - ref_decode_last).abs().max()) if out is not None else None
+                md = float((out[:, -1, :].float() - ref_by_step[D_pt]).abs().max()) if out is not None else None
                 del out
                 saved_out["out"] = None
                 del cache_init, cache_comp, comp_fn_c, step_w
-                n_tokens_step = D
-                logit_check = f"decode_step_{D}_vs_fp16_resident"
+                n_tokens_step = 1
+                denom = D_pt
+                logit_check = f"decode_step_{D_pt}_vs_fp16_resident"
             r_b = (t_comp / t_xfer) if (t_xfer is not None and t_xfer > 0) else None
-            t_step = m["t_window_s"] / (steps if phase == "prefill" else 1)
-            e_step = m["energy_counter_j"] / (steps if phase == "prefill" else 1)
+            t_step = m["t_window_s"] / denom
+            e_step = m["energy_counter_j"] / denom
             rec = dict(base_meta)
             rec.update({
-                "experiment": f"scale_{phase}", "scale_tag": spec["tag"],
+                "experiment": f"scale_{phase}", "phase": phase, "scale_tag": spec["tag"],
                 "policy": pol, "planned_f": f, "precision": "fp16",
                 "model_id": minfo["model_id"], "model_revision_sha": minfo.get("revision_sha"),
                 "params": minfo["n_params"], "placement": placement,
-                "seq_len": T, "decode_steps": D if phase == "decode" else None,
+                "seq_len": T, "decode_steps": D_pt if phase == "decode" else None,
                 "batch": 1, "n_layers": n_layers,
                 "n_resident_layers": n_res_p, "n_offloaded_layers": n_off_p,
                 "r_c": r_c, "r_b": r_b, "label": classify(r_c, r_b),
                 "bytes_per_layer": bytes_per_layer,
                 "bytes_transferred": n_off_p * bytes_per_layer,
-                "steps_per_window": steps if phase == "prefill" else D,
+                "steps_per_window": steps if phase == "prefill" else D_pt,
                 "t_comp_iso_s": t_comp, "t_transfer_iso_s": t_xfer,
                 "t_step_s": t_step, "energy_per_step_j": e_step,
                 "energy_per_token_j": e_step / n_tokens_step,
@@ -2743,7 +2777,9 @@ def run_y3(torch_mod, pynvml_mod, base_meta, log=print):
         info["fp32"] = minfo
         n_layers = int(minfo["n_layers"])
         T = Y3_SEQ
-        D = Y3_DECODE_STEPS
+        MAXD = int(Y3_DECODE_MAX_STEPS)
+        MIND = int(Y3_DECODE_MIN_STEPS)
+        TARGETD = float(Y3_DECODE_TARGET_S)
         gen = torch_mod.Generator(device="cpu")
         gen.manual_seed(SEED + 32)
         ids = torch_mod.randint(0, minfo["vocab_size"], (1, T), generator=gen).to("cuda:0")
@@ -2751,26 +2787,27 @@ def run_y3(torch_mod, pynvml_mod, base_meta, log=print):
         orig = list(layers_module)
         model.to("cuda:0")
         bytes_pl = _layer_param_bytes(orig[0])
-        # reference decode sequence (resident greedy)
+        # reference decode sequence (resident greedy) and per-step logits
         pre_out, _ = _model_logits(torch_mod, model, ids)
         first = int(pre_out[:, -1, :].argmax(-1)[0].item())
         del pre_out
         tok_seq = [first]
+        ref_by_step: dict[int, object] = {}
         dec_in = torch_mod.tensor([[first]], dtype=torch_mod.long, device="cuda:0")
         _, cur_cache = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
-        dec_last = None
-        for _ in range(D):
+        for s in range(1, MAXD + 1):
             lg, cur_cache = _model_logits(torch_mod, model, dec_in, cache=cur_cache, use_cache=True)
-            dec_last = lg[:, -1, :].detach().clone()
+            dec_last = lg[:, -1, :].detach().clone().float()
+            ref_by_step[s] = dec_last
             nxt = int(dec_last.argmax(-1)[0].item())
             tok_seq.append(nxt)
             dec_in = torch_mod.tensor([[nxt]], dtype=torch_mod.long, device="cuda:0")
-        ref_decode_last = dec_last.float().clone()
-        del cur_cache, dec_last, dec_in
+            del lg
+        del cur_cache, dec_in
         gc.collect()
         torch_mod.cuda.empty_cache()
         decode_inputs = [torch_mod.tensor([[t]], dtype=torch_mod.long, device="cuda:0")
-                         for t in tok_seq[:D]]
+                         for t in tok_seq[:MAXD]]
         host_pinned = [_snapshot_pinned_layer(orig[k], torch_mod) for k in range(n_layers)]
         shell0 = make_shell(orig[0], model.config, torch_mod, torch_mod.float32, "cuda:0")
         shell1 = make_shell(orig[0], model.config, torch_mod, torch_mod.float32, "cuda:0")
@@ -2808,23 +2845,28 @@ def run_y3(torch_mod, pynvml_mod, base_meta, log=print):
                     for key, ht in host_pinned[k].items():
                         shell_sd0[key].copy_(ht, non_blocking=True)
 
-            ps = [PowerSampler(pynvml_mod, handles)]
-            # pilot: one window (fresh cache + 32 steps)
-            _, cache_init = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
-
-            def chunk_step(cache):
+            def chunk_step(cache, d_steps):
                 last = None
-                for tok in decode_inputs:
+                for tok in decode_inputs[:d_steps]:
                     lg, _ = _model_logits(torch_mod, model, tok, cache=cache, use_cache=True)
                     last = lg
                 return last
+
+            ps = [PowerSampler(pynvml_mod, handles)]
+            # pilot: 4 decode tokens on a fresh cache -> adaptive window length
+            _, cache_pilot = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
+            n_pilot = min(4, MAXD)
+            _sync_all(torch_mod)
             t0 = time.perf_counter()
-            last = chunk_step(cache_init)
-            pilot = time.perf_counter() - t0
-            del cache_init, last
+            for tok in decode_inputs[:n_pilot]:
+                _model_logits(torch_mod, model, tok, cache=cache_pilot, use_cache=True)
+            _sync_all(torch_mod)
+            pilot_tok = (time.perf_counter() - t0) / n_pilot
+            del cache_pilot
             torch_mod.cuda.empty_cache()
-            log(f"[Y3b] policy={pol} f={f} n_off={n_off} pilot={pilot:.2f}s "
-                f"({pilot / D * 1e3:.1f} ms/token)")
+            D_pt = _adaptive_decode_steps(pilot_tok, MIND, MAXD, TARGETD)
+            log(f"[Y3b] policy={pol} f={f} n_off={n_off} "
+                f"pilot={pilot_tok*1e3:.1f} ms/token D={D_pt}")
             for w in range(Y3_WINDOWS):
                 _, cache_init = _model_logits(torch_mod, model, ids, cache=None, use_cache=True)
                 saved_layers = list(layers_module)
@@ -2847,31 +2889,31 @@ def run_y3(torch_mod, pynvml_mod, base_meta, log=print):
                 saved = {}
 
                 def chunk_cap():
-                    o = chunk_step(cache_init)
+                    o = chunk_step(cache_init, D_pt)
                     saved["out"] = o
                     return o
                 m = timed_window_multi(torch_mod, pynvml_mod, [handles], ps, chunk_cap, 1)
                 out = saved.get("out")
-                md = float((out[:, -1, :].float() - ref_decode_last).abs().max()) if out is not None else None
+                md = float((out[:, -1, :].float() - ref_by_step[D_pt]).abs().max()) if out is not None else None
                 del out
                 saved["out"] = None
                 r_b = (t_comp / t_xfer) if (t_xfer is not None and t_xfer > 0) else None
-                t_step = m["t_window_s"] / D
-                e_step = m["energy_counter_j"] / D
+                t_step = m["t_window_s"] / D_pt
+                e_step = m["energy_counter_j"] / D_pt
                 rec = dict(base_meta)
                 rec.update({
                     "experiment": "gap_decode", "policy": pol, "planned_f": f,
                     "precision": "fp32", "model_id": minfo["model_id"],
                     "model_revision_sha": minfo.get("revision_sha"),
-                    "params": minfo["n_params"], "seq_len": T, "decode_steps": D,
+                    "params": minfo["n_params"], "seq_len": T, "decode_steps": D_pt,
                     "batch": 1, "n_layers": n_layers, "n_resident_layers": n_res,
                     "n_offloaded_layers": n_off, "r_c": r_c, "r_b": r_b,
                     "label": classify(r_c, r_b), "bytes_per_layer": bytes_pl,
-                    "bytes_transferred": n_off * bytes_pl, "steps_per_window": D,
+                    "bytes_transferred": n_off * bytes_pl, "steps_per_window": D_pt,
                     "t_comp_iso_s": t_comp, "t_transfer_iso_s": t_xfer,
                     "t_step_s": t_step, "energy_per_step_j": e_step,
                     "energy_per_token_j": e_step,
-                    "logit_check": f"decode_step_{D}", "logit_max_abs_diff": md,
+                    "logit_check": f"decode_step_{D_pt}", "logit_max_abs_diff": md,
                     "logit_valid": (bool(md <= LOGIT_TOL) if md is not None else None),
                     "window": w, "timestamp_utc": utc_now(),
                 })
@@ -2903,7 +2945,9 @@ def run_y4(torch_mod, pynvml_mod, base_meta, log=print):
     try:
         _sync_all(torch_mod)
         torch_mod.cuda.empty_cache()
-        time.sleep(1.0)
+        info["idle_settle_s"] = Y4_IDLE_SETTLE_S
+        log(f"[Y4c] settling {Y4_IDLE_SETTLE_S:.0f} s before idle blocks")
+        time.sleep(Y4_IDLE_SETTLE_S)
         for blk in range(Y4_IDLE_BLOCKS):
             for i in range(n_dev):
                 idle = measure_idle(torch_mod, pynvml_mod, handles[i],
@@ -3043,7 +3087,9 @@ def run_y4(torch_mod, pynvml_mod, base_meta, log=print):
 
         # ---- Y4b: KV-cache growth ----
         S_list = Y4_KV_SEQLENS
-        D = Y4_KV_DECODE_STEPS
+        MAXD = int(Y4_KV_DECODE_MAX_STEPS)
+        MIND = int(Y4_KV_DECODE_MIN_STEPS)
+        TARGETD = float(Y4_KV_DECODE_TARGET_S)
         gen = torch_mod.Generator(device="cpu")
         gen.manual_seed(SEED + 50)
         ids_full = torch_mod.randint(0, vocab, (1, max(S_list)), generator=gen).to("cuda:0")
@@ -3053,24 +3099,24 @@ def run_y4(torch_mod, pynvml_mod, base_meta, log=print):
         for S in S_list:
             ids_s = ids_full[:, :S]
             install_resident()
-            # reference greedy sequence for this S
             pre_out, cur_cache = _model_logits(torch_mod, model, ids_s, cache=None, use_cache=True)
             first = int(pre_out[:, -1, :].argmax(-1)[0].item())
             del pre_out
             tok_seq = [first]
+            ref_by_step: dict[int, object] = {}
             dec_in = torch_mod.tensor([[first]], dtype=torch_mod.long, device="cuda:0")
-            dec_last = None
-            for _ in range(D):
+            for s in range(1, MAXD + 1):
                 lg, cur_cache = _model_logits(torch_mod, model, dec_in, cache=cur_cache, use_cache=True)
-                dec_last = lg[:, -1, :].detach().clone()
+                dec_last = lg[:, -1, :].detach().clone().float()
+                ref_by_step[s] = dec_last
                 nxt = int(dec_last.argmax(-1)[0].item())
                 tok_seq.append(nxt)
                 dec_in = torch_mod.tensor([[nxt]], dtype=torch_mod.long, device="cuda:0")
-            ref_decode_last = dec_last.float().clone()
-            del cur_cache, dec_last, dec_in
+                del lg
+            del cur_cache, dec_in
             torch_mod.cuda.empty_cache()
             decode_inputs = [torch_mod.tensor([[t]], dtype=torch_mod.long, device="cuda:0")
-                             for t in tok_seq[:D]]
+                             for t in tok_seq[:MAXD]]
             kv_bytes = 2 * n_layers * (n_heads * d_head) * S * 4
             for pol in Y4_KV_POLICIES:
                 if pol == "resident":
@@ -3079,20 +3125,25 @@ def run_y4(torch_mod, pynvml_mod, base_meta, log=print):
                     install_offload(pol)
                 ps = [PowerSampler(pynvml_mod, handles[0])]
 
-                def chunk_step(cache):
+                def chunk_step(cache, d_steps):
                     last = None
-                    for tok in decode_inputs:
+                    for tok in decode_inputs[:d_steps]:
                         lg, _ = _model_logits(torch_mod, model, tok, cache=cache, use_cache=True)
                         last = lg
                     return last
                 _, cache_pilot = _model_logits(torch_mod, model, ids_s, cache=None, use_cache=True)
+                n_pilot = min(4, MAXD)
+                _sync_all(torch_mod)
                 t0 = time.perf_counter()
-                last = chunk_step(cache_pilot)
-                pilot = time.perf_counter() - t0
-                del cache_pilot, last
+                for tok in decode_inputs[:n_pilot]:
+                    _model_logits(torch_mod, model, tok, cache=cache_pilot, use_cache=True)
+                _sync_all(torch_mod)
+                pilot_tok = (time.perf_counter() - t0) / n_pilot
+                del cache_pilot
                 torch_mod.cuda.empty_cache()
+                D_pt = _adaptive_decode_steps(pilot_tok, MIND, MAXD, TARGETD)
                 r_c = 1.0 if pol == "resident" else n_res / n_layers
-                log(f"[Y4b] S={S} policy={pol} pilot={pilot:.3f}s")
+                log(f"[Y4b] S={S} policy={pol} pilot={pilot_tok*1e3:.1f} ms/token D={D_pt}")
                 for w in range(Y4_WINDOWS):
                     _, cache_init = _model_logits(torch_mod, model, ids_s, cache=None, use_cache=True)
                     saved_layers = list(layers_module)
@@ -3115,21 +3166,21 @@ def run_y4(torch_mod, pynvml_mod, base_meta, log=print):
                     saved = {}
 
                     def chunk_cap():
-                        o = chunk_step(cache_init)
+                        o = chunk_step(cache_init, D_pt)
                         saved["out"] = o
                         return o
                     m = timed_window_multi(torch_mod, pynvml_mod, [handles[0]], ps, chunk_cap, 1)
                     out = saved.get("out")
-                    md = float((out[:, -1, :].float() - ref_decode_last).abs().max()) if out is not None else None
+                    md = float((out[:, -1, :].float() - ref_by_step[D_pt]).abs().max()) if out is not None else None
                     del out
                     saved["out"] = None
                     r_b = (t_comp / t_xfer) if (t_xfer is not None and t_xfer > 0) else None
-                    t_step = m["t_window_s"] / D
-                    e_step = m["energy_counter_j"] / D
+                    t_step = m["t_window_s"] / D_pt
+                    e_step = m["energy_counter_j"] / D_pt
                     rec = dict(base_meta)
                     rec.update({
                         "experiment": "kv_sweep", "policy": pol, "prompt_len": S,
-                        "decode_steps": D, "precision": "fp32",
+                        "decode_steps": D_pt, "precision": "fp32",
                         "model_id": minfo["model_id"], "n_layers": n_layers,
                         "kv_bytes_per_step": kv_bytes,
                         "n_heads": n_heads, "head_dim": d_head,
@@ -3140,7 +3191,7 @@ def run_y4(torch_mod, pynvml_mod, base_meta, log=print):
                         "t_comp_iso_s": t_comp, "t_transfer_iso_s": t_xfer,
                         "t_step_s": t_step, "energy_per_step_j": e_step,
                         "energy_per_token_j": e_step,
-                        "logit_check": f"decode_step_{D}", "logit_max_abs_diff": md,
+                        "logit_check": f"decode_step_{D_pt}", "logit_max_abs_diff": md,
                         "logit_valid": (bool(md <= LOGIT_TOL) if md is not None else None),
                         "window": w, "timestamp_utc": utc_now(),
                     })
@@ -3149,7 +3200,7 @@ def run_y4(torch_mod, pynvml_mod, base_meta, log=print):
                     del cache_init, cache_comp
                 install_resident()
                 torch_mod.cuda.empty_cache()
-            del ids_s, ref_decode_last
+            del ids_s, ref_by_step
         del host_pinned, shell0, shell1, model, orig
         gc.collect()
         torch_mod.cuda.empty_cache()
@@ -3173,23 +3224,23 @@ def main() -> int:
     skip = {s.strip().upper() for s in args.skip.split(",") if s.strip()}
     if args.smoke:
         global Y1_SIZES_MIB, Y1_WINDOWS, Y1_SEQ, Y1_DECODE_STEPS, Y1_MODEL_ID
-        global Y2_MODELS, Y2_WINDOWS, Y2_WARMUP, Y2_DECODE_STEPS
-        global Y3_MODEL_ID, Y3_FALLBACK_MODEL_ID, Y3_SEQ, Y3_DECODE_STEPS
+        global Y2_MODELS, Y2_WINDOWS, Y2_WARMUP, Y2_DECODE_MIN_STEPS, Y2_DECODE_MAX_STEPS, Y2_DECODE_TARGET_S
+        global Y3_MODEL_ID, Y3_FALLBACK_MODEL_ID, Y3_SEQ, Y3_DECODE_MIN_STEPS, Y3_DECODE_MAX_STEPS, Y3_DECODE_TARGET_S
         global Y3_DECODE_POINTS, Y3_WINDOWS, Y3_WARMUP
-        global Y4_BATCHES, Y4_KV_SEQLENS, Y4_KV_DECODE_STEPS, Y4_WINDOWS, Y4_WARMUP
-        global Y4_IDLE_BLOCKS, Y4_IDLE_BLOCK_S, Y4_SEQ
+        global Y4_BATCHES, Y4_KV_SEQLENS, Y4_KV_DECODE_MIN_STEPS, Y4_KV_DECODE_MAX_STEPS, Y4_KV_DECODE_TARGET_S, Y4_WINDOWS, Y4_WARMUP
+        global Y4_IDLE_BLOCKS, Y4_IDLE_BLOCK_S, Y4_SEQ, Y4_IDLE_SETTLE_S
         Y1_SIZES_MIB = [1]
         Y1_WINDOWS = 2
         Y1_SEQ = 64
         Y1_DECODE_STEPS = 4
         Y2_MODELS = [{"tag": "smoke_small", "model_ids": ["facebook/opt-350m"],
-                      "seed_off": 21, "seq": 64, "decode_steps": 3}]
+                      "seed_off": 21, "seq": 64}]
         Y2_WINDOWS, Y2_WARMUP = 2, 1
-        Y2_DECODE_STEPS = 3
+        Y2_DECODE_MIN_STEPS, Y2_DECODE_MAX_STEPS, Y2_DECODE_TARGET_S = 4, 8, 0.25
         Y3_MODEL_ID = "facebook/opt-350m"
         Y3_FALLBACK_MODEL_ID = "gpt2-medium"
         Y3_SEQ = 64
-        Y3_DECODE_STEPS = 4
+        Y3_DECODE_MIN_STEPS, Y3_DECODE_MAX_STEPS, Y3_DECODE_TARGET_S = 4, 8, 0.25
         Y3_DECODE_POINTS = [
             {"policy": "resident", "frac": 1.0},
             {"policy": "sync_pinned", "frac": 0.0},
@@ -3200,10 +3251,11 @@ def main() -> int:
         Y4_SEQ = 64
         Y4_BATCHES = [1, 2]
         Y4_KV_SEQLENS = [16, 32]
-        Y4_KV_DECODE_STEPS = 4
+        Y4_KV_DECODE_MIN_STEPS, Y4_KV_DECODE_MAX_STEPS, Y4_KV_DECODE_TARGET_S = 4, 8, 0.25
         Y4_WINDOWS, Y4_WARMUP = 2, 1
         Y4_IDLE_BLOCKS = 1
         Y4_IDLE_BLOCK_S = 1.0
+        Y4_IDLE_SETTLE_S = 2.0
 
     import torch
     import pynvml
@@ -3259,15 +3311,15 @@ def main() -> int:
             "y1_sizes_mib": Y1_SIZES_MIB, "y1_seq": Y1_SEQ,
             "y1_decode_steps": Y1_DECODE_STEPS, "y1_model_id": Y1_MODEL_ID,
             "y1_thread_settings": Y1_THREAD_SETTINGS,
-            "y2_models": [dict(m, decode_steps=Y2_DECODE_STEPS) for m in Y2_MODELS],
+            "y2_models": [dict(m, decode_min_steps=Y2_DECODE_MIN_STEPS, decode_max_steps=Y2_DECODE_MAX_STEPS, decode_target_s=Y2_DECODE_TARGET_S) for m in Y2_MODELS],
             "y2_frac": Y2_FRAC, "y2_windows": Y2_WINDOWS,
             "y3_model_id": Y3_MODEL_ID, "y3_seq": Y3_SEQ,
-            "y3_decode_steps": Y3_DECODE_STEPS,
+            "y3_decode_min_steps": Y3_DECODE_MIN_STEPS, "y3_decode_max_steps": Y3_DECODE_MAX_STEPS, "y3_decode_target_s": Y3_DECODE_TARGET_S,
             "y3_decode_points": Y3_DECODE_POINTS,
             "y4_model_id": Y4_MODEL_ID, "y4_seq": Y4_SEQ,
             "y4_batches": Y4_BATCHES, "y4_policies": Y4_POLICIES,
             "y4_kv_seqlens": Y4_KV_SEQLENS,
-            "y4_kv_decode_steps": Y4_KV_DECODE_STEPS,
+            "y4_kv_decode_min_steps": Y4_KV_DECODE_MIN_STEPS, "y4_kv_decode_max_steps": Y4_KV_DECODE_MAX_STEPS, "y4_kv_decode_target_s": Y4_KV_DECODE_TARGET_S,
             "y4_kv_policies": Y4_KV_POLICIES,
             "y4_idle_blocks": Y4_IDLE_BLOCKS,
             "y4_idle_block_s": Y4_IDLE_BLOCK_S,
