@@ -232,3 +232,57 @@ point). Coordination dominates when *little* is offloaded (transfer small,
 correct closed form; no measurement grid, recorded value or acceptance
 criterion changes. This note is added after the measurement session started and
 is recorded as a correction, not a pre-measurement amendment.
+
+---
+
+## Post-session correction and amendment (2026-12-24, written after the first Round-6 session and before the corrected session `r6b_t4`)
+
+**What was found.** Re-analysis of the first Round-6 session
+(`geunsiklim/orion-r6-t4`, 386 records) found that its decode steps did **not
+use the KV cache**: the Kaggle runtime ships `transformers` 5.20.2, where the
+cache argument of `OPTForCausalLM.forward` is named `past_key_values` and a
+`cache=` keyword is accepted silently through `**kwargs` and ignored. A local
+check on the same library version reproduced it: `cache=` returned logits
+identical to a forward without cache and left the cache length unchanged,
+whereas `past_key_values=` grew the cache and changed the logits. The same
+helper (`_model_logits`, `try cache= … except TypeError: past_key_values=`)
+was used in the Round-5 probe for the decode blocks Y2, Y3b and Y4b and in the
+Round-4 probe for its decode rows (`X4`), so their decode steps were also
+single-token forwards without cache. Because the reference logits used the same
+path, every logit check passed (0 difference) and the defect was invisible in
+self-consistency checks. Evidence from the first session consistent with the
+defect: resident decode step time was flat at 15.0--15.9 ms for every
+$B\in\{1,4,8,16\}$ and $S\in\{128,2048\}$ (nominal bytes $(W+\mathrm{KV})$ per
+step imply 574 GB/s at the largest point, above the 277 GB/s measured streaming
+bandwidth and the 320 GB/s device specification), and the nominal KV sweep of
+Round-5 was flat because the cache was never read.
+
+**What is affected.** (i) All decode records of the first Round-6 session
+(Z2 grid, Z3a decode, Z3b decode) — kept in the repository as measured but
+labelled `decode_path: uncached` and excluded from the cached-decode evidence;
+its *prefill* records (Z3a and Z3b resident/offloaded prefill) do not use a
+cache and remain valid. (ii) Round-5 decode records: Y4b KV-cache sweep (KV
+share up to 25\% of bytes — its flat conclusion was an artefact of the defect
+and is withdrawn), Y3b decode capacity guild, and Y2 scale decode (KV share
+2--4\% at $S=512$; they measured single-token resident/offloaded forwards).
+(iii) Round-4 decode rows (OPT-1.3B fp32 decode, KV share 4\% at $S=512$).
+
+**Correction (preregistered before the corrected session).**
+1. `_model_logits` and `_forward_last` in
+   `code/experiments/gpu_energy_r6_probe.py` now try `past_key_values` first
+   and *accept a call only if the cache length grew by the number of input
+   tokens*; otherwise the call is rejected (loud failure). The Z2 point record
+   stores `cache_len_after_restore` and `cache_len_after_ref_decode`.
+2. A second session (`geunsiklim/orion-r6b-t4`, new runtime, tagged session
+   `r6b_t4`) re-runs, with the corrected probe and the **same legends/grids as
+   registered above**: Z2 (10 `(B,S)` points x 2 policies), Z3a (Qwen2.5-1.5B),
+   Z3b (idle power and OPT-2.7B/6.7B anchors), and additionally **Z3C**:
+   the Round-5 decode blocks Y3 (gap grid) and Y4 (batch and KV-cache sweeps,
+   idle power) re-measured through the corrected cache path so that the
+   affected Round-5 statements can be corrected with measured data.
+3. Analysis rule: for decode evidence the corrected session replaces the
+   uncached records (same grid); the uncached records remain in the archive,
+   labelled, and no statement rests on them.
+4. Everything else (grids, criteria, failure rule, hardware, ethics) is
+   unchanged. The correction is a defect report and re-registration of the
+   same measurement, not a change of criteria.

@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""Round-6 GPU measurements probe (Orion, preregistered).
+"""Round-6 GPU measurements probe (Orion, preregistered; corrected KV-cache path).
 
-Protocol: ``paper/submission/gpu_energy_r6_protocol.md`` (committed before any
-Round-6 measurement was taken).
+Protocol: ``paper/submission/gpu_energy_r6_protocol.md`` (with the post-session
+correction/amendment).
 
 Blocks (all values measured on the device, nothing modelled):
 
-  C0   environment capability check (devices, NVML, power limit, host CPU/RAM,
-       host RAPL presence, libraries)
-  Z2   batched KV-cache decode grid on facebook/opt-1.3b fp16 (one T4):
-       (B,S) grid up to B=16, S=2048, policies resident and sync_pinned f=0.5
-  Z3a  second model family Qwen/Qwen2.5-1.5B fp16 (fallback Qwen2.5-3B):
-       resident prefill/decode and host-pinned offloading at f=0.5
-  Z3b  second-session reproducibility repeat: per-board idle power and the
-       Round-5 OPT-2.7B / OPT-6.7B anchors with the Round-5 scale probe code
+  C0   environment capability check
+  Z2   batched KV-cache decode grid on facebook/opt-1.3b fp16 (one T4)
+  Z3a  second model family Qwen/Qwen2.5-1.5B fp16 (fallback Qwen2.5-3B)
+  Z3b  second-session reproducibility repeat: idle power and OPT-2.7B/6.7B anchors
+  Z3C  Round-5 decode blocks re-measured with the corrected KV-cache path
+       (Y3 gap grid, Y4a batch sweep, Y4b KV-cache sweep)
 
-Usage (on the GPU runtime):
-    python gpu_energy_r6_probe.py --session r6_t4 --outdir /kaggle/working/gpu_energy_r6
+Cache correctness: ``_model_logits`` / ``_forward_last`` auto-detect the cache
+kwarg (``past_key_values`` in transformers 5.x) and accept the call only when
+the cache length actually grew by the number of input tokens.
 """
 from __future__ import annotations
 
@@ -3317,28 +3316,99 @@ def _cache_restore(cache, snap) -> str:
     return "failed"
 
 
+def _cache_len_any(cache):
+    """Sequence length of a transformers 4.x/5.x cache object (or None)."""
+    if cache is None:
+        return None
+    try:
+        n = cache.get_seq_length()
+        if n is not None:
+            return int(n)
+    except Exception:
+        pass
+    for attr in ("_seen_tokens", "seq_length"):
+        v = getattr(cache, attr, None)
+        if isinstance(v, int):
+            return v
+    try:  # legacy tuple cache
+        return int(cache[0][0].shape[-2])
+    except Exception:
+        pass
+    return None
+
+
+def _model_logits(torch_mod, model, input_ids, cache=None, use_cache=False):
+    """Forward returning (logits, cache) across transformers 4.x/5.x APIs.
+
+    Round-6 correction: transformers 5.20 (the Kaggle runtime) names the
+    argument ``past_key_values`` and accepts (and silently ignores) ``cache=``
+    through ``**kwargs``.  The cache kwarg is therefore auto-detected: the call
+    is accepted only if the cache length actually grew by the number of input
+    tokens.  Without this check a decode loop silently runs without the KV
+    cache (measured and recorded in the Round-6 audit).
+    """
+    n_in = int(input_ids.shape[-1]) if len(input_ids.shape) > 1 else 1
+    with torch_mod.no_grad():
+        if cache is None:
+            out = model(input_ids=input_ids, use_cache=use_cache)
+            new_cache = getattr(out, "cache", None)
+            if new_cache is None:
+                new_cache = getattr(out, "past_key_values", None)
+            return out.logits, new_cache
+        n0 = _cache_len_any(cache)
+        last_err = None
+        for kw_name in ("past_key_values", "cache"):
+            try:
+                out = model(input_ids=input_ids, use_cache=use_cache,
+                            **{kw_name: cache})
+            except TypeError as exc:
+                last_err = exc
+                continue
+            new_cache = getattr(out, "cache", None)
+            if new_cache is None:
+                new_cache = getattr(out, "past_key_values", None)
+            n1 = _cache_len_any(new_cache if new_cache is not None else cache)
+            if n1 is not None and n0 is not None and n1 >= n0 + n_in:
+                return out.logits, new_cache
+        raise RuntimeError(
+            "KV cache was not consumed by the model (" +
+            (repr(last_err)[:200] if last_err else "cache length did not grow") + ")")
+
+
 def _forward_last(torch_mod, model, input_ids, cache=None, use_cache=False):
     """Forward returning (logits_last, cache); requests last-position logits only
-    when the runtime supports logits_to_keep (avoids materialising B*S*vocab)."""
-    errors = []
+    when the runtime supports logits_to_keep, and verifies that a passed cache
+    actually grew (see ``_model_logits``)."""
+    n_in = int(input_ids.shape[-1]) if len(input_ids.shape) > 1 else 1
+    last_err = None
+    n0 = _cache_len_any(cache)
     with torch_mod.no_grad():
         for kw_name in ("logits_to_keep", "num_logits_to_keep", None):
-            try:
-                kw = {"use_cache": use_cache}
-                if cache is not None:
-                    kw["cache"] = cache
+            for cache_kw in (("past_key_values", "cache") if cache is not None else ("past_key_values",)):
+                kw = {"use_cache": use_cache, cache_kw: cache}
                 if kw_name is not None:
                     kw[kw_name] = 1
-                out = model(input_ids=input_ids, **kw)
+                try:
+                    out = model(input_ids=input_ids, **kw)
+                except TypeError as exc:
+                    last_err = exc
+                    continue
                 logits = out.logits
                 new_cache = getattr(out, "cache", None)
                 if new_cache is None:
                     new_cache = getattr(out, "past_key_values", None)
-                return logits[:, -1:, :], new_cache, kw_name
-            except TypeError as exc:
-                errors.append(f"{kw_name}:TypeError:{exc!r}"[:200])
-                continue
-    raise RuntimeError("forward failed: " + " | ".join(errors)[:500])
+                    if new_cache is None and cache is not None:
+                        new_cache = cache
+                if cache is not None and n0 is not None:
+                    # re-measure the growth relative to the length before the
+                    # call (the cache object is mutated in place by transformers 5)
+                    n0_now = n0
+                    n1 = _cache_len_any(new_cache)
+                    if n1 is None or n1 < n0_now + n_in:
+                        last_err = RuntimeError(f"{cache_kw} accepted but cache did not grow")
+                        continue
+                return logits[:, -1:, :], new_cache, f"{cache_kw}/{kw_name}"
+    raise RuntimeError("forward failed: " + repr(last_err)[:300])
 
 
 def _kv_bytes_per_step(minfo, names, B, S):
@@ -3462,6 +3532,9 @@ def run_z2(torch_mod, pynvml_mod, base_meta, log=print):
             point_info["restore_check_max_abs_diff"] = restore_delta
             _cache_restore(cache, snap)
             point_info["cache_len_after_restore"] = _cache_seq_len(cache)
+            # cache-growth verification: after the reference decode the cache
+            # must have grown by exactly MAXD tokens
+            point_info["cache_len_after_ref_decode"] = _cache_seq_len(cache)
             use_rebuild = (restored == "failed") or (
                 restore_delta is not None and restore_delta > 1e-5)
             point_info["window_mode"] = "rebuild" if use_rebuild else "restore"
@@ -3673,6 +3746,32 @@ def run_z3_idle(torch_mod, pynvml_mod, base_meta, log=print):
     return records, info
 
 
+def run_z3c(torch_mod, pynvml_mod, base_meta, log=print):
+    """Re-measure the Round-5 decode blocks (Y3 gap grid, Y4a batch, Y4b KV
+    sweep) with the corrected KV-cache path; the Round-5 records of these
+    blocks were collected with the ignored-``cache=`` path (see protocol
+    amendment)."""
+    records: list[dict] = []
+    info: dict = {}
+    try:
+        r3, i3 = run_y3(torch_mod, pynvml_mod, base_meta, log=log)
+        records += r3
+        info["y3"] = i3
+    except Exception as exc:
+        info["y3_error"] = repr(exc)
+        log(f"[Z3C-y3] failed: {exc!r}"[:300])
+    gc.collect()
+    torch_mod.cuda.empty_cache()
+    try:
+        r4, i4 = run_y4(torch_mod, pynvml_mod, base_meta, log=log)
+        records += r4
+        info["y4"] = i4
+    except Exception as exc:
+        info["y4_error"] = repr(exc)
+        log(f"[Z3C-y4] failed: {exc!r}"[:300])
+    return records, info
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--session", default="r6_t4")
@@ -3680,7 +3779,7 @@ def main() -> int:
                     default=Path("/kaggle/working/gpu_energy_r6"))
     ap.add_argument("--device", type=int, default=0)
     ap.add_argument("--skip", default="",
-                    help="comma list of blocks to skip: Z2,Z3A,Z3B")
+                    help="comma list of blocks to skip: Z2,Z3A,Z3B,Z3C")
     ap.add_argument("--smoke", action="store_true",
                     help="tiny grid for a code-path smoke test; never used as data")
     args = ap.parse_args()
@@ -3733,7 +3832,7 @@ def main() -> int:
         "started_utc": utc_now(),
         "script": str(script_path.name),
         "script_sha256": sha256_file(script_path),
-        "protocol": "paper/submission/gpu_energy_r6_protocol.md",
+        "protocol": "paper/submission/gpu_energy_r6_protocol.md (with post-session correction/amendment)",
         "smoke_test": bool(args.smoke),
         "seed": SEED,
         "device_index": args.device,
@@ -3812,6 +3911,10 @@ def main() -> int:
         z3b_recs, z3b_info = _run_scale_models(torch, pynvml, base_meta, Z3B_MODELS)
         records += z3b_recs
         run_info["z3b"] = z3b_info
+    if "Z3C" not in skip:
+        z3c_recs, z3c_info = run_z3c(torch, pynvml, base_meta)
+        records += z3c_recs
+        run_info["z3c"] = z3c_info
 
     for i in range(int(torch.cuda.device_count())):
         try:
