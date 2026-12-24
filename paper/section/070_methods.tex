@@ -388,6 +388,88 @@ $e_{\mathrm{bit}}^*=N_{\mathrm{ops}}e_{\mathrm{op}}/(8D)$ at 0.1--0.9~pJ per
 32-bit operation. These values are datasheet projections, not measurements of
 those technologies, and are labelled as such in Supplementary Table~15.
 
+\subsection*{Round-5 measurements: a host processor, industrial-scale checkpoints, batch and KV-cache movement, and the idle-power floor}
+
+A fifth preregistered protocol (\path{paper/submission/gpu_energy_r5_protocol.md},
+with two pre-measurement amendments recorded in the same file; the
+sentence-by-sentence classification of the Round-4 review is in
+\path{paper/submission/gpu_energy_r5_significance_audit.md}) fixed every grid,
+criterion and failure rule before measurement on the same Kaggle Tesla T4
+$\times$2 runtime and its host (Intel Xeon at 2.00~GHz, 4 logical CPUs, 39~MiB
+L3, 31~GB RAM; no host RAPL energy file). One session
+(\texttt{geunsiklim/orion-r5-t4}, private;
+\path{code/experiments/gpu_energy_r5_probe.py}, SHA-256 recorded in the run
+log) ran four blocks; every GPU window used NVML cumulative board energy,
+sampled power, clock, temperature and throttle fields, with warm-up steps
+discarded and ten windows per point. A separate TPU v5e-8 capability kernel
+(\texttt{geunsiklim/orion-r5-tpu-cap}, \texttt{enable\_tpu}: true,
+\texttt{machine\_shape}: TpuV5E8) was submitted before the session; it remained queued without
+allocation for more than an hour and returned no data, which is recorded as
+the outcome of the TPU attempt.
+
+\emph{Host processor (Y1).} With the GPU idle, host memory bandwidth was
+measured with numpy copy and triad kernels on 1, 8, 64 and 512~MiB working sets
+(payload bytes over wall time; ten windows of about 1~s). The released
+OPT-350M checkpoint ran in fp32 on the CPU: prefill over 512 tokens at one and
+at the default thread count (two threads), and 32-token autoregressive decode
+after a 512-token prefill, with wall-clock latency and last-position logits
+checked against the single-thread reference. There is no separate transfer
+stage inside the CPU: the CPU step time is $T_{\mathrm{comp}}$ and the achieved
+weight-streaming rate is decoder weight bytes over step time. Host CPU energy
+is reported only if a host RAPL energy file is readable; none was, so CPU
+energy is not reported.
+
+\emph{Industrial-scale checkpoints (Y2).} The released
+\texttt{facebook/opt-2.7b} (2.65~B parameters, 32 layers, $d=2560$) and
+\texttt{facebook/opt-6.7b} (6.66~B parameters, 32 layers, $d=4096$) checkpoints
+were loaded in fp16 (\texttt{dtype}, \texttt{low\_cpu\_mem\_usage},
+\texttt{device\_map}) on one T4, resident, and measured in prefill ($T=512$)
+and decode; then 16 of 32 layers were snapshotted to pinned host memory and
+staged with \texttt{sync\_pinned} and \texttt{overlap\_pinned} working shells
+(fp16) for prefill and decode. Peak allocated device memory was 5.3~GB
+(2.7~B) and 13.4~GB (6.7~B). The Round-4 X6 formula was evaluated for the
+same checkpoint: compute time $T_{\mathrm{comp}}=2NT_{\mathrm{tok}}/F$ at the
+datasheet 65~TFLOPS fp16 and transfer time $D/B$ at the measured pinned host
+copy (12.3~GB~s$^{-1}$); the relative error of each projected component and of
+the projected $R_B$ is reported as a projection error. The pre-measurement
+amendment put \texttt{opt-6.7b} first among the 7~B-class candidates because
+Qwen2.5-7B's 15.2~GB fp16 weights leave under 1~GiB of a 16~GB board for the
+context, logits and two working shells.
+
+\emph{Round-4 protocol gaps (Y3).} OPT-1.3B fp16 was measured resident in
+prefill over 512 tokens as a timed point, and the fp32 decode grid was
+extended to \texttt{sync\_pinned} at $f\in\{0,0.25,0.5,0.75\}$ and
+\texttt{overlap\_pinned} at $f\in\{0.25,0.5\}$ with a fresh 512-token cache per
+window, so that capacity-limited points ($f<0.5$) exist in decode and the
+Round-4 residency criterion can be evaluated there.
+
+\emph{Batch, KV cache and idle floor (Y4).} OPT-350M fp32 ran prefill over
+512 tokens at batch $B\in\{1,2,4,8\}$ under resident, \texttt{sync\_pinned}
+and \texttt{overlap\_pinned} ($f=0.5$) with $T_{\mathrm{comp}}(B)$ measured at
+the same batch; and decode at batch 1 with prompt length
+$S\in\{128,512,1024,2048\}$, recording the KV-cache bytes read per step
+$2\,n_{\mathrm{layers}}(n_{\mathrm{heads}}d_{\mathrm{head}})S\times4$. After
+settling, each board was sampled idle for three 10~s blocks to measure
+$P_{\mathrm{idle}}$.
+
+\emph{Decode-window amendment.} Smoke runs (never used as data) returned zero
+or quantized increments of the NVML cumulative counter on 45--60~ms windows,
+so before the measurement session the decode windows of Y2, Y3b and Y4b were
+set to a pilot-calibrated
+$D=\mathrm{clamp}(\lceil 2.0\,\mathrm{s}/t_{\mathrm{token}}\rceil,16,128)$
+consecutive steps (logits checked at step $D$ against a 128-step greedy
+reference sequence). The $D$ chosen per point is in each raw record.
+
+\emph{Energy-versus-bandwidth-density boundary (Y5).} The analysis script
+combines measured links (Round-4 X1; Round-2 streaming; Round-5 host DRAM
+copy) with the literature and datasheet constants already in
+\path{code/results/hardware_context/hardware_tiers.json} (Horowitz 2014;
+O'Connor 2017; vendor bandwidths) into a table giving, for each tier or link,
+the bandwidth, the per-bit energy where one exists, and the time and energy to
+move one 14~GB fp16 7~B weight pass. Measured, literature and datasheet rows
+are labelled separately; no device, circuit, silicon or interposer was
+fabricated.
+
 \subsection*{Use of AI tools and data provenance}
 
 AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
@@ -413,7 +495,7 @@ per-window records, clock and throttle fields are retained in
 (including the OPT-1.3B checkpoint download) were run the same way with the
 released \path{gpu_energy_r4_probe.py}; the script SHA-256, checkpoint
 revisions, raw per-window records, clocks, temperature, throttle reasons and
-the power-limit attempts are retained in \path{code/results/gpu_energy_r4/}. Reported values are outputs of the released code
+the power-limit attempts are retained in \path{code/results/gpu_energy_r4/}. The Round-5 smoke and measurement kernels (including the OPT-2.7B and OPT-6.7B checkpoint downloads and the CPU block) were run the same way with the released \path{gpu_energy_r5_probe.py}; its SHA-256, checkpoint revisions, raw per-window records, idle blocks and the queued TPU capability kernel are retained in \path{code/results/gpu_energy_r5/}. Reported values are outputs of the released code
 run on real hardware, and the numerical macros and tables in the text are
 regenerated from the committed records by script. Reference existence and
 metadata were checked against the DOI registry, Crossref and arXiv. AI tools
@@ -424,16 +506,16 @@ integrity of the work.
 
 The repository contains the CPU and two-tier decoding raw JSONL records,
 the raw per-window JSONL records of the two T4 energy sessions and of the
-Round-3 and Round-4 T4 sessions, the
+Round-3, Round-4 and Round-5 sessions, the
 per-accelerator JSON summaries, machine-readable aggregate summaries, and the export scripts that
-generate Tables~\ref{tab:accel} and Supplementary Tables~1--15 and the numerical
+generate Tables~\ref{tab:accel} and Supplementary Tables~1--22 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
 evidence. The accelerator summaries support only the proof-of-concept
 comparisons reported here and are not a substitute for raw event traces or
 independent hardware replication; the T4 energy sessions retain raw
-per-window records (two independent Round-2 sessions and one Round-3 and one
-Round-4 session) but cover one board model, with no chip-only sensor and no HBM2
-device.
+per-window records (two independent Round-2 sessions and one Round-3, one
+Round-4 and one Round-5 session) but cover one board model and one host x86
+CPU, with no chip-only sensor, no host RAPL energy and no HBM2 device.
 
 

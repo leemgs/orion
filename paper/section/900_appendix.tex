@@ -720,3 +720,191 @@ package (KV cache and activations excluded).}
 \setlength{\tabcolsep}{1.5pt}
 \input{generated_gpu_energy_r4_map_table}
 \end{table}
+
+\subsection{Round-5 measurements: host processor, 2.7--6.7 billion-parameter checkpoints, the Round-4 gaps, batch/KV-cache movement and the idle-power floor}
+
+A fifth preregistered session (\texttt{geunsiklim/orion-r5-t4}, private;
+\path{code/experiments/gpu_energy_r5_probe.py}; SHA-256 recorded in the run
+log; 516 raw per-window records) added the host x86 processor of the same
+runtime as a second architecture and scaled the released checkpoints to 2.65
+and 6.66 billion parameters. A separate TPU v5e-8 capability kernel
+(\texttt{geunsiklim/orion-r5-tpu-cap}) was submitted before the session; it
+remained queued without allocation for more than an hour and returned no data,
+so no TPU measurement exists and none is reported.
+
+\emph{Host processor (Y1).} Supplementary Table~\ref{stab:gpu_r5_cpu} lists the
+host memory hierarchy and the CPU inference of OPT-350M (fp32, 1.21~GB decoder
+weights). Host copy bandwidth fell from \GpuRFiveCpuLThreeBw~GB~s$^{-1}$ at
+8~MiB to \GpuRFiveCpuDramBw~GB~s$^{-1}$ at 512~MiB. On the CPU, prefill over
+512 tokens took \GpuRFiveCpuPrefillMs~ms at the default two threads
+(\GpuRFiveCpuPrefillOneMs~ms at one thread; \GpuRFiveCpuPrefillTokMs~ms per
+token) and decode \GpuRFiveCpuDecodeTokMs~ms per token. The achieved
+weight-streaming rate was \GpuRFiveCpuPrefillAchievedBw~GB~s$^{-1}$ in prefill
+(\GpuRFiveCpuBwFrac{} of the host DRAM copy rate: compute-bound) and
+\GpuRFiveCpuDecodeAchievedBw~GB~s$^{-1}$ in decode
+(\GpuRFiveCpuDecodeBwFrac{} of it: DRAM-streaming-bound). The host offers no
+readable RAPL energy file (\GpuRFiveCpuEnergyMeasurable{} measurable), so CPU
+energy is not reported; the CPU logits matched the single-thread reference
+exactly. Supplementary Table~\ref{stab:gpu_r5_scale} gives the 2.7~B and
+6.7~B-class results: the 6.66~B checkpoint ran resident prefill in
+\GpuRFiveSixSevenPrefillMs~ms (\GpuRFiveSixSevenPrefillTokMs~ms and
+\GpuRFiveSixSevenPrefillTokJ~J per token) and decode at
+\GpuRFiveSixSevenDecodeMs~ms and \GpuRFiveSixSevenDecodeTokJ~J per token
+(\GpuRFiveSixSevenPhaseRatio$\times$ the prefill time per token); with half
+the layers host-pinned (6.44~GB), offloaded prefill reached
+$R_B=\GpuRFiveSixSevenOffRb$ at \GpuRFiveSixSevenOffPrefillMs~ms and
+offloaded decode \GpuRFiveSixSevenOffDecodeMs~ms per token; the 2.65~B
+checkpoint gave $R_B=\GpuRFiveTwoSevenOffRb$ and
+\GpuRFiveTwoSevenOffDecodeMs~ms. All logit checks were exact (maximum absolute
+difference 0 against the fp16 resident reference). The Round-4 X6 formula
+evaluated for the 6.66~B checkpoint projected the compute time within
+\GpuRFiveSixSevenCompProjErr\% and the transfer time within
+\GpuRFiveSixSevenTransferProjErr\%; the projected offloaded $R_B$ was
+\GpuRFiveSixSevenProjRb{} against the measured \GpuRFiveSixSevenOffRb{}
+(\GpuRFiveSixSevenRbProjErr\%). The transfer term, computed from the measured
+link at 12.3~GB~s$^{-1}$, is accurate to 5\%, whereas the datasheet-peak
+compute term is four times faster than the measured forward, so the X6
+bandwidth thresholds are upper bounds: correcting the denominator by this
+measured factor ($\times$\GpuRFiveMapCorrectFactor) gives a 70-billion-parameter
+H100 threshold of \GpuRFiveMapSeventyPrefillBstarCorr~GB~s$^{-1}$ for prefill
+and \GpuRFiveMapSeventyDecodeBstarCorr~GB~s$^{-1}$ for decode, still about
+20$\times$ HBM3e (corrected projection).
+
+\emph{Round-4 gaps (Y3).} Supplementary Table~\ref{stab:gpu_r5_gap} closes
+both Round-4 protocol gaps: the OPT-1.3B fp16 resident prefill point took
+\GpuRFiveGapFpSixPrefillMs~ms and \GpuRFiveGapFpSixTokJ~J per token (logits
+exact), and the fp32 decode grid now contains capacity-limited points:
+$f=0$ and $0.25$ averaged an order of magnitude above resident decode
+(\GpuRFiveGapDecCapRatio$\times$ against \GpuRFiveGapDecRbMin--\GpuRFiveGapDecRbMax{}
+for offloaded $R_B$), so the Round-4 residency criterion holds in decode as
+well. Overlap recovered only \GpuRFiveGapDecOvlSpeedup$\times$ at $f=0.25$ and
+\GpuRFiveGapDecOvlSpeedupHalf$\times$ at $f=0.5$: in decode the exposed
+transfer is nearly the whole step, unlike prefill.
+
+\emph{Batch and KV cache (Y4).} Supplementary Table~\ref{stab:gpu_r5_batch}
+shows the batch sweep: the isolated transfer of the 12 offloaded layers was
+independent of batch (largest/smallest mean \GpuRFiveBatchTransferSpread),
+while $R_B$ rose from \GpuRFiveBatchRbOne{} at $B=1$ to \GpuRFiveBatchRbEight{}
+at $B=8$ (already above 1 at $B=1$ for this checkpoint at $T=512$) and energy
+per token fell; packing requests therefore restores compute intensity and
+moves $R_B$ upward at fixed $R_C$. Supplementary Table~\ref{stab:gpu_r5_kv}
+shows the KV-cache sweep: from $S=128$ to 2048 the KV-cache bytes read per
+step grew from 25 to 403~MB, yet resident decode time moved only
+\GpuRFiveKvResRatio$\times$ (energy \GpuRFiveKvResERatio$\times$) and the
+synchronous offloaded point \GpuRFiveKvSyncRatio$\times$ at
+$R_B=\GpuRFiveKvSyncLastRb$---at batch 1 and this model size the weights, not
+the KV cache, dominate the step, so KV growth does not by itself move the
+coordinate in the tested range.
+
+\emph{Idle-power floor and crossover law (Y4-H2).} Each board's measured idle
+power was $P_{\mathrm{idle}}=\GpuRFiveIdleW$~W (board 0 34.3~W, board 1
+30.4~W after settling). Writing the step energy as
+$E_k=kP_{\mathrm{idle}}T_k+E_{\mathrm{dyn},k}$, the Round-4 X2 records give
+(Supplementary Table~\ref{stab:gpu_r5_cross}) $\phi=E_{\mathrm{dyn},1}/(P_{\mathrm{idle}}T_1)=\GpuRFiveCrossPhi$
+and $\gamma=E_{\mathrm{dyn},2}/E_{\mathrm{dyn},1}=\GpuRFiveCrossGamma$; the
+law alone (symmetric dynamic energy, $\gamma=1$) predicts $E_2/E_1=\GpuRFiveCrossPredRatio$
+against the measured \GpuRFiveCrossMeasRatio{} (\GpuRFiveCrossPredErrPct\%)
+for the dual shard against a single board, and requires a speed-up
+$s^*=2/[1-(\gamma-1)\phi]=\GpuRFiveCrossSStar$ to break even against the
+measured $s=\GpuRFiveCrossMeasSpeedup$: the doubled idle floor
+(5.42~J of the 9.79~J step against 3.52~J of 7.37~J) explains why the second
+package lost energy although it was faster. Against synchronous host staging
+the same law gives $s^*=\GpuRFiveCrossHostSStar$ against a measured $s=1.63$.
+
+\emph{Energy-versus-bandwidth-density boundary (Y5).} Supplementary
+Table~\ref{stab:gpu_r5_boundary} places the measured links beside literature
+per-bit energies and datasheet bandwidths; measured, literature and datasheet
+rows are labelled separately. One fp16 7~B weight pass (14~GB) costs
+\GpuRFiveBoundHbmJ~J at the literature HBM2 3.9~pJ/bit and \GpuRFiveBoundHbmMs~ms
+at datasheet HBM3e bandwidth, whereas the measured host-pinned copy costs
+\GpuRFiveBoundHostJ--\GpuRFiveBoundHostGrossJ~J over \GpuRFiveBoundHostMs~ms
+(\GpuRFiveBoundHostRatioInc--\GpuRFiveBoundHostRatioGross$\times$ the HBM2
+energy per bit); the measured board-to-board copy sits at
+\GpuRFiveBoundPeerIncPj--\GpuRFiveBoundPeerGrossPj~pJ/bit. No device, circuit,
+silicon or interposer was fabricated.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Host processor as a second architecture (Round-5 Y1, measured).}
+Host memory bandwidth from numpy copy/triad on the Kaggle x86 host (payload
+bytes over wall time; $n=10$ windows); CPU inference is OPT-350M fp32 with
+wall-clock latency ($n=10$). Host RAPL is absent, so no CPU energy is reported;
+``$T$'' for decode is per token.}
+\label{stab:gpu_r5_cpu}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{generated_gpu_energy_r5_cpu_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Industrial-scale released checkpoints (Round-5 Y2, measured).}
+fp16 weights on one T4; prefill $T=512$, decode is per token (pilot-calibrated
+window of 16--128 steps); $n=10$ windows per point; every logit check is exact
+(0). The projection errors (X6 formula) are computed in the analysis.}
+\label{stab:gpu_r5_scale}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r5_scale_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Round-4 protocol gaps closed (Round-5 Y3, measured).}
+OPT-1.3B fp16 resident prefill as a timed point, and the fp32 decode grid with
+capacity-limited points ($f=0$, 0.25) present; $n=10$ windows per point.}
+\label{stab:gpu_r5_gap}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r5_gap_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Batch size moves $R_B$ (Round-5 Y4a, OPT-350M fp32, $T=512$,
+measured).} $T_{\mathrm{comp}}$ is the isolated resident forward at the same
+batch; $T$ is the step latency; J/token divides by $B T$; $n=10$ windows.}
+\label{stab:gpu_r5_batch}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r5_batch_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{KV-cache growth (Round-5 Y4b, OPT-350M fp32 decode, batch 1,
+measured).} ``KV MB/step'' is the cache bytes read per decode step; $n=10$
+windows; logits exact.}
+\label{stab:gpu_r5_kv}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r5_kv_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Idle-power-floor crossover law evaluated on the Round-4 X2
+records (measured components with $P_{\mathrm{idle}}$ from Round-5 Y4c).}
+$\phi=E_{\mathrm{dyn},1}/(P_{\mathrm{idle}}T_1)$,
+$\gamma=E_{\mathrm{dyn},2}/E_{\mathrm{dyn},1}$; ``pred.'' uses the law with
+symmetric dynamic energy ($\gamma=1$), ``meas.'' is the measured step-energy
+ratio; $s^*=2/[1-(\gamma-1)\phi]$.}
+\label{stab:gpu_r5_cross}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{generated_gpu_energy_r5_crossover_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Energy-versus-bandwidth-density boundary (Round-5 Y5; measured,
+literature and datasheet rows labelled).} pJ/bit is idle-subtracted/gross for
+measured links, a range for literature ranges; $t_{14\mathrm{GB}}$ and
+$E_{14\mathrm{GB}}$ are the time and energy to move one 14~GB fp16 7~B weight
+pass; datasheet rows carry no per-bit energy (not assumed). No device,
+circuit, silicon or interposer was fabricated.}
+\label{stab:gpu_r5_boundary}
+\tiny
+\setlength{\tabcolsep}{1.2pt}
+\input{generated_gpu_energy_r5_boundary_table}
+\end{table}

@@ -13,10 +13,7 @@ across model families.
 The framework is most useful as a measurement discipline. Reporting $R_C$ and
 $R_B$ alongside latency makes hidden assumptions about residency and overlap
 inspectable, and prevents a common circularity: using total step duration both
-in a bandwidth ratio and as the outcome being explained. Weights, KV caches,
-embeddings and retrieval indices admit the same audit: declare active bytes and
-usable capacity, measure compulsory cross-tier bytes and sustained bandwidth,
-and isolate compute time.
+in a bandwidth ratio and as the outcome being explained. Weights, KV caches, embeddings and retrieval indices admit the same audit.
 Equations~\eqref{eq:nonresident_fraction} and~\eqref{eq:exposed_fraction} then
 state which part of the pressure cannot be removed by placement or ideal
 overlap. This gives a common reporting layer across otherwise incomparable
@@ -47,11 +44,11 @@ The coordinate is not specific to machine learning. In electronics practice it
 separates capacity decisions---more HBM stacks, package memory or host DRAM,
 which raise $C_{\mathrm{fast}}$ and lower $D_{\mathrm{nr}}$---from bandwidth
 and packaging choices that set $T_{\mathrm{transfer}}$ and $e_{\mathrm{bit}}$,
-and applies equally to in-memory and near-memory architectures. It asks for a declared
+It asks for a declared
 capacity of one fast tier, an active byte count, the compulsory bytes per step,
 an achieved bandwidth and compute timed without transfer; an out-of-core sparse
-solver or staging pipeline can report the same five quantities. We have not
-tested such a transfer, and the evidence remains confined to inference.
+solver or staging pipeline can report the same five quantities. The evidence
+remains confined to inference.
 
 \begin{table}[t]
 \centering
@@ -91,28 +88,27 @@ categorical label is reported (default $0.5$).\\
 \end{tabularx}
 \end{table}
 
-Several limitations are material. The present evidence comes from one
-processor, three accelerators (two GPUs and a TPU) with small synthetic
-probes, a 355-million-parameter model decoded from a disk tier, released
-OPT-350M and OPT-1.3B checkpoints, and board-level energy telemetry on one
-T4 board pair, including a second-package shard, precision formats and a board
-power sweep; it includes no HBM2 accelerator, production serving stack,
-measured model above 1.3 billion parameters, concurrent requests or chip-level
-energy sensors, and the interconnect design map is an analytical projection
-from datasheet constants. The standard deviations describe repeated trials or windows
-on one machine; the T4 sessions agree closely but do not quantify
-hardware-population uncertainty, and no causal inference is supported. The pointer-chain endpoints span several hierarchy
-transitions, so their ratio is not a universal effect size. The assumptions
-listed in Methods mark where the ratios stop meaning what their names suggest: a
-partitioned cache makes $C_{\mathrm{fast}}$ an upper bound, traffic split over
-several links breaks a single $B_{\mathrm{slow}}$, and concurrent requests add
-queueing that the bound does not contain.
+Several limitations are material. The evidence comes from one host processor,
+three accelerators (two GPUs and a TPU) with small synthetic probes, a
+355-million-parameter disk-decoded model, released OPT-350M to
+6.7-billion-parameter checkpoints, and board-level energy telemetry on one T4
+pair (second-package shard, precision formats, batch size and board power); it
+includes no HBM2 accelerator, production serving stack, measured model above
+6.7 billion parameters, concurrent requests, host CPU energy or chip-level
+energy sensors, and the interconnect design map is an analytical projection.
+The standard deviations describe repeated trials or windows on one machine; the
+sessions agree closely but do not quantify hardware-population uncertainty,
+and no causal inference is supported. The pointer-chain endpoints span several
+hierarchy transitions, so their ratio is not a universal effect size. The
+assumptions listed in Methods mark where the ratios stop meaning what their
+names suggest: a partitioned cache makes $C_{\mathrm{fast}}$ an upper bound,
+traffic split over several links breaks a single $B_{\mathrm{slow}}$, and
+concurrent requests add queueing that the bound does not contain.
 
 A decisive follow-up should preregister operating-point grids around
 $R_C=0.5$ and $R_B=1$, collect raw event traces on at least two accelerator
-architectures on dedicated hardware with repeated sessions, extend
+architectures with repeated sessions, extend
 fixed-policy comparisons to production serving stacks, and repeat the analysis
-across plausible residency conventions rather than tune a threshold on the
-evaluation data. Until then, the contribution is the identifiable coordinate,
+across plausible residency conventions. Until then, the contribution is the identifiable coordinate,
 its bounds and reporting contract, and a bounded falsification attempt---not
 universal accelerator validation.

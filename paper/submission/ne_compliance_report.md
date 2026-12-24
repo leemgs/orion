@@ -28,10 +28,10 @@ in `cover_letter_NE.md`.
 
 `python paper/check_build.py --references` reports 0 overfull boxes, 0 undefined
 references or citations, 50 references cited and printed, 43/43 DOI/arXiv
-identifiers registered. Built PDFs: `paper/main.pdf` (40 pp.) and
-`paper/supplementary.pdf` (19 pp., including the Round-2 Supplementary Note and
+identifiers registered. Built PDFs: `paper/main.pdf` (42 pp.) and
+`paper/supplementary.pdf` (23 pp., including the Round-2 Supplementary Note and
 Supplementary Tables 4–5, the Round-3 note and Supplementary Tables 6–8, and
-the Round-4 note and Supplementary Tables 9–15). `paper/check_aip.py --compile` verifies a
+the Round-4 note and Supplementary Tables 9–15, and the Round-5 note and Supplementary Tables 16–22). `paper/check_aip.py --compile` verifies a
 single-file TeX dry run with the 50 `.bbl` entries inlined.
 
 Figure lettering is inside the 5–7 pt range NE asks for (all figures drawn at
@@ -127,11 +127,31 @@ measured.
   828 GB/s prefill vs 423,857 GB/s decode for R_B=1). No silicon fabricated;
   the design map is labelled an analytical projection. Supplementary Tables 9–15.
 
+- **Round-5 additions**: a fifth preregistered T4×2 session (516 raw per-window
+  records) added the host x86 CPU as a second architecture (memory hierarchy
+  bandwidth; OPT-350M CPU inference; host RAPL absent, so CPU energy is not
+  reported), the released OPT-2.7B and OPT-6.7B-class fp16 checkpoints resident
+  and host-pinned (measured projection errors of the X6 formula: compute −75%,
+  transfer −5%, $R_B$ −74%; corrected 70B H100 thresholds 209 GB/s prefill and
+  106,758 GB/s decode), the two Round-4 protocol gaps (OPT-1.3B fp16 prefill
+  point; decode $f=0$–0.75 grid with capacity-limited points 16.1× resident),
+  batch (B=1→8 lifts $R_B$ 2.63→16.91) and KV-cache sweeps (S=128→2048 leaves
+  step time within 1.004×), per-board idle power (32.4 W) with the
+  idle-floor crossover law ($s^*=2.34$ vs measured 1.30; energy ratio
+  predicted within −5.3%), and an energy-versus-bandwidth-density boundary
+  (measured host pinned 71.1/410 pJ/bit vs literature HBM2 3.9 pJ/bit; one
+  14 GB fp16 pass: 0.44 J HBM2, 8.0–46 J host pinned). A TPU v5e-8 capability
+  kernel remained queued without allocation and returned no data (recorded).
+  Supplementary Tables 16–22; main text 3,498 words; abstract 150 words;
+  98 tests passed (2 skipped). No device, circuit, silicon or interposer was
+  fabricated; the boundary table labels measured, literature and datasheet rows
+  separately.
+
 ## Availability statements
 
-- **Data availability** names the repository tag `ne-review-2026-12-24-r4`, the
+- **Data availability** names the repository tag `ne-review-2026-12-24-r5`, the
   seven result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
-  `gpu_energy`, `gpu_energy_r3`, `gpu_energy_r4`, `hardware_context`), what each contains
+  `gpu_energy`, `gpu_energy_r3`, `gpu_energy_r4`, `gpu_energy_r5`, `hardware_context`), what each contains
   (including raw per-window T4 NVML records and the Round-3/Round-4 capability/clock/
   throttle/PCIe fields), the missing raw traces of the legacy accelerator
   sweeps, and the threshold-sensitivity / R_B-bootstrap summaries. Archive
@@ -150,7 +170,7 @@ measured.
 - AI use disclosed in Methods (“Use of AI tools and data provenance”); AI
   tools are not authors; the author is accountable.
 - No reporting summary required for this research type.
-- No Extended Data used; SI is a standalone combined PDF (19 pp.).
+- No Extended Data used; SI is a standalone combined PDF (23 pp.).
 
 ## Journal-specific items for the corresponding author
 
@@ -161,7 +181,7 @@ measured.
    answer text is in `CODE_SOFTWARE_CHECKLIST_GUIDE.md` and the readiness
    summary in `NE_SUBMISSION_CHECKLIST.md`.
 3. **Version of record:** commit the exact version and tag it
-   `ne-review-2026-12-24-r4`; deposit that tag in a persistent repository and add
+   `ne-review-2026-12-24-r5`; deposit that tag in a persistent repository and add
    the DOI to Data/Code availability before acceptance.
 4. **Portal history disclosure:** the portal will ask whether the manuscript
    was discussed with NE editors or submitted elsewhere; disclose

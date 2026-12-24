@@ -86,6 +86,11 @@ the lettering leaves that range.
   large_model, dvfs, links, map) — macros and Supplementary Tables 9–15 for the
   Round-4 interconnect, second-package, precision, OPT-1.3B prefill/decode, board
   DVFS and analytical design-map analysis (`code/experiments/analyze_gpu_energy_r4.py`).
+- `generated_gpu_energy_r5.tex` and the seven
+  `generated_gpu_energy_r5_*_table.tex` files (cpu, scale, gap, batch, kv,
+  crossover, boundary) — macros and Supplementary Tables 16–22 for the Round-5
+  host-CPU, OPT-2.7B/6.7B-class, gap-fill, batch/KV, idle-power crossover and
+  energy-versus-bandwidth boundary analysis (`code/experiments/analyze_gpu_energy_r5.py`).
 - `generated_*.tex` — numerical macros and table bodies exported from the
   committed records (never hand-edited).
 - `check_submission.py` — Nature Electronics rule and structure audit

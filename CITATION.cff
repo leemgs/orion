@@ -9,7 +9,9 @@ abstract: >-
   disk-decoding experiment, accelerator summaries, board-level GPU NVML energy
   telemetry on a Tesla T4 (Round-2 two-session probe, Round-3 decomposition,
   multi-board and OPT-350M checkpoint grid, and Round-4 interconnect,
-  second-package, precision, OPT-1.3B prefill/decode and board DVFS grid) and
+  second-package, precision, OPT-1.3B prefill/decode and board DVFS grid, and
+  Round-5 host-CPU, OPT-2.7B/OPT-6.7B-class, batch/KV-cache and idle-power
+  blocks) and
   the analytical hardware-context constants with their sources.
 authors:
   - family-names: Lim
@@ -19,7 +21,7 @@ authors:
 repository-code: "https://github.com/leemgs/orion"
 url: "https://github.com/leemgs/orion"
 license: MIT
-version: "ne-review-2026-12-24-r4+"
+version: "ne-review-2026-12-24-r5+"
 date-released: "2026-12-24"
 keywords:
   - memory hierarchy

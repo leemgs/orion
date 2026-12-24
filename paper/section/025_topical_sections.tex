@@ -74,9 +74,8 @@ $\max(T_{\mathrm{comp}},D/B_{\mathrm{peak}})$,
 Equation~\eqref{eq:lower_bound_regime} adds an explicit residency floor
 $\rho D_{\mathrm{nr}}$ and uses sustained rather than peak bandwidth, so a
 capacity-limited operating point cannot be hidden by arithmetic intensity alone.
-Synchronisation and contention can only increase observed time, so the bound
-is not a performance predictor, and the residual above it cannot be assigned to
-one latency component without event-level measurements.
+Synchronisation and contention only increase observed time, so the bound is
+not a performance predictor.
 
 Two normalized consequences make the formulation useful beyond relabelling a
 roofline plot. Under the aggregate-capacity approximation, no placement policy
@@ -150,9 +149,7 @@ bandwidth ridge points of the H100 SXM and H200 SXM (\HwRidgeHOne{} and
 \HwEnergyComputeLowJ--\HwEnergyComputeHighJ~J for 140~GFLOP of 32-bit
 arithmetic: a factor of \HwRatioHbmTwoMin--\HwRatioHbmTwoMax{} for HBM2 and
 \HwRatioDramMin--\HwRatioDramMax{} for off-chip DRAM
-(Fig.~\ref{fig:hardware_context}b). These are
-datasheet-level analytical values, not measurements; the T4 sessions below add
-measured board-level energies and compare them with this floor.
+(Fig.~\ref{fig:hardware_context}b). These are analytical values, not measurements.
 
 \begin{table}[t]
 \centering
@@ -195,9 +192,8 @@ measured here.}
 We evaluated working-set sensitivity on an Intel Xeon Platinum 8370C processor
 in a virtualised Linux environment, using a randomised pointer chain over
 working sets from 0.5 to 256~MiB with seven trials per point (Methods). Linux
-sysfs reported a 48~MiB last-level cache, which we used as
-$C_{\mathrm{fast}}$; the usable share on this shared virtual host was not
-measured, so the processor $R_C$ values are upper bounds. Mean dependent-load time was
+sysfs reported a 48~MiB last-level cache, used as $C_{\mathrm{fast}}$; the
+usable share was not measured, so processor $R_C$ values are upper bounds. Mean dependent-load time was
 $\CpuSmallMean\pm\CpuSmallSd$~ns at 0.5~MiB ($R_C=96$),
 $\CpuLlcMean\pm\CpuLlcSd$~ns at 48~MiB ($R_C=1$),
 $\CpuBoundaryMean\pm\CpuBoundarySd$~ns at 96~MiB ($R_C=0.5$), and
@@ -222,8 +218,8 @@ $R_B$ varied by construction.
 capacity-limited region ($R_C<\theta_C$) exceeded that at full residency
 ($R_C\geq1$), by \AccelCapRatioMin--\AccelCapRatioMax$\times$
 (Table~\ref{tab:accel}). At each of the \AccelCapPointWords{} capacity-limited points it exceeded the
-fully resident run by \AccelPointRatioMin--\AccelPointRatioMax$\times$ depending
-on device and point (Supplementary Table~3). Because that resident run is flagged
+fully resident run by \AccelPointRatioMin--\AccelPointRatioMax$\times$
+(Supplementary Table~3). Because that resident run is flagged
 below as a timing artifact on the two faster devices, the comparison against the
 fastest measured point ($R_C=0.92$) gives
 \AccelFastRatioMin--\AccelFastRatioMax$\times$ (Table~\ref{tab:accel}).
@@ -264,8 +260,8 @@ checkpoint.} A preregistered Round-3 session reproduced the synthetic grid
 counter with trapezoidal power integration (\GpuRThreeTrapzMedianPct\%) and
 with NVML PCIe RX throughput ($r=\GpuRThreePcieCorr$), and streamed two boards
 concurrently at \GpuRThreeConcFiveOneTwoPj~pJ/bit against
-\GpuRThreeSingleFiveOneTwoPj~pJ/bit alone; P100 was retired for T4$\times$2 and
-host RAPL was absent (Methods). A 24-layer OPT-350M forward gave resident
+\GpuRThreeSingleFiveOneTwoPj~pJ/bit alone; P100 was retired; host RAPL was
+absent (Methods). A 24-layer OPT-350M forward gave resident
 \GpuRThreeRealResidentMs~ms and \GpuRThreeRealResidentJ~J against
 \GpuRThreeRealRcZeroSyncMs~ms and \GpuRThreeRealRcZeroSyncJ~J for synchronous
 pinned offloading and \GpuRThreeRealRcZeroOvlMs~ms for overlap, with logits
@@ -279,41 +275,58 @@ Table~7). Residency direction held for pageable
 gain, and SM clocks spanned \GpuRThreeClockMin--\GpuRThreeClockMax~MHz.
 
 \emph{Interconnect, weight width and workload phase move the same coordinates.}
-A fourth preregistered session measured the levers behind $R_C$,
-$R_B$ and $e_{\mathrm{bit}}$ (Methods; Supplementary Tables~9--15). A
-GPU0$\to$GPU1 copy ran at \GpuRFourPeerBw~GB~s$^{-1}$ and \GpuRFourPeerPj~pJ/bit
-gross against \GpuRFourHTwoDPinnedBw~GB~s$^{-1}$ for a pinned host-to-device
-copy. With half of OPT-350M's layers on a second board, only the boundary
-activation crossed (\GpuRFourTrafficRatio$\times$ fewer bytes
-than host-staged weights): step latency was \GpuRFourDualVsHostTime$\times$ that
-of synchronous pinned host staging and \GpuRFourDualVsResidentTime$\times$ that
-of one board, at \GpuRFourDualVsResidentEnergy$\times$ the one-board and
-\GpuRFourDualVsHostEnergy$\times$ the host-staged step energy, so the
-predicted energy saving did not appear. Storing weights in fp16 halved decoder
-bytes (\GpuRFourPrecFpThreeTwoMB{} to \GpuRFourPrecFpOneSixMB~MB), raised
-residency at a fixed 512~MiB budget from \GpuRFourPrecFpThreeTwoRcEff{} to
-\GpuRFourPrecFpOneSixRcEff{} and moved offloaded $R_B$ from
-\GpuRFourPrecRbFpThreeTwo{} to \GpuRFourPrecRbFpOneSix, with maximum logit
-deviation \GpuRFourPrecFpOneSixMaxDiff{} at \GpuRFourPrecFpOneSixMs~ms per
-step against \GpuRFourPrecFpThreeTwoMs~ms; bf16 and weight-only int8 raised
-residency further (\GpuRFourPrecBfOneSixRcEff{}, \GpuRFourPrecIntEightRcEff)
-but ran slower on this T4. On a released OPT-1.3B checkpoint, resident decode
-cost \GpuRFourLargeDecodeResidentTokMs~ms and \GpuRFourLargeDecodeResidentTokJ~J
-per token against \GpuRFourLargePrefillResidentTokMs~ms and
-\GpuRFourLargePrefillResidentTokJ~J for prefill (\GpuRFourPhaseTimeRatio$\times$);
-offloaded decode sat at $R_B=\GpuRFourDecodeRbMin$--\GpuRFourDecodeRbMax, costing
-\GpuRFourDecodeOffRatioMin--\GpuRFourDecodeOffRatioMax$\times$ resident latency
-with overlap recovering \GpuRFourDecodeOverlapSpeedup$\times$; prefill offloading
-stayed within \GpuRFourPrefillSyncCapRatio$\times$. Board throttling was active
-in every window (mean SM clock
-\GpuRFourDvfsClockMin--\GpuRFourDvfsClockMax~MHz; energy per token varied
-\GpuRFourDvfsTokRatio$\times$); the power limit could not be changed.
-Combining measured links with datasheet constants, hiding a
-70-billion-parameter model's non-resident transfer on an 80~GB package needs
-\GpuRFourMapSeventyHOnePrefillBstar~GB~s$^{-1}$ in prefill but
-\GpuRFourMapSeventyHOneDecodeBstar~GB~s$^{-1}$ in decode, far above HBM3e:
-decode weight streaming cannot be hidden and residency is the only lever
+A fourth preregistered session measured the levers behind $R_C$, $R_B$ and
+$e_{\mathrm{bit}}$ (Methods; Supplementary Tables~9--15). A GPU0$\to$GPU1 copy
+ran at \GpuRFourPeerBw~GB~s$^{-1}$ and \GpuRFourPeerPj~pJ/bit gross against
+\GpuRFourHTwoDPinnedBw~GB~s$^{-1}$ for pinned host-to-device. With half of
+OPT-350M on a second board only the boundary activation crossed
+(\GpuRFourTrafficRatio$\times$ fewer bytes): step latency was
+\GpuRFourDualVsHostTime$\times$ host-staged and
+\GpuRFourDualVsResidentTime$\times$ one-board resident, but energy was
+\GpuRFourDualVsHostEnergy$\times$ and \GpuRFourDualVsResidentEnergy$\times$,
+so the predicted saving did not appear. fp16 halved decoder bytes
+(\GpuRFourPrecFpThreeTwoMB{} to \GpuRFourPrecFpOneSixMB~MB), raised fixed-budget
+residency (\GpuRFourPrecFpThreeTwoRcEff{} to \GpuRFourPrecFpOneSixRcEff) and
+moved offloaded $R_B$ from \GpuRFourPrecRbFpThreeTwo{} to
+\GpuRFourPrecRbFpOneSix; bf16 and int8 raised residency further but ran slower.
+On OPT-1.3B, resident decode cost \GpuRFourLargeDecodeResidentTokMs~ms and
+\GpuRFourLargeDecodeResidentTokJ~J per token against
+\GpuRFourLargePrefillResidentTokMs~ms (\GpuRFourPhaseTimeRatio$\times$);
+offloaded decode sat at $R_B=\GpuRFourDecodeRbMin$--\GpuRFourDecodeRbMax{},
+at \GpuRFourDecodeOffRatioMin--\GpuRFourDecodeOffRatioMax$\times$ resident;
+overlap recovered \GpuRFourDecodeOverlapSpeedup$\times$. Board throttling was
+active throughout (\GpuRFourDvfsClockMin--\GpuRFourDvfsClockMax~MHz,
+\GpuRFourDvfsTokRatio$\times$ energy per token). Combining measured links with
+datasheets, hiding a 70-billion-parameter model's 60~GB non-resident transfer
+on an 80~GB H100 needs \GpuRFourMapSeventyHOnePrefillBstar~GB~s$^{-1}$ in
+prefill but \GpuRFourMapSeventyHOneDecodeBstar~GB~s$^{-1}$ in decode
 (projection).
+
+\emph{A host processor, 6.7-billion-parameter checkpoints and the idle-power floor.}
+A fifth preregistered session added the host x86 processor as a second
+architecture and scaled the released checkpoints to 2.7 and 6.7 billion
+parameters (Methods; Supplementary Tables~16--22). Host DRAM copy ran at
+\GpuRFiveCpuDramBw~GB~s$^{-1}$ against \GpuRFiveCpuLThreeBw~GB~s$^{-1}$ at
+8~MiB; OPT-350M on the CPU took \GpuRFiveCpuPrefillMs~ms per prefill and
+\GpuRFiveCpuDecodeTokMs~ms per token at \GpuRFiveCpuDecodeBwFrac{} of the host
+DRAM rate, with CPU energy unmeasurable (no host RAPL; a TPU v5e-8 allocation
+never started). fp16 OPT-2.7B and OPT-6.7B ran resident prefill at
+\GpuRFiveSixSevenPrefillTokMs~ms and decode at \GpuRFiveSixSevenDecodeMs~ms
+(\GpuRFiveSixSevenDecodeTokJ~J) per token; with half the layers host-pinned at
+6.7B, $R_B=\GpuRFiveSixSevenOffRb$, and the Round-4 projection errs by
+\GpuRFiveSixSevenCompProjErr\% (compute) and
+\GpuRFiveSixSevenTransferProjErr\% (transfer), making its 70B thresholds upper
+bounds. Decode steps at $f\le0.25$ confirm the residency direction
+(\GpuRFiveGapDecCapRatio$\times$ resident) and the fp16 prefill point closes
+the first Round-4 gap. Batch $B=1\to8$ lifts $R_B$ from \GpuRFiveBatchRbOne{}
+to \GpuRFiveBatchRbEight, whereas KV growth to $S=2048$ left decode time
+unchanged (\GpuRFiveKvResRatio$\times$). With the measured idle floor of
+\GpuRFiveIdleW~W per board, the dual-package shard needs
+\GpuRFiveCrossSStar$\times$ speed-up against the measured
+\GpuRFiveCrossMeasSpeedup$\times$, and the law predicts its energy ratio
+within \GpuRFiveCrossPredErrPct\%; on-package HBM2 sits
+\GpuRFiveBoundHostRatioInc--\GpuRFiveBoundHostRatioGross$\times$ below the
+measured host path per bit.
 
 \begin{table}[t]
 \centering
@@ -351,15 +364,14 @@ tables are Supplementary Tables~9--15.}
 
 To test the predictions on a real released model, we
 decoded GPT-2 medium (355 million parameters, released weights)
-with its 24 transformer blocks either pinned in RAM or streamed from disk with
-direct input--output that bypasses the page cache (Methods). Batch size sets
+with its 24 transformer blocks either pinned in RAM or streamed from disk (Methods). Batch size sets
 $T_{\mathrm{comp}}$ and the number of pinned blocks sets $R_C$, giving
 \DtCells{} operating points with $R_C$ from \DtRCMin{} to \DtRCMax{} and $R_B$
 from \DtRBMin{} to \DtRBMax{}. At each point we compared synchronous streaming
 with double-buffered overlap in two independent sessions of \DtRunsPerCell{} runs. The predictions
 $T_{\mathrm{sync}}=T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ and
-$T_{\mathrm{overlap}}=\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$, and the
-criteria, were fixed before any policy latency was measured.
+$T_{\mathrm{overlap}}=\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$, were fixed
+before any policy latency was measured.
 
 The residency prediction was met and the additive cost was accurate. Latency fell
 strictly as more blocks were pinned in \DtOneEOneMono{} of \DtOneEOneTotal{}
@@ -381,9 +393,7 @@ reproducible: at one batch size overlap was slower than synchronous streaming in
 the first session (speed-up \DtFlipSOneMin--\DtFlipSOneMax) and faster in the
 second (\DtFlipSTwoMin--\DtFlipSTwoMax), while the sustained read bandwidth of the
 shared virtual machine ranged from \DtBandwidthMinGBs{} to \DtBandwidthMaxGBs~GB~s$^{-1}$.
-The additive prediction for synchronous streaming was accurate to \DtOneEThreeSync\% and
-\DtTwoEThreeSync\%, so the services behaved as specified; what failed was the
-assumption that double buffering attains the ideal maximum. A cell-level bootstrap places
+What failed was the assumption that double buffering attains the ideal maximum. A cell-level bootstrap places
 unity inside the 95\% interval of the cell-mean $R_B$ for \RbUncCrossOne{} of
 \RbUncCells{} cells in session 1 and
 \RbUncCrossTwo{} of \RbUncCells{} in session 2, leaving \RbUncStableOne{} and

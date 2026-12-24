@@ -1,0 +1,543 @@
+{
+  "session": "r5_t4",
+  "started_utc": "2026-12-24T03:39:03Z",
+  "script": "gpu_energy_r5_probe.py",
+  "script_sha256": "178156ac5f51405fc6598bc60ead2f4051619e6ea5ef50f3fe9cf2ad7cf7ee71",
+  "protocol": "paper/submission/gpu_energy_r5_protocol.md",
+  "smoke_test": false,
+  "seed": 20261224,
+  "device_index": 0,
+  "device_name": "Tesla T4",
+  "nvml_driver_version": "580.178.04",
+  "nvml_version": "13.580.178.04",
+  "memory_total_bytes": 16106127360,
+  "l2_cache_size_bytes": 4194304,
+  "multi_processor_count": 40,
+  "power_limit_w": 70.0,
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "gpu_count": 2,
+  "rapl": {
+    "available": false,
+    "domains": [],
+    "error": "no intel-rapl energy_uj domains under /sys/class/powercap (paths: [])"
+  },
+  "host_rapl_paths": [],
+  "cpu": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "logical_cpus": 4,
+    "avx2": true,
+    "meminfo_MemTotal": "32869160 kB",
+    "meminfo_MemFree": "25516684 kB",
+    "meminfo_MemAvailable": "30994672 kB",
+    "meminfo_Buffers": "1018072 kB",
+    "meminfo_Cached": "4471948 kB",
+    "cache_index0_size": "32K",
+    "cache_index1_size": "32K",
+    "cache_index2_size": "1024K",
+    "cache_index3_size": "39424K",
+    "disk_free_gb": 20.9,
+    "disk_total_gb": 21.0
+  },
+  "capability": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      }
+    ],
+    "peer_access_0_to_1": true,
+    "peer_access_1_to_0": true,
+    "pynvml": "unknown",
+    "libraries": {
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "huggingface_hub": "1.33.0",
+      "bitsandbytes": "MISSING: ModuleNotFoundError",
+      "numpy": "2.1.3",
+      "scipy": "1.16.3"
+    },
+    "huggingface_http_status": 200,
+    "nvidia_smi_attempts": [
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "40"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 40.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "50"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 50.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "60"
+        ],
+        "returncode": 4,
+        "stdout": "Failed to set power management limit for GPU 00000000:00:04.0: Insufficient Permissions\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "--lock-gpu-clocks=100,1590"
+        ],
+        "returncode": 4,
+        "stdout": "The current user does not have permission to change clocks for GPU 00000000:00:04.0.\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-q",
+          "-d",
+          "POWER,CLOCK"
+        ],
+        "returncode": 0,
+        "stdout": "                    : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+        "stderr": ""
+      }
+    ],
+    "power_limit_mw_before": 70000,
+    "nvml_set_power_limit_40w": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_nvml_attempt": 70000,
+    "power_limit_restore_attempt": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_restore": 70000
+  },
+  "grid": {
+    "y1_sizes_mib": [
+      1,
+      8,
+      64,
+      512
+    ],
+    "y1_seq": 512,
+    "y1_decode_steps": 32,
+    "y1_model_id": "facebook/opt-350m",
+    "y1_thread_settings": [
+      "1",
+      "default"
+    ],
+    "y2_models": [
+      {
+        "tag": "opt2p7b",
+        "model_ids": [
+          "facebook/opt-2.7b",
+          "gpt2-xl"
+        ],
+        "seed_off": 21,
+        "seq": 512,
+        "decode_min_steps": 16,
+        "decode_max_steps": 128,
+        "decode_target_s": 2.0
+      },
+      {
+        "tag": "opt6p7b",
+        "model_ids": [
+          "facebook/opt-6.7b",
+          "Qwen/Qwen2.5-7B",
+          "Qwen/Qwen2.5-3B"
+        ],
+        "seed_off": 22,
+        "seq": 512,
+        "decode_min_steps": 16,
+        "decode_max_steps": 128,
+        "decode_target_s": 2.0
+      }
+    ],
+    "y2_frac": 0.5,
+    "y2_windows": 10,
+    "y3_model_id": "facebook/opt-1.3b",
+    "y3_seq": 512,
+    "y3_decode_min_steps": 16,
+    "y3_decode_max_steps": 128,
+    "y3_decode_target_s": 2.0,
+    "y3_decode_points": [
+      {
+        "policy": "resident",
+        "frac": 1.0
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.0
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.25
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.5
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.75
+      },
+      {
+        "policy": "overlap_pinned",
+        "frac": 0.25
+      },
+      {
+        "policy": "overlap_pinned",
+        "frac": 0.5
+      }
+    ],
+    "y4_model_id": "facebook/opt-350m",
+    "y4_seq": 512,
+    "y4_batches": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "y4_policies": [
+      "resident",
+      "sync_pinned",
+      "overlap_pinned"
+    ],
+    "y4_kv_seqlens": [
+      128,
+      512,
+      1024,
+      2048
+    ],
+    "y4_kv_decode_min_steps": 16,
+    "y4_kv_decode_max_steps": 128,
+    "y4_kv_decode_target_s": 2.0,
+    "y4_kv_policies": [
+      "resident",
+      "sync_pinned"
+    ],
+    "y4_idle_blocks": 3,
+    "y4_idle_block_s": 10.0,
+    "windows": 10,
+    "warmup_steps": 3,
+    "target_window_s": 1.0,
+    "power_sample_s": 0.05
+  },
+  "y1": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "logical_cpus": 4,
+    "avx2": true,
+    "meminfo_MemTotal": "32869160 kB",
+    "meminfo_MemFree": "25444060 kB",
+    "meminfo_MemAvailable": "30929552 kB",
+    "meminfo_Buffers": "1018184 kB",
+    "meminfo_Cached": "4489188 kB",
+    "cache_index0_size": "32K",
+    "cache_index1_size": "32K",
+    "cache_index2_size": "1024K",
+    "cache_index3_size": "39424K",
+    "disk_free_gb": 20.9,
+    "disk_total_gb": 21.0,
+    "torch_num_threads_default": 2,
+    "torch_num_interop_threads": 2,
+    "host_rapl_paths": [],
+    "host_rapl_present": false,
+    "cpu_energy_measurable": false,
+    "model_id": "facebook/opt-350m",
+    "n_params": 331196416,
+    "decoder_param_bytes": 1209237504,
+    "n_layers": 24,
+    "hidden_size": 1024
+  },
+  "y2": {
+    "opt2p7b": {
+      "tag": "opt2p7b",
+      "requested": [
+        "facebook/opt-2.7b",
+        "gpt2-xl"
+      ],
+      "device_map": {
+        "": "cuda:0"
+      },
+      "revision_sha": "905a4b602cda5c501f1b3a2650a4152680238254",
+      "loaded": true,
+      "model_id": "facebook/opt-2.7b",
+      "load_kwargs": [
+        "dtype",
+        "low_cpu_mem_usage"
+      ],
+      "param_dtype": "torch.float16",
+      "n_layers": 32,
+      "hidden_size": 2560,
+      "vocab_size": 50272,
+      "n_params": 2651596800,
+      "n_heads": 32,
+      "n_kv_heads": 32,
+      "head_dim": 80,
+      "placement": "single_board",
+      "bytes_per_layer": 157352960,
+      "decoder_param_bytes": 5035294720,
+      "seq_len": 512,
+      "decode_max_steps": 128,
+      "decode_min_steps": 16,
+      "decode_target_s": 2.0,
+      "n_resident_layers": 16,
+      "n_offloaded_layers": 16,
+      "decode_token_ids_head": [
+        11,
+        5,
+        78,
+        86,
+        4,
+        50118,
+        50118,
+        50118
+      ],
+      "peak_allocated_bytes_after_ref": 5338788352
+    },
+    "opt6p7b": {
+      "tag": "opt6p7b",
+      "requested": [
+        "facebook/opt-6.7b",
+        "Qwen/Qwen2.5-7B",
+        "Qwen/Qwen2.5-3B"
+      ],
+      "device_map": {
+        "": "cuda:0"
+      },
+      "revision_sha": "a45aa65bbeb77c1558bc99bedc6779195462dab0",
+      "loaded": true,
+      "model_id": "facebook/opt-6.7b",
+      "load_kwargs": [
+        "dtype",
+        "low_cpu_mem_usage"
+      ],
+      "param_dtype": "torch.float16",
+      "n_layers": 32,
+      "hidden_size": 4096,
+      "vocab_size": 50272,
+      "n_params": 6658473984,
+      "n_heads": 32,
+      "n_kv_heads": 32,
+      "head_dim": 128,
+      "placement": "single_board",
+      "bytes_per_layer": 402759680,
+      "decoder_param_bytes": 12888309760,
+      "seq_len": 512,
+      "decode_max_steps": 128,
+      "decode_min_steps": 16,
+      "decode_target_s": 2.0,
+      "n_resident_layers": 16,
+      "n_offloaded_layers": 16,
+      "decode_token_ids_head": [
+        620,
+        4,
+        50118,
+        50118,
+        50118,
+        50118,
+        50118,
+        50118
+      ],
+      "peak_allocated_bytes_after_ref": 13352542720
+    }
+  },
+  "y3": {
+    "fp16": {
+      "requested": [
+        "facebook/opt-1.3b",
+        "gpt2-large"
+      ],
+      "device_map": {
+        "": "cuda:0"
+      },
+      "revision_sha": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+      "loaded": true,
+      "model_id": "facebook/opt-1.3b",
+      "load_kwargs": [
+        "dtype",
+        "low_cpu_mem_usage"
+      ],
+      "param_dtype": "torch.float16",
+      "n_layers": 24,
+      "hidden_size": 2048,
+      "vocab_size": 50272,
+      "n_params": 1315758080,
+      "n_heads": 32,
+      "n_kv_heads": 32,
+      "head_dim": 64
+    },
+    "fp32": {
+      "requested": [
+        "facebook/opt-1.3b",
+        "gpt2-large"
+      ],
+      "revision_sha": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+      "load_errors": {},
+      "loaded": true,
+      "model_id": "facebook/opt-1.3b",
+      "checkpoint_dtype_before_float": "torch.float16",
+      "checkpoint_dtype_after_float": "torch.float32",
+      "n_layers": 24,
+      "hidden_size": 2048,
+      "vocab_size": 50272,
+      "n_params": 1315758080
+    }
+  },
+  "y4": {
+    "idle_blocks": [
+      {
+        "device_index": 0,
+        "block": 0,
+        "seconds": 10.00038126100003,
+        "power_mean_w": 34.09667816091954,
+        "energy_counter_rate_w": 34.16909726558064
+      },
+      {
+        "device_index": 1,
+        "block": 0,
+        "seconds": 10.000290939999786,
+        "power_mean_w": 30.076183908045977,
+        "energy_counter_rate_w": 30.135923225450323
+      },
+      {
+        "device_index": 0,
+        "block": 1,
+        "seconds": 10.000350081000079,
+        "power_mean_w": 34.32105747126437,
+        "energy_counter_rate_w": 34.41169531192908
+      },
+      {
+        "device_index": 1,
+        "block": 1,
+        "seconds": 10.000283772000103,
+        "power_mean_w": 30.485581395348838,
+        "energy_counter_rate_w": 30.575032366191227
+      },
+      {
+        "device_index": 0,
+        "block": 2,
+        "seconds": 10.000355121999974,
+        "power_mean_w": 34.55233333333333,
+        "energy_counter_rate_w": 34.64136980874717
+      },
+      {
+        "device_index": 1,
+        "block": 2,
+        "seconds": 10.000295249000146,
+        "power_mean_w": 30.76150574712644,
+        "energy_counter_rate_w": 30.824489910017405
+      }
+    ],
+    "idle_settle_s": 20.0,
+    "model": {
+      "requested": [
+        "facebook/opt-350m",
+        "gpt2-medium"
+      ],
+      "revision_sha": "08ab08cc4b72ff5593870b5d527cf4230323703c",
+      "load_errors": {},
+      "loaded": true,
+      "model_id": "facebook/opt-350m",
+      "checkpoint_dtype_before_float": "torch.float16",
+      "checkpoint_dtype_after_float": "torch.float32",
+      "n_layers": 24,
+      "hidden_size": 1024,
+      "vocab_size": 50272,
+      "n_params": 331196416
+    }
+  },
+  "idle_baseline": [
+    {
+      "where": "before",
+      "device_index": 0,
+      "seconds": 3.0004710899999623,
+      "power_mean_w": 29.871653846153848,
+      "power_min_w": 29.61,
+      "power_max_w": 30.384,
+      "power_samples_n": 26,
+      "energy_counter_j": 89.832,
+      "energy_counter_rate_w": 29.9392986319362,
+      "pcie_rx_mean_kbs": 297.65384615384613,
+      "pcie_tx_mean_kbs": 491.5769230769231
+    },
+    {
+      "where": "before",
+      "device_index": 1,
+      "seconds": 3.0005320289999986,
+      "power_mean_w": 29.12976923076923,
+      "power_min_w": 28.902,
+      "power_max_w": 29.791,
+      "power_samples_n": 26,
+      "energy_counter_j": 87.704,
+      "energy_counter_rate_w": 29.229483022459025,
+      "pcie_rx_mean_kbs": 295.7692307692308,
+      "pcie_tx_mean_kbs": 493.46153846153845
+    },
+    {
+      "where": "after",
+      "device_index": 0,
+      "seconds": 3.000506917000166,
+      "power_mean_w": 41.19088888888889,
+      "power_min_w": 34.218,
+      "power_max_w": 48.659,
+      "power_samples_n": 27,
+      "energy_counter_j": 121.624,
+      "energy_counter_rate_w": 40.53448412696769,
+      "pcie_rx_mean_kbs": 290.4074074074074,
+      "pcie_tx_mean_kbs": 514.8518518518518
+    },
+    {
+      "where": "after",
+      "device_index": 1,
+      "seconds": 3.000365709000107,
+      "power_mean_w": 29.108076923076922,
+      "power_min_w": 28.918,
+      "power_max_w": 29.692,
+      "power_samples_n": 26,
+      "energy_counter_j": 87.591,
+      "energy_counter_rate_w": 29.19344123193246,
+      "pcie_rx_mean_kbs": 301.4230769230769,
+      "pcie_tx_mean_kbs": 489.7307692307692
+    }
+  ],
+  "finished_utc": "2026-12-24T04:15:25Z",
+  "n_records": 516,
+  "records_by_experiment": {
+    "cpu_mem_bw": 80,
+    "cpu_infer": 30,
+    "scale_prefill": 60,
+    "scale_decode": 60,
+    "gap_fp16_prefill": 10,
+    "gap_decode": 70,
+    "idle_power": 6,
+    "batch_sweep": 120,
+    "kv_sweep": 80
+  }
+}

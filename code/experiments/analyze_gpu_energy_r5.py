@@ -179,6 +179,9 @@ def analyze_cpu(recs: list[dict], info: dict) -> dict:
     if dec_def:
         checks["decode_token_ms_default"] = _mean(dec_def["t_token_ms"])
         checks["decode_achieved_bw_gbs"] = _mean(dec_def["achieved_weight_bw_gbs"])
+        if dram:
+            checks["decode_dram_fraction"] = (
+                _mean(dec_def["achieved_weight_bw_gbs"]) / _mean(dram["bandwidth_gbs"]))
     info_out = {
         "cpu_model": (info.get("cpu") or {}).get("cpu_model"),
         "logical_cpus": (info.get("cpu") or {}).get("logical_cpus"),
@@ -524,7 +527,8 @@ def analyze_crossover(r5_idle: dict, r4_recs: list[dict], r4_info: dict) -> dict
 
 
 def analyze_boundary(r4_summary: dict, r2_summary: dict, r5_cpu: dict,
-                     r4_recs: list[dict], tiers: dict) -> dict:
+                     r4_recs: list[dict], tiers: dict,
+                     compute_err_pct: float | None = None) -> dict:
     """Energy-versus-bandwidth-density boundary: measured + literature rows."""
     rows = []
     # measured GPU links from the Round-4 summary (X1, 512 MiB)
@@ -637,6 +641,26 @@ def analyze_boundary(r4_summary: dict, r2_summary: dict, r5_cpu: dict,
         if inc:
             checks["Y5_H1_host_vs_hbm2"]["host_time_14gb_ms"] = (
                 WEIGHT_PASS_BYTES / (((h2d.get("bandwidth_gbs") or 0)) * 1e9) * 1e3)
+    # measured-efficiency correction of the X6 70B thresholds: the datasheet
+    # compute term 2N/F is scaled by the measured compute-time ratio at the
+    # 6.7B checkpoint (1 + proj_err/100); clearly a corrected projection
+    if compute_err_pct is not None:
+        factor = 1.0 + compute_err_pct / 100.0
+        if factor > 0:
+            dm = (r4_summary.get("design_map") or {}).get("rows", [])
+            r70p = next((x for x in dm if x.get("model_b") == 70.0
+                         and x.get("capacity") == "H100 80 GB"
+                         and x.get("phase") == "prefill-512"), None)
+            r70d = next((x for x in dm if x.get("model_b") == 70.0
+                         and x.get("capacity") == "H100 80 GB"
+                         and x.get("phase") == "decode-1"), None)
+            corr = {"compute_ratio_measured_over_projected": factor,
+                    "basis": "measured 6.7B compute-time projection error"}
+            if r70p and r70p.get("b_star_gbs"):
+                corr["seventy_h100_prefill_bstar_corr_gbs"] = r70p["b_star_gbs"] * factor
+            if r70d and r70d.get("b_star_gbs"):
+                corr["seventy_h100_decode_bstar_corr_gbs"] = r70d["b_star_gbs"] * factor
+            checks["X6_compute_correction"] = corr
     return {"rows": rows, "checks": checks}
 
 
@@ -688,7 +712,13 @@ def analyze(recs: list[dict], info: dict, r4_recs: list[dict] | None = None,
     batch = analyze_batch(recs)
     kv = analyze_kv(recs)
     cross = analyze_crossover(idle, r4_recs, r4_info)
-    boundary = analyze_boundary(r4_summary, r2_summary, cpu, r4_recs, tiers)
+    compute_err = None
+    for tag in scale["checks"].get("tags", []):
+        t = scale["checks"][tag]
+        if t.get("proj_t_comp_err_pct") is not None:
+            compute_err = t["proj_t_comp_err_pct"]
+    boundary = analyze_boundary(r4_summary, r2_summary, cpu, r4_recs, tiers,
+                                compute_err_pct=compute_err)
     return {
         "provenance": {
             "session": R5_SESSIONS[0],
@@ -766,6 +796,9 @@ def latex_macros(summary: dict) -> str:
     h1 = cchk.get("H1_cpu_stream_bound")
     if h1 and h1.get("fraction_of_dram") is not None:
         put("GpuRFiveCpuBwFrac", _fmt(h1["fraction_of_dram"], 2))
+    put("GpuRFiveCpuDecodeBwFrac", _fmt(cchk.get("decode_dram_fraction"), 2))
+    if dec:
+        put("GpuRFiveCpuDecodeAchievedBw", _fmt(_mean(dec["achieved_weight_bw_gbs"]), 1))
     put("GpuRFiveCpuThreads", str(cpu["info"].get("logical_cpus") or "---"))
     put("GpuRFiveCpuEnergyMeasurable", "yes" if cpu["info"].get("cpu_energy_measurable") else "no")
     if cpu["info"].get("l3_cache_size"):
@@ -851,6 +884,11 @@ def latex_macros(summary: dict) -> str:
         put("GpuRFiveBoundHostGrossJ", _fmt(b.get("host_14gb_gross_j"), 0))
         put("GpuRFiveBoundHbmMs", _fmt(b.get("hbm3e_time_14gb_ms"), 1))
         put("GpuRFiveBoundHostMs", _fmt(b.get("host_time_14gb_ms"), 0))
+    cc = summary["boundary"]["checks"].get("X6_compute_correction")
+    if cc:
+        put("GpuRFiveMapCorrectFactor", _fmt(cc.get("compute_ratio_measured_over_projected"), 2))
+        put("GpuRFiveMapSeventyPrefillBstarCorr", _fmt(cc.get("seventy_h100_prefill_bstar_corr_gbs"), 0))
+        put("GpuRFiveMapSeventyDecodeBstarCorr", _fmt(cc.get("seventy_h100_decode_bstar_corr_gbs"), 0))
 
     for k in sorted(macros):
         lines.append(f"\\newcommand{{\\{k}}}{{{macros[k]}}}")
@@ -905,7 +943,7 @@ def table_scale(summary: dict) -> str:
         if r["phase"] == "decode" and r["policy"] == "overlap_pinned":
             pass
         lines.append(
-            f"{r['model_id']} & {r['phase']} & {r['policy']} & "
+            f"{r['model_id']} & {r['phase']} & {r['policy'].replace('_', chr(92) + '_')} & "
             f"{_fmt(r['r_c'], 2)} & {_fmt(_mean(r['r_b']), 2)} & "
             f"{_fmt(_mean(r['t_step_ms']), 1)} & "
             f"{_fmt(_mean(r['energy_per_token_j']), 3)} & "
@@ -931,7 +969,7 @@ def table_gap(summary: dict) -> str:
             f"{_fmt(_mean(fp16['energy_per_token_j']), 3)} \\\\")
     for r in gap["decode"]:
         lines.append(
-            f"OPT-1.3B fp32 decode {r['policy']} & {_fmt(r['planned_f'], 2)} & "
+            f"OPT-1.3B fp32 decode {r['policy'].replace('_', chr(92) + '_')} & {_fmt(r['planned_f'], 2)} & "
             f"{_fmt(r['r_c'], 2)} & {_fmt(_mean(r['r_b']), 2)} & "
             f"{_fmt(_mean(r['t_step_ms']), 1)} & "
             f"{_fmt(_mean(r['energy_per_token_j']), 3)} \\\\")
@@ -949,7 +987,7 @@ def table_batch(summary: dict) -> str:
     ]
     for r in summary["batch"]["rows"]:
         lines.append(
-            f"{r['batch']} & {r['policy']} & {_fmt(r['r_c'], 2)} & "
+            f"{r['batch']} & {r['policy'].replace('_', chr(92) + '_')} & {_fmt(r['r_c'], 2)} & "
             f"{_fmt(_mean(r['r_b']), 2)} & {_fmt((_mean(r['t_comp_iso_s']) or 0) * 1e3, 1)} & "
             f"{_fmt(_mean(r['t_step_ms']), 1)} & "
             f"{_fmt(_mean(r['energy_per_token_j']), 4)} \\\\")
@@ -968,7 +1006,7 @@ def table_kv(summary: dict) -> str:
     for r in summary["kv"]["rows"]:
         kvmb = (r["kv_bytes_per_step"] or 0) / 1e6
         lines.append(
-            f"{r['prompt_len']} & {r['policy']} & {kvmb:.1f} & "
+            f"{r['prompt_len']} & {r['policy'].replace('_', chr(92) + '_')} & {kvmb:.1f} & "
             f"{_fmt(_mean(r['r_b']), 2)} & {_fmt(_mean(r['t_step_ms']), 1)} & "
             f"{_fmt(_mean(r['energy_per_token_j']), 4)} & "
             f"{_fmt(_mean(r['logit_max_abs_diff']), 3)} \\\\")
@@ -1001,11 +1039,47 @@ def table_crossover(summary: dict) -> str:
 
 
 def table_boundary(summary: dict) -> str:
+    short_cls = {
+        "on-board GDDR6": "GDDR6 (board)",
+        "board-to-board PCIe": "PCIe board-board",
+        "host PCIe": "PCIe host",
+        "on-chip L2 (T4)": "L2 (T4)",
+        "host DRAM (x86 CPU)": "Host DRAM",
+        "on-die SRAM (literature)": "On-die SRAM",
+        "on-package HBM2 (literature)": "HBM2 (on-pkg)",
+        "off-chip DRAM I/O (literature)": "DRAM I/O",
+        "on-package HBM3": "HBM3 (on-pkg)",
+        "on-package HBM3e": "HBM3e (on-pkg)",
+        "package-to-package NVLink": "NVLink",
+        "host/slot PCIe": "PCIe slot",
+        "edge LPDDR5": "LPDDR5",
+    }
+    short_link = {
+        "GPU DRAM (device-to-device copy, same board)": "D2D same board",
+        "GPU0->GPU1 over PCIe (board-to-board copy)": "GPU0$\\to$GPU1",
+        "Host pinned -> GPU (PCIe copy)": "Host pinned$\\to$GPU",
+        "GPU -> host pinned (PCIe copy)": "GPU$\\to$host pinned",
+        "GPU L2-resident stream (4 MiB)": "4 MiB stream",
+        "GPU DRAM stream (512 MiB)": "512 MiB stream",
+        "Host DRAM copy (512 MiB, numpy)": "512 MiB copy",
+        "SRAM read, 0.16-1.6 pJ/bit (Horowitz 2014)": "Horowitz 2014",
+        "HBM2 access, 3.9 pJ/bit (O'Connor 2017)": "O'Connor 2017",
+        "DRAM I/O, 10-20 pJ/bit (Horowitz 2014)": "Horowitz 2014",
+    }
+    short_ds = {
+        "HBM3 (H100 SXM, 80 GB)": "H100 HBM3 80 GB",
+        "HBM3e (H200 SXM, 141 GB)": "H200 HBM3e 141 GB",
+        "HBM3 (MI300X, 192 GB)": "MI300X HBM3 192 GB",
+        "NVLink 4 (H100, per GPU)": "NVLink 4 (H100)",
+        "PCIe Gen5 x16 (unidirectional)": "PCIe Gen5 x16",
+        "PCIe Gen4 x16 (unidirectional)": "PCIe Gen4 x16",
+        "LPDDR5 (Jetson AGX Orin 64 GB)": "Jetson Orin 64 GB",
+    }
     lines = [
         "% Generated by code/experiments/analyze_gpu_energy_r5.py; do not edit.",
-        "\\begin{tabular}{llrrrrl}",
+        "\\begin{tabular}{@{}lrrrrl@{}}",
         "\\toprule",
-        "Class & Link / memory & BW (GB/s) & pJ/bit & $t_{14\\mathrm{GB}}$ (ms) & $E_{14\\mathrm{GB}}$ (J) & Basis \\\\",
+        "Tier / link & BW (GB/s) & pJ/bit & $t_{14}$ (ms) & $E_{14}$ (J) & Basis \\\\",
         "\\midrule",
     ]
     for r in summary["boundary"]["rows"]:
@@ -1033,8 +1107,13 @@ def table_boundary(summary: dict) -> str:
             ens = "---"
         basis = "measured" if str(r.get("basis", "")).startswith("measured") else (
             "literature" if r.get("basis") == "literature" else "datasheet proj.")
+        cls = short_cls.get(r.get("class"), r.get("class"))
+        lk = short_link.get(r.get("link"))
+        if lk is None:
+            lk = str(r.get("link", "")).replace(" (datasheet peak, projection)", "")
+            lk = short_ds.get(lk, lk)
         lines.append(
-            f"{r.get('class')} & {r.get('link')} & {bw} & {es} & "
+            f"{cls}: {lk} & {bw} & {es} & "
             f"{_fmt(r.get('time_14gb_ms'), 1)} & {ens} & {basis} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", ""]
     return "\n".join(lines)

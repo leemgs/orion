@@ -6,10 +6,10 @@
 All data supporting the reported processor, accelerator, GPU-energy and
 language-model measurements are included in the public repository at
 \url{https://github.com/leemgs/orion} (the version accompanying this manuscript
-is the repository tag \texttt{ne-review-2026-12-24-r4}), under
+is the repository tag \texttt{ne-review-2026-12-24-r5}), under
 \texttt{code/results/cpu\_probe/}, \texttt{code/results/colab\_probe/},
 \texttt{code/results/disk\_tier/}, \texttt{code/results/gpu\_energy/},
-\texttt{code/results/gpu\_energy\_r3/}, \texttt{code/results/gpu\_energy\_r4/} and
+\texttt{code/results/gpu\_energy\_r3/}, \texttt{code/results/gpu\_energy\_r4/}, \texttt{code/results/gpu\_energy\_r5/} and
 \texttt{code/results/hardware\_context/}. These directories contain the raw JSONL
 records of the processor, language-model and Tesla T4 GPU-energy measurements
 (the Round-2 directories with per-window NVML cumulative-energy and power
@@ -20,7 +20,12 @@ throttle, PCIe and capability fields and the recorded retirement of the P100
 shape and absence of host RAPL domains, and the Round-4 directory with 416
 per-window records: interconnect copies, host-DRAM versus second-package shard,
 precision formats, OPT-1.3B prefill/decode and board DVFS/thermal sweep, with
-the recorded power-limit attempt outputs), the machine-readable JSON summaries used in the text and
+the recorded power-limit attempt outputs, and the Round-5 directory with 516
+per-window records: host-CPU memory bandwidth and CPU inference of OPT-350M, the
+OPT-2.7B and OPT-6.7B-class fp16 checkpoints resident and host-pinned, the fp16
+OPT-1.3B prefill point and decode capacity-limited grid, the batch and KV-cache
+sweeps, idle-power blocks, the two pre-measurement amendments and the recorded
+outcome of the queued TPU v5e-8 capability kernel), the machine-readable JSON summaries used in the text and
 tables, the recomputed label counts of Supplementary Table~2
 (\texttt{code/results/disk\_tier/threshold\_sensitivity.json}), the $R_B$
 bootstrap summary (\texttt{code/results/disk\_tier/rb\_uncertainty.json}) and

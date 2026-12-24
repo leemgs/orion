@@ -46,6 +46,8 @@ code/
 │   ├── analyze_gpu_energy_r3.py #   Round-3 summaries, macros and Supplementary Tables 6-8
 │   ├── gpu_energy_r4_probe.py   #   Round-4 probe: interconnect, second package, precision, OPT-1.3B, DVFS
 │   ├── analyze_gpu_energy_r4.py #   Round-4 summaries, macros, Supplementary Tables 9-15 and design map
+│   ├── gpu_energy_r5_probe.py   #   Round-5 probe: host CPU, OPT-2.7B/6.7B-class, gap fill, batch/KV, idle
+│   ├── analyze_gpu_energy_r5.py #   Round-5 summaries, macros, Supplementary Tables 16-22 + boundary
 │   └── reproduce_classifier_ablation.py  # (legacy simulator) Orion_HW vs Orion_Full
 ├── utils/
 │   ├── stats.py                #   Bootstrap CI, Wilcoxon test, SweepStats
@@ -110,6 +112,7 @@ Two scripts perform **real** measurements (wall-clock / CUDA-event timing, nothi
 - `experiments/gpu_energy_probe.py` + `experiments/analyze_gpu_energy.py` — preregistered board-level NVML energy telemetry and fixed-policy comparison on a Tesla T4 (two independent sessions, raw per-window records; see [`results/gpu_energy/README.md`](results/gpu_energy/README.md)). The NVML reading is board-level, not chip-only or DRAM-interface.
 - `experiments/gpu_energy_r3_probe.py` + `experiments/analyze_gpu_energy_r3.py` — Round-3 T4 session (1,020 raw per-window records): trapezoid/PCIe/clock decomposition, T4×2 concurrent streaming, float16/float32 sensitivity, and layer-by-layer offloading of the released OPT-350M checkpoint (see [`results/gpu_energy_r3/README.md`](results/gpu_energy_r3/README.md)). P100/HBM2 was requested but retired by the runtime; host RAPL was absent — recorded in the run log.
 - `experiments/gpu_energy_r4_probe.py` + `experiments/analyze_gpu_energy_r4.py` — Round-4 T4×2 session (416 raw per-window records): GPU0→GPU1 interconnect microbenchmark, host-DRAM offloading versus a dual-package layer shard, precision scaling (fp32/fp16/bf16/weight-only int8), the released OPT-1.3B checkpoint in prefill and decode, a board DVFS/thermal sweep, and an analytical interconnect design map labelled as a datasheet projection (see [`results/gpu_energy_r4/README.md`](results/gpu_energy_r4/README.md)). The board power limit was not modifiable in the container (recorded verbatim).
+- `experiments/gpu_energy_r5_probe.py` + `experiments/analyze_gpu_energy_r5.py` — Round-5 session (516 raw per-window records): the host x86 CPU as a second architecture (memory bandwidth, OPT-350M CPU inference; no host RAPL, so CPU energy is not reported), released OPT-2.7B and OPT-6.7B-class fp16 checkpoints resident and host-pinned, the Round-4 gap fill (OPT-1.3B fp16 prefill point; decode $f=0$–0.75 grid), batch and KV-cache sweeps, idle-power blocks with the crossover law evaluated on the Round-4 X2 records, and an energy-versus-bandwidth-density boundary (see [`results/gpu_energy_r5/README.md`](results/gpu_energy_r5/README.md)). The TPU v5e-8 capability kernel stayed queued without allocation (recorded).
 
 Together they are small, qualitative confirmations of the capacity crossover;
 they do **not** substitute a preregistered, replicated accelerator campaign.
@@ -137,6 +140,7 @@ python experiments/rb_uncertainty.py                 # cell-level R_B bootstrap 
 python experiments/analyze_gpu_energy.py             # T4 energy summaries + Supplementary Tables 4-5
 python experiments/analyze_gpu_energy_r3.py          # Round-3 summaries + Supplementary Tables 6-8
 python experiments/analyze_gpu_energy_r4.py          # Round-4 summaries, Supplementary Tables 9-15 + design map
+python experiments/analyze_gpu_energy_r5.py          # Round-5 summaries, Supplementary Tables 16-22 + boundary
 ```
 
 Each command reads the committed JSON/JSONL records; none measures anything.

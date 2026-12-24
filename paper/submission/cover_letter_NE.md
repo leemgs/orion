@@ -21,7 +21,12 @@ session, a T4×2 multi-board check, auxiliary counter cross-checks and a release
 OPT-350M checkpoint offloaded layer by layer, plus a Round-4 session with 416
 raw per-window records covering board-to-board interconnect, a second-package
 layer shard against host-DRAM offloading, precision scaling, a released
-OPT-1.3B checkpoint in prefill and decode, and a board DVFS/thermal sweep). The
+OPT-1.3B checkpoint in prefill and decode, and a board DVFS/thermal sweep, plus
+a Round-5 session with 516 raw per-window records that adds the host x86 CPU as
+a second architecture, the released OPT-2.7B and OPT-6.7-billion-parameter
+checkpoints resident and host-pinned, the remaining prefill/decode grid points,
+batch and KV-cache sweeps, and an idle-power crossover law; a TPU v5e-8
+allocation stayed queued and is recorded, and no host CPU energy is claimed). The
 new energy measurement is board-level telemetry, not a chip-only or
 HBM-interface measurement, and the manuscript states this evidence boundary
 plainly. A Tesla P100 (HBM2) was requested for the second architecture; Kaggle
@@ -105,7 +110,17 @@ board power limit could not be changed in the container (recorded verbatim),
 and a datasheet-level design map shows that a 70-billion-parameter model on an
 80 GB package would need 828 GB/s to hide prefill transfer but 423,857 GB/s
 for decode — far above HBM3e — so residency, not link bandwidth, is the lever
-in decode. No device, circuit, silicon or interposer was fabricated; these are
+in decode. The Round-5 session measured a host CPU (memory bandwidth and OPT-350M
+inference; no host RAPL, so no CPU energy), the 2.7B and 6.7B-class released
+checkpoints resident and half host-pinned, the decode capacity-limited grid,
+batch and KV-cache growth, and the idle-power floor that explains the
+second-package energy loss; it showed that the datasheet-peak compute term of
+our projection is four times optimistic while the transfer term is accurate to
+5%, so the 70B decode threshold remains far above HBM3e even after correcting
+by the measured factor. The measured host-pinned link costs 18–105× the
+literature HBM2 energy per bit, and on-package HBM2 needs 0.44 J for one 14 GB
+fp16 pass against 8–46 J over the host path. No device, circuit, silicon or
+interposer was fabricated; these are
 board-level measurements and analytical projections, labelled as such.
 
 **What the evidence does and does not show.** The residency prediction is
@@ -118,11 +133,11 @@ ideal-overlap bound for transfer-dominated steps ($R_B<1$) and fell short near
 $R_B\approx1$; we report both outcomes in full, alongside a cell-level
 bootstrap of $R_B$ showing that 15/16 and 16/16 overlap labels are stable to
 within-session resampling. We make no claim about production serving stacks,
-models of billions of parameters, chip-level energy sensors, policy rankings
+models above 6.7 billion parameters, chip-level energy sensors, policy rankings
 across production stacks, per-device boundary values or hardware-population
 generalisation. A persistent archive DOI
 is not yet assigned; the reviewed version is identified by the repository tag
-`ne-review-2026-12-24-r4` and the exact commit, and all data and analysis code
+`ne-review-2026-12-24-r5` and the exact commit, and all data and analysis code
 are available during review at https://github.com/leemgs/orion (MIT licence).
 
 **Why *Nature Electronics*.** The journal spans memory, digital circuits,

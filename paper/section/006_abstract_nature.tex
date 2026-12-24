@@ -7,13 +7,13 @@ Neural network inference is limited less by arithmetic than by data movement
 across the memory hierarchy---from on-die caches to high-bandwidth memory,
 DRAM and storage---and movement dominates energy. Offloading,
 caching and compression relieve this pressure, yet gains are hard to compare:
-conditions go unreported and bandwidth ratios reuse the latency they explain. An operating point has two measurable ratios: the
-share of active data resident in fast memory, and computation time relative to
-the transfer it must hide. A conservative service-time bound yields two floors
-no policy can remove, an energy floor follows from the same bytes, and a
+conditions go unreported and bandwidth ratios reuse the latency they explain. An operating point has two ratios:
+the share of active data resident in fast memory, and computation time relative to
+the transfer it must hide. A service-time bound yields two floors no policy can
+remove, an energy floor follows from the same bytes, and a
 reporting contract makes both ratios recomputable. Preregistered probes on a
-processor, three accelerators, disk-decoding model, released OPT-350M and
-OPT-1.3B models, two T4 boards, reduced-precision storage and a
-board power sweep show how residency, a second package, bit-width and workload
-phase move both ratios and the interconnect bandwidth each demands.
+host processor, three accelerators, a disk-decoding model, released 350M to 6.7B
+models, two T4 boards, reduced precision and a power sweep show how
+residency, a second package, bit-width, batch size and workload phase move both
+ratios and the interconnect bandwidth demanded.
 }
