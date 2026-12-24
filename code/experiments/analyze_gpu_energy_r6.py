@@ -1267,7 +1267,8 @@ def table_family(summary: dict) -> str:
                     "\\textbf{Second model family (Z3a) beside the OPT checkpoints repeated in the same session (Z3b).} Qwen2.5-1.5B (GQA, SwiGLU, RMSNorm, RoPE) and OPT-2.7B/6.7B (MHA, ReLU, LayerNorm, learned positions), fp16 on one T4, $T=512$ prefill and adaptive-window decode. Prefill arithmetic throughput $2N_{\\mathrm{dec}}T/T_{\\mathrm{comp}}$ against the datasheet 65 TFLOPS; sync $f=0.5$ uses 12 of the checkpoint's layers host-pinned. $\\kappa$ is the fraction of datasheet peak achieved.")
     lines += ["Model & phase & policy & $T_{\\mathrm{comp}}$ (ms) & $T_{\\mathrm{step}}$ (ms) & $E$/step (J) & $R_B$ & logit \\\\", "\\midrule"]
     for r in rows:
-        lines.append(f"{r['model_id'].split('/')[-1]} & {r['phase']} & {r['policy'].replace('_', '\\_')} & "
+        pol_tex = r["policy"].replace("_", "\\_")
+        lines.append(f"{r['model_id'].split('/')[-1]} & {r['phase']} & {pol_tex} & "
                      f"{_fmt(_mean(r['t_comp_ms']), 1)} & {_fmt(_mean(r['t_step_ms']), 1)} & "
                      f"{_fmt(_mean(r['energy_per_step_j']), 2)} & {_fmt(_mean(r['r_b']), 2)} & "
                      f"{_fmt(r['logit_valid_frac'], 2)} \\\\")
@@ -1287,7 +1288,8 @@ def table_repeat(summary: dict) -> str:
         if p["field"] not in ("t_step_ms", "energy_per_step_j"):
             continue
         unit = "ms" if p["field"] == "t_step_ms" else "J"
-        lines.append(f"{p['model_id'].split('/')[-1]} {p['phase']} {p['policy'].replace('_','\\_')} ({unit}) & "
+        pol_tex = p["policy"].replace("_", "\\_")
+        lines.append(f"{p['model_id'].split('/')[-1]} {p['phase']} {pol_tex} ({unit}) & "
                      f"{_fmt(p['r6'], 2)} & {_fmt(p['r5'], 2)} & {_fmt_signed(p['rel_diff_pct'], 1)} \\\\")
     lines += _footer()
     return "\n".join(lines) + "\n"
