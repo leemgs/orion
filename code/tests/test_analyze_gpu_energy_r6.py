@@ -61,11 +61,23 @@ def test_probe_script_hash_matches_committed_run_info():
 def test_committed_summary_matches_recomputed_analysis():
     summary, records, info = _summary()
     committed = json.loads((RESULTS / "summary.json").read_text(encoding="utf-8"))
-    # JSON round-trip normalises tuples / numpy floats / float dict keys
-    rt = json.loads(json.dumps(summary, default=float))
+    # JSON round-trip normalises tuples / numpy floats / float dict keys; a
+    # relative rounding at 7 significant digits keeps the comparison robust to
+    # last-bit differences of the linear-algebra library across platforms
+    def norm(obj):
+        if isinstance(obj, dict):
+            return {str(k): norm(v) for k, v in obj.items()}
+        if isinstance(obj, (list, tuple)):
+            return [norm(v) for v in obj]
+        if isinstance(obj, bool) or obj is None or isinstance(obj, str):
+            return obj
+        if isinstance(obj, (int, float)):
+            x = float(obj)
+            return 0.0 if x == 0 else float(f"{x:.7g}")
+        return obj
+    rt = norm(json.loads(json.dumps(summary, default=float)))
     rt["provenance"].pop("first_uncached_session", None)
-    committed = dict(committed)
-    committed["provenance"] = dict(committed["provenance"])
+    committed = norm(committed)
     committed["provenance"].pop("first_uncached_session", None)
     assert rt == committed
 
