@@ -3316,6 +3316,27 @@ def _cache_restore(cache, snap) -> str:
     return "failed"
 
 
+def _clamped_position_ids(torch_mod, model, input_ids, base_len):
+    """Explicit position ids for a cached step, clamped to the model's learned
+    position table (OPT has max_position_embeddings entries; decoding past it
+    otherwise triggers a device-side assert in the embedding lookup).  The
+    clamp selects only the embedding row; the attention over the cache is
+    unchanged and logits are still checked against the same-scheme reference."""
+    if base_len is None:
+        return None
+    try:
+        mx = getattr(getattr(model, "config", None), "max_position_embeddings", None)
+        n_in = int(input_ids.shape[-1]) if len(input_ids.shape) > 1 else 1
+        bs = int(input_ids.shape[0]) if len(input_ids.shape) > 1 else 1
+        pos = torch_mod.arange(int(base_len), int(base_len) + n_in, dtype=torch_mod.long,
+                               device=input_ids.device)
+        if mx:
+            pos = pos.clamp(max=int(mx) - 1)
+        return pos.unsqueeze(0).expand(bs, -1)
+    except Exception:
+        return None
+
+
 def _cache_len_any(cache):
     """Sequence length of a transformers 4.x/5.x cache object (or None)."""
     if cache is None:
@@ -3357,13 +3378,23 @@ def _model_logits(torch_mod, model, input_ids, cache=None, use_cache=False):
             return out.logits, new_cache
         n0 = _cache_len_any(cache)
         last_err = None
+        pos_ids = _clamped_position_ids(torch_mod, model, input_ids, n0)
         for kw_name in ("past_key_values", "cache"):
+            kw = {"use_cache": use_cache, kw_name: cache}
+            if pos_ids is not None:
+                kw["position_ids"] = pos_ids
             try:
-                out = model(input_ids=input_ids, use_cache=use_cache,
-                            **{kw_name: cache})
+                with torch_mod.no_grad():
+                    out = model(input_ids=input_ids, **kw)
             except TypeError as exc:
                 last_err = exc
-                continue
+                # retry without position_ids (some models reject it)
+                try:
+                    out = model(input_ids=input_ids, use_cache=use_cache,
+                                **{kw_name: cache})
+                except TypeError as exc2:
+                    last_err = exc2
+                    continue
             new_cache = getattr(out, "cache", None)
             if new_cache is None:
                 new_cache = getattr(out, "past_key_values", None)
@@ -3382,17 +3413,26 @@ def _forward_last(torch_mod, model, input_ids, cache=None, use_cache=False):
     n_in = int(input_ids.shape[-1]) if len(input_ids.shape) > 1 else 1
     last_err = None
     n0 = _cache_len_any(cache)
+    pos_ids = _clamped_position_ids(torch_mod, model, input_ids, n0) if cache is not None else None
     with torch_mod.no_grad():
         for kw_name in ("logits_to_keep", "num_logits_to_keep", None):
             for cache_kw in (("past_key_values", "cache") if cache is not None else ("past_key_values",)):
                 kw = {"use_cache": use_cache, cache_kw: cache}
                 if kw_name is not None:
                     kw[kw_name] = 1
+                if pos_ids is not None:
+                    kw["position_ids"] = pos_ids
                 try:
                     out = model(input_ids=input_ids, **kw)
                 except TypeError as exc:
                     last_err = exc
-                    continue
+                    # retry without explicit position_ids
+                    kw.pop("position_ids", None)
+                    try:
+                        out = model(input_ids=input_ids, **kw)
+                    except TypeError as exc2:
+                        last_err = exc2
+                        continue
                 logits = out.logits
                 new_cache = getattr(out, "cache", None)
                 if new_cache is None:
@@ -3446,6 +3486,11 @@ def run_z2(torch_mod, pynvml_mod, base_meta, log=print):
     info["n_resident_layers"] = n_res
     info["n_offloaded_layers"] = n_off
     info["kv_bytes_per_token"] = _kv_bytes_per_step(minfo, 2, 1, 1)
+    _mx = getattr(getattr(model, "config", None), "max_position_embeddings", None)
+    info["max_position_embeddings"] = _mx
+    info["position_ids_mode"] = ("clamped_to_max_position_embeddings-1 for decode steps past it"
+                                 if (_mx and max(S for (_, S) in Z2_GRID) + Z2_DECODE_MAX_STEPS > _mx)
+                                 else "default")
     info["weight_to_kv_transition_tokens"] = (
         float(bytes_pl * n_layers) / info["kv_bytes_per_token"]
         if info["kv_bytes_per_token"] else None)

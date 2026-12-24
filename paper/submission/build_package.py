@@ -43,9 +43,11 @@ SOURCES = sorted((PAPER / "section").glob("*.tex")) + [
     PAPER / "check_build.py",
     *sorted(PAPER.glob("generated_*.tex")),
 ]
-FIGURES = (PAPER / "figures" / "orion_regime_map.png",
+FIGURES = (PAPER / "figures" / "orion_design_law.png",
            PAPER / "figures" / "orion_hardware_context.png",
            PAPER / "figures" / "orion_disk_tier.png")
+FIGURE_NAMES = ("Figure1_design_law.png", "Figure2_hardware_context.png",
+                "Figure3_two_tier_decoding.png")
 
 README_TEXT = """ORION — submission package
 =========================
@@ -61,7 +63,7 @@ Manuscript_Lim_NatureElectronics.pdf            compiled manuscript (review copy
 Supplementary_Information.pdf                   derivations, assumptions,
                                                 sensitivity table, reproduction
 Cover_Letter_NE.pdf / Cover_Letter_NE.md        NE cover letter
-Figure1_regime_map.png                          Fig. 1 (analytical diagram)
+Figure1_design_law.png                          Fig. 1 (measured design law, four panels)
 Figure2_hardware_context.png                    Fig. 2 (analytical datasheet context)
 Figure3_two_tier_decoding.png                   Fig. 3 (two-tier decoding)
 source/                                         LaTeX sources, class file,
@@ -69,7 +71,8 @@ source/                                         LaTeX sources, class file,
 
 Data and code: https://github.com/leemgs/orion
 The figures are also embedded in the manuscript PDF. No figure contains
-photographic data; Fig. 1 is generated analytically from the released constants.
+photographic data; Fig. 1 is generated from committed measured records and
+labelled literature/datasheet constants.
 """
 
 
@@ -138,7 +141,7 @@ def main() -> int:
             z.write(LETTER_MD, "Cover_Letter_NE.md")
             if have_pdf:
                 z.write(letter_pdf, "Cover_Letter_NE.pdf")
-            z.write(FIGURES[0], "figures/Figure1_regime_map.png")
+            z.write(FIGURES[0], "figures/" + FIGURE_NAMES[0])
             z.write(FIGURES[1], "figures/Figure2_hardware_context.png")
             z.write(FIGURES[2], "figures/Figure3_two_tier_decoding.png")
             add_tree(z, SOURCES, PAPER, prefix="source/paper/")
@@ -152,7 +155,7 @@ def main() -> int:
                 z.write(letter_pdf, "Cover_Letter_NE.pdf")
             else:
                 z.write(LETTER_MD, "Cover_Letter_NE.md")
-            z.write(FIGURES[0], "Figure1_regime_map.png")
+            z.write(FIGURES[0], FIGURE_NAMES[0])
             z.write(FIGURES[1], "Figure2_hardware_context.png")
             z.write(FIGURES[2], "Figure3_two_tier_decoding.png")
 

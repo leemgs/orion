@@ -286,3 +286,17 @@ and is withdrawn), Y3b decode capacity-limited grid, and Y2 scale decode (KV sha
 4. Everything else (grids, criteria, failure rule, hardware, ethics) is
    unchanged. The correction is a defect report and re-registration of the
    same measurement, not a change of criteria.
+
+**Second correction (attempt 1 of the corrected session, 2026-12-24).** The
+first attempt of `orion-r6b-t4` failed at the Z2 point $B=1,S=2048$ with a
+CUDA device-side assert (`srcIndex < srcSelectDimSize`): with the cache
+finally read, decode steps pass position 2048 and the learned positional
+embedding of OPT has 2048 entries, so the embedding lookup went out of range
+(the same-scheme reference generation had hit it too, and the poisoned CUDA
+context failed every later point; no records were written). Fix: cached
+steps pass explicit `position_ids` clamped to
+`max_position_embeddings - 1` (the clamp selects only an embedding row; the
+attention over the cache is unchanged, logits are still checked against the
+reference, and the clamp is recorded as `position_ids_mode` in the run info).
+The corrected session is re-run with the same grids and the same analysis
+rules; the failed attempt is recorded here and in the audit.

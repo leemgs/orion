@@ -914,12 +914,20 @@ def analyze_z3b(recs, info, r5_recs, r5_info, r6_idle_summary: dict | None = Non
         "max_abs_rel_diff_pct": _maxabs([p["rel_diff_pct"] for p in pairs]),
         "median_abs_rel_diff_pct": _median([abs(p["rel_diff_pct"]) for p in pairs]),
     }
+    pre = [p for p in pairs if p["phase"] == "prefill"]
+    dec = [p for p in pairs if p["phase"] == "decode"]
     out["checks"] = {
         "logit_valid_frac_min": min((r["logit_valid_frac"] for r in z["rows"]), default=None),
-        "t_step_spread_pct": _median([abs(p["rel_diff_pct"]) for p in pairs if p["field"] == "t_step_ms"]),
-        "t_step_max_spread_pct": _maxabs([p["rel_diff_pct"] for p in pairs if p["field"] == "t_step_ms"]),
-        "energy_spread_pct": _median([abs(p["rel_diff_pct"]) for p in pairs if p["field"] == "energy_per_step_j"]),
-        "energy_max_spread_pct": _maxabs([p["rel_diff_pct"] for p in pairs if p["field"] == "energy_per_step_j"]),
+        # prefill anchors are comparable across sessions (no KV cache involved)
+        "t_step_spread_pct": _median([abs(p["rel_diff_pct"]) for p in pre if p["field"] == "t_step_ms"]),
+        "t_step_max_spread_pct": _maxabs([p["rel_diff_pct"] for p in pre if p["field"] == "t_step_ms"]),
+        "energy_spread_pct": _median([abs(p["rel_diff_pct"]) for p in pre if p["field"] == "energy_per_step_j"]),
+        "energy_max_spread_pct": _maxabs([p["rel_diff_pct"] for p in pre if p["field"] == "energy_per_step_j"]),
+        # decode anchors include the cached-vs-uncached path change (Round-5
+        # decode steps ran without a KV cache): reported separately, not as spread
+        "t_step_spread_pct_decode": _median([abs(p["rel_diff_pct"]) for p in dec if p["field"] == "t_step_ms"]),
+        "t_step_max_spread_pct_decode": _maxabs([p["rel_diff_pct"] for p in dec if p["field"] == "t_step_ms"]),
+        "n_pairs_prefill": len(pre), "n_pairs_decode": len(dec),
     }
     return out
 
@@ -1098,6 +1106,34 @@ def latex_macros(summary: dict) -> str:
     M("GpuRSixRepEnMedPct", _fmt(z3b["checks"].get("energy_spread_pct"), 1))
     M("GpuRSixRepEnMaxPct", _fmt(z3b["checks"].get("energy_max_spread_pct"), 1))
     M("GpuRSixRepLogitValidPct", _fmt((z3b["checks"].get("logit_valid_frac_min") or 0) * 100, 0))
+    M("GpuRSixRepDecStepMedPct", _fmt(z3b["checks"].get("t_step_spread_pct_decode"), 1))
+    M("GpuRSixRepDecStepMaxPct", _fmt(z3b["checks"].get("t_step_max_spread_pct_decode"), 1))
+    # ---- Z3C (corrected-cache re-measurement of Round-5 decode blocks) ----
+    z3c = summary.get("z3c", {})
+    c3 = z3c.get("checks", {})
+    M("GpuRSixCorrKvResFirstMs", _fmt(c3.get("resident_first_ms"), 1))
+    M("GpuRSixCorrKvResLastMs", _fmt(c3.get("resident_last_ms"), 1))
+    M("GpuRSixCorrKvResRatio", _fmt(c3.get("resident_ratio"), 2))
+    M("GpuRSixCorrKvResERatio", _fmt(c3.get("resident_energy_ratio"), 2))
+    M("GpuRSixCorrKvSyncFirstMs", _fmt(c3.get("sync_pinned_first_ms"), 1))
+    M("GpuRSixCorrKvSyncLastMs", _fmt(c3.get("sync_pinned_last_ms"), 1))
+    M("GpuRSixCorrKvSyncRatio", _fmt(c3.get("sync_pinned_ratio"), 2))
+    kvr = [r for r in z3c.get("kv_sweep", []) if r["policy"] == "resident"]
+    if kvr:
+        M("GpuRSixCorrKvFirstS", kvr[0]["seq_len"])
+        M("GpuRSixCorrKvLastS", kvr[-1]["seq_len"])
+        M("GpuRSixCorrKvFirstKVMb", _fmt((kvr[0].get("kv_bytes") or 0) / 1e6, 0))
+        M("GpuRSixCorrKvLastKVMb", _fmt((kvr[-1].get("kv_bytes") or 0) / 1e6, 0))
+    gd = z3c.get("gap_decode") or {}
+    M("GpuRSixCorrGapOffMinRatio", _fmt(gd.get("off_ratio_min"), 1))
+    M("GpuRSixCorrGapOffMaxRatio", _fmt(gd.get("off_ratio_max"), 1))
+    sp = gd.get("overlap_speedup") or {}
+    M("GpuRSixCorrGapOvlSpeedup", _fmt(sp.get(0.25), 2))
+    M("GpuRSixCorrGapOvlSpeedupHalf", _fmt(sp.get(0.5), 2))
+    M("GpuRSixCorrGapRbMin", _fmt(gd.get("rb_min"), 3))
+    M("GpuRSixCorrGapRbMax", _fmt(gd.get("rb_max"), 3))
+    M("GpuRSixCorrGapResMs", _fmt(gd.get("resident_ms"), 1))
+    M("GpuRSixCorrLogitValidPct", _fmt((gd.get("logit_valid_frac") or 0) * 100, 0))
     # anchor macros for 6.7B and 2.7B
     for tag, nm in (("opt2p7b", "TwoSeven"), ("opt6p7b", "SixSeven")):
         for phase, pn in (("prefill", "Pre"), ("decode", "Dec")):
@@ -1452,8 +1488,74 @@ def boundary_rows(r4_summary, r2_summary, r5_summary, r6_summary, tiers) -> dict
 # ---------------------------------------------------------------------------
 # main analysis
 # ---------------------------------------------------------------------------
+def analyze_z3c(recs: list[dict], info: dict) -> dict:
+    """Corrected-cache re-measurement of the Round-5 decode blocks (Z3C):
+    Y3 gap grid (OPT-1.3B fp32 decode), Y4a batch sweep (prefill),
+    Y4b KV-cache sweep (OPT-350M fp32 decode, batch 1)."""
+    out: dict = {"rows": [], "checks": {}}
+    gap = [r for r in recs if r.get("experiment") == "gap_decode"]
+    if gap:
+        res = [r for r in gap if r.get("planned_f") == 1.0]
+        off = [r for r in gap if (r.get("bytes_transferred") or 0) > 0]
+        res_t = _mean(_stats([r.get("t_step_s") for r in res]))
+        off_by = {}
+        for r in off:
+            key = (r.get("policy"), r.get("planned_f"))
+            off_by.setdefault(key, []).append(r)
+        off_t = [ _mean(_stats([x.get("t_step_s") for x in v])) for v in off_by.values() if v]
+        ovl = {k: _mean(_stats([x.get("t_step_s") for x in v])) for k, v in off_by.items()
+               if k[0] in ("overlap_pinned",)}
+        syn = {k[1]: _mean(_stats([x.get("t_step_s") for x in v])) for k, v in off_by.items()
+               if k[0] == "sync_pinned"}
+        sp = {}
+        for fv, ts in syn.items():
+            if fv in (0.25, 0.5) and fv in ovl:
+                pass
+        # overlap speed-up at the same f (sync / overlap)
+        sp = {}
+        for k, v in off_by.items():
+            if k[0] == "overlap_pinned":
+                sv = syn.get(k[1])
+                if sv:
+                    sp[k[1]] = sv / _mean(_stats([x.get("t_step_s") for x in v]))
+        rbs = [r.get("r_b") for r in off if r.get("r_b") not in (None, 0)]
+        out["gap_decode"] = {
+            "n": len(gap), "n_resident": len(res), "resident_ms": res_t,
+            "off_ratio_min": (min(off_t) / res_t) if (off_t and res_t) else None,
+            "off_ratio_max": (max(off_t) / res_t) if (off_t and res_t) else None,
+            "overlap_speedup": sp,
+            "rb_min": min(rbs) if rbs else None, "rb_max": max(rbs) if rbs else None,
+            "logit_valid_frac": (sum(1 for r in gap if r.get("logit_valid")) / len(gap)) if gap else None,
+        }
+    kv = [r for r in recs if r.get("experiment") == "kv_sweep"]
+    if kv:
+        rows = []
+        for (S, pol), rs in _group(kv, ("prompt_len", "policy")).items():
+            rows.append({"seq_len": S, "policy": pol,
+                         "t_step_ms": (_mean(_stats([r.get("t_step_s") for r in rs])) or 0) * 1e3,
+                         "energy_j": _mean(_stats([r.get("energy_per_step_j") for r in rs])),
+                         "kv_bytes": rs[0].get("kv_bytes_per_step"),
+                         "t_comp_ms": (_mean(_stats([r.get("t_comp_iso_s") for r in rs])) or 0) * 1e3,
+                         "logit_valid_frac": sum(1 for r in rs if r.get("logit_valid")) / len(rs)})
+        rows.sort(key=lambda r: (r["policy"], r["seq_len"]))
+        out["kv_sweep"] = rows
+        for pol in ("resident", "sync_pinned"):
+            rr = [r for r in rows if r["policy"] == pol]
+            if rr:
+                t0, t1 = rr[0]["t_step_ms"], rr[-1]["t_step_ms"]
+                e0, e1 = rr[0]["energy_j"], rr[-1]["energy_j"]
+                out["checks"][f"{pol}_first_ms"] = t0
+                out["checks"][f"{pol}_last_ms"] = t1
+                out["checks"][f"{pol}_ratio"] = (t1 / t0) if t0 else None
+                out["checks"][f"{pol}_energy_ratio"] = (e1 / e0) if e0 else None
+    return out
+
+
 def analyze(r6_recs, r6_info, r5_recs, r5_info, r4_recs, r4_info, r4_summary,
             r5_summary, r2_summary, tiers) -> dict:
+    """r6_recs/r6_info: the corrected session (r6b_t4; prefixes auto-detected by
+    the record key 'session').  The first Round-6 session (uncached decode path)
+    is passed separately through ``r6_first_session`` below when available."""
     consts = measured_link_constants(r4_summary, r2_summary)
     idle_by_session = {}
     # measured per-session idle power
@@ -1470,9 +1572,17 @@ def analyze(r6_recs, r6_info, r5_recs, r5_info, r4_recs, r4_info, r4_summary,
     z2 = analyze_z2(r6_recs, r6_info)
     z3a = analyze_z3a(r6_recs, r6_info, consts)
     z3b = analyze_z3b(r6_recs, r6_info, r5_recs, r5_info)
+    z3c = analyze_z3c(r6_recs, r6_info)
     if idle_by_session.get(R6_SESSION) is None and z3b["idle"].get("mean_w"):
         idle_by_session[R6_SESSION] = z3b["idle"]["mean_w"]
-    points = build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info, idle_by_session)
+    # corrected evidence assembly (Round-6 audit: the first Round-6 session and
+    # the Round-5/Round-4 decode blocks ran without a KV cache; their decode
+    # records stay archived but are excluded here):
+    z3c_recs = [r for r in r6_recs if r.get("experiment") in ("gap_decode", "batch_sweep", "kv_sweep")]
+    r5_eff = [r for r in r5_recs if r.get("experiment") in ("scale_prefill", "gap_fp16_prefill")] + z3c_recs
+    r4_eff = [r for r in r4_recs if r.get("experiment") != "large_decode"]
+    r6_eff = r6_recs
+    points = build_points(r4_eff, r5_eff, r6_eff, r5_info, r6_info, r4_info, idle_by_session)
     law = analyze_law(points, consts)
     cross_r6 = analyze_crossover_r6(z3b["idle"], r4_recs, r4_info)
     cross_r5 = r5_summary.get("crossover", {})
@@ -1481,7 +1591,7 @@ def analyze(r6_recs, r6_info, r5_recs, r5_info, r4_recs, r4_info, r4_summary,
     # measured streaming energy summary from the committed R2/R3 summaries (gross pJ/bit)
     summary = {
         "provenance": {
-            "source": "code/results/gpu_energy_r6/records_r6_t4.jsonl",
+            "source": "code/results/gpu_energy_r6/records_r6b_t4.jsonl (corrected cache path); records_r6_t4.jsonl archived (uncached decode path)",
             "session": r6_info.get("session"),
             "started_utc": r6_info.get("started_utc"),
             "finished_utc": r6_info.get("finished_utc"),
@@ -1502,6 +1612,12 @@ def analyze(r6_recs, r6_info, r5_recs, r5_info, r4_recs, r4_info, r4_summary,
         "z2": z2,
         "z3a": z3a,
         "z3b": z3b,
+        "z3c": z3c,
+        "excluded_uncached_decode": {
+            "rule": "decode steps recorded without an effective KV cache (transformers 5.20.2 accepts and ignores cache=; past_key_values is the argument). Decode records of the first Round-6 session, Round-5 decode blocks and Round-4 large_decode are archived and excluded from the design-law evidence; their prefill records are unaffected.",
+            "r4_large_decode_records": len([r for r in r4_recs if r.get("experiment") == "large_decode"]),
+            "r5_decode_records": len([r for r in r5_recs if r.get("experiment") in ("scale_decode", "gap_decode", "kv_sweep")]),
+        },
         "crossover_r6": cross_r6,
         "crossover_r5": {"checks": cross_r5.get("checks")},
         "boundary_r6": boundary_r6,
@@ -1523,8 +1639,14 @@ def main() -> int:
     ap.add_argument("--no-figure", action="store_true")
     args = ap.parse_args()
 
-    r6_recs = load_jsonl(args.r6_dir / "records_r6_t4.jsonl")
-    r6_info = json.loads((args.r6_dir / "run_info_r6_t4.json").read_text(encoding="utf-8"))
+    r6b_path = args.r6_dir / "records_r6b_t4.jsonl"
+    r6b_info_path = args.r6_dir / "run_info_r6b_t4.json"
+    if r6b_path.exists() and r6b_info_path.exists():
+        r6_recs = load_jsonl(r6b_path)
+        r6_info = json.loads(r6b_info_path.read_text(encoding="utf-8"))
+    else:
+        r6_recs = load_jsonl(args.r6_dir / "records_r6_t4.jsonl")
+        r6_info = json.loads((args.r6_dir / "run_info_r6_t4.json").read_text(encoding="utf-8"))
     r5_recs = load_jsonl(R5_RESULTS / "records_r5_t4.jsonl")
     r5_info = json.loads((R5_RESULTS / "run_info_r5_t4.json").read_text(encoding="utf-8"))
     r4_recs = load_jsonl(R4_RESULTS / "records_r4_t4.jsonl")
@@ -1536,6 +1658,17 @@ def main() -> int:
 
     summary, points = analyze(r6_recs, r6_info, r5_recs, r5_info, r4_recs, r4_info,
                               r4_summary, r5_summary, r2_summary, tiers)
+    first_path = args.r6_dir / "records_r6_t4.jsonl"
+    first_info_path = args.r6_dir / "run_info_r6_t4.json"
+    if first_path.exists() and first_info_path.exists() and r6_info.get("session") != "r6_t4":
+        fi = json.loads(first_info_path.read_text(encoding="utf-8"))
+        summary["provenance"]["first_uncached_session"] = {
+            "session": fi.get("session"), "started_utc": fi.get("started_utc"),
+            "finished_utc": fi.get("finished_utc"), "n_records": fi.get("n_records"),
+            "records_by_experiment": fi.get("records_by_experiment"),
+            "script_sha256": fi.get("script_sha256"),
+            "decode_path": "uncached (cache kwarg ignored by transformers 5.20.2)",
+        }
     (args.r6_dir / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False),
                                               encoding="utf-8")
     args.tex.write_text(latex_macros(summary), encoding="utf-8")
