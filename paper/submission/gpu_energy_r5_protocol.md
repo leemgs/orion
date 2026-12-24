@@ -89,9 +89,19 @@ steps after a 512-token prefill:
   fp16, working shells fp16), prefill; `sync_pinned` and `overlap_pinned`
   $f=0.5$ decode.
 
-**Y2b — `Qwen/Qwen2.5-7B`** (28 layers, $d=3584$, kv heads 4, 7.6 B parameters;
-fallbacks in order `facebook/opt-6.7b`, `Qwen/Qwen2.5-3B`), fp16 weights,
+**Y2b — `facebook/opt-6.7b`** (32 layers, $d=4096$, 6.7 B parameters; 7 B-class;
+fallbacks in order `Qwen/Qwen2.5-7B`, `Qwen/Qwen2.5-3B`), fp16 weights,
 $T=512$ prefill, 16-step decode:
+
+> **Pre-measurement amendment (2026-12-24, before any Round-5 data was
+> collected)**: the original order named `Qwen/Qwen2.5-7B` first. Its fp16
+> weights are 15.2 GB against a 16.0 GB (15.0 GiB usable) T4, leaving under
+> 1 GiB for the CUDA context, logits and two working shells, so a single-board
+> placement with offloading would very likely fail to allocate. `facebook/opt-6.7b`
+> (13.7 GB fp16) is still a 7 B-class released checkpoint and fits the
+> single-board placement with working shells; `Qwen/Qwen2.5-7B` remains the
+> first fallback (and, if it only fits a two-board placement, is recorded as
+> placement `two_board` with resident points only).
 
 - placement: single T4 first (`device_map="cuda:0"`, `dtype=fp16`,
   `low_cpu_mem_usage`); if CUDA OOM occurs, a two-board layer shard
