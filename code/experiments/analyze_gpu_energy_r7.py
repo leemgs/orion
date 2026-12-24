@@ -2666,7 +2666,8 @@ def table_boundary_r7(summary: dict) -> str:
     lines += ["$B$ & $S$ & policy & $t_{\\mathrm{step}}$ (ms) & $T_{\\mathrm{comp}}$ (ms) & $T_{\\mathrm{transfer}}$ (ms) & $R_B$ & KV/W & GB/s & logit \\\\", "\\midrule"]
     for r in z2b.get("rows", []):
         ttr = _mean(r.get("t_transfer_ms"))
-        lines.append(f"{r['batch']} & {r['prompt_len']} & {r['policy'].replace('_', '\\_')} & "
+        _pol = r['policy'].replace('_', '\\_')
+        lines.append(f"{r['batch']} & {r['prompt_len']} & {_pol} & "
                      f"{_fmt(_mean(r.get('t_step_ms')), 1)} & {_fmt(_mean(r.get('t_comp_ms')), 1)} & "
                      f"{_fmt(ttr, 1)} & {_fmt(_mean(r.get('r_b')), 2)} & {_fmt(r.get('kv_over_weight'), 2)} & "
                      f"{_fmt(_mean(r.get('achieved_gbs')), 1)} & {'yes' if r.get('logit_valid_frac') == 1.0 else _fmt(r.get('logit_valid_frac'), 2)} \\\\")
@@ -2682,10 +2683,11 @@ def table_family3(summary: dict) -> str:
     ptag = z3d.get("primary_tag")
     mi = (z3d.get("model_info") or {}).get(ptag, {}) or {}
     nm = str(mi.get("model_id") or "--").split("/")[-1]
+    _nm_esc = nm.replace('_', '\\_')
     lines = _header("tab:gpu_energy_r7_family",
                     "lccccccc",
                     "\\textbf{Third model family, out-of-sample test of the design law (W3).} "
-                    f"{nm.replace('_', '\\_')} fp16 ({_fmt((mi.get('n_params') or 0) / 1e9, 2)}~B parameters, "
+                    f"{_nm_esc} fp16 ({_fmt((mi.get('n_params') or 0) / 1e9, 2)}~B parameters, "
                     f"{mi.get('n_layers', '--')} layers, {mi.get('n_kv_heads', '--')} KV heads of {mi.get('head_dim', '--')}). "
                     "Top: measured operating points (mean over windows). Definition constants are fitted on the "
                     "OPT and Qwen2.5 points only (not refitted on this family). Bottom: out-of-sample absolute "
@@ -2695,7 +2697,8 @@ def table_family3(summary: dict) -> str:
     for r in z3d.get("rows", []):
         if r.get("tag") != ptag:
             continue
-        lines.append(f"{r['phase']} & {r['policy'].replace('_', '\\_')} & {_fmt(_mean(r.get('t_step_ms')), 1)} & "
+        _pol = r['policy'].replace('_', '\\_')
+        lines.append(f"{r['phase']} & {_pol} & {_fmt(_mean(r.get('t_step_ms')), 1)} & "
                      f"{_fmt(_mean(r.get('t_comp_ms')), 1)} & {_fmt(_mean(r.get('t_transfer_ms')), 1)} & "
                      f"{_fmt(_mean(r.get('energy_per_step_j')), 2)} & {_fmt(_mean(r.get('r_b')), 2)} & "
                      f"{'yes' if r.get('logit_valid_frac') == 1.0 else _fmt(r.get('logit_valid_frac'), 2)} \\\\")
