@@ -204,6 +204,58 @@ only and writes `code/results/gpu_energy_r7/summary.json`, the macros
 `paper/generated_gpu_energy_r7_*.tex`, and the clock-aware figure
 `paper/figures/orion_clock_law.png` (measured records only).
 
+## Post-failure amendment (2026-12-24, written after the failed first attempt and before the re-run)
+
+**What happened.** The first Round-7 kernel run (`geunsiklim/orion-r7-t4`,
+2026-12-24 09:37:31--09:42 UTC) wrote **0 records**. Its log shows: (i) the
+primary third-family model `mistralai/Mistral-7B-v0.3` (7.25 B parameters,
+14.5 GB fp16) loaded on one board and completed the resident prefill
+(10 windows, pilot 467.7 ms) and resident decode (10 windows, D=27 tokens,
+pilot 74.7 ms/token) points, then the host-pinned offload setup raised CUDA
+out of memory (`Tried to allocate 20.00 MiB; ... this process has 14.53 GiB
+memory in use`); the exception propagated out of the block, so the 20 resident
+window records already measured were discarded; (ii) the following Z2B block
+then raised CUDA out of memory at **every** one of the five registered
+candidates with `of the allocated memory 11.97--12.62 GiB is allocated by
+PyTorch, and 2.39--1.73 GiB is reserved by PyTorch but unallocated`, i.e. the
+candidates were not measured on a clean board. The failed run's
+`run_info_r7_t4.json` is archived as
+`code/results/gpu_energy_r7/run_info_r7_t4_attempt1.json`. Because no record
+was produced, no measurement value exists from this attempt.
+
+**Amendments (before the re-run; grids otherwise unchanged).**
+
+1. **Separate kernel per block.** The Z2B boundary grid and the Z3D third-family
+   block are run in two separate kernels (`geunsiklim/orion-r7-z2b` and
+   `geunsiklim/orion-r7-z3d`), so each block starts from a clean process and
+   the first block's allocator state cannot affect the second. Session tags
+   `r7_z2b` and `r7_z3d`; both record the same protocol.
+2. **Third-family block.** An offload-setup CUDA OOM is caught inside the
+   block: the error text is recorded (`offload_error`) and the resident
+   records already measured are kept. The primary model (`Mistral-7B-v0.3`)
+   stays in the chain; if its host-pinned offload cannot be allocated on the
+   board it contributes its measured **resident** prefill and decode points as
+   a larger-checkpoint anchor, and the next model in the chain
+   (`HuggingFaceTB/SmolLM2-1.7B`, fallback `TinyLlama/TinyLlama-1.1B-Chat-v1.0`)
+   carries the complete six-point layout (resident prefill/decode,
+   `sync_pinned` f=0.5 prefill/decode, `overlap_pinned` f=0.5 prefill/decode).
+   Both are reported; the out-of-sample rule (constants fitted on OPT and
+   Qwen2.5.1 points only) is unchanged and applied to each new family.
+3. **Batch-extended boundary candidates.** If the five registered candidates
+   (B<=16) stay infeasible, the same `B*S` (24,576 and 32,768 tokens) is probed
+   at larger batch and smaller context, which lowers the transient
+   attention-score working set: `(24,1024)`, `(32,768)`, `(48,512)` at 24,576
+   tokens and `(32,1024)`, `(64,512)` at 32,768 tokens. These five candidates
+   are appended to the Z2B grid in that order; the same policies, windows,
+   cache verification, logit check and OOM-recording rule apply. The purpose
+   is unchanged: find the largest feasible `B*S` on the 16 GB board and test
+   whether the overlap boundary `R_B = 1` is reachable inside it.
+4. The smoke kernel is re-run before the two measurement kernels; it is never
+   used as data.
+
+Everything else in this protocol (W1 clock-aware analysis, hypotheses,
+statistics, ethics, token handling) is unchanged.
+
 ## What this does not establish
 
 - No device, circuit, silicon or interposer was fabricated; no HBM2 device was
