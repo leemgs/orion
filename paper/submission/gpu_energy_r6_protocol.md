@@ -263,7 +263,7 @@ labelled `decode_path: uncached` and excluded from the cached-decode evidence;
 its *prefill* records (Z3a and Z3b resident/offloaded prefill) do not use a
 cache and remain valid. (ii) Round-5 decode records: Y4b KV-cache sweep (KV
 share up to 25\% of bytes — its flat conclusion was an artefact of the defect
-and is withdrawn), Y3b decode capacity guild, and Y2 scale decode (KV share
+and is withdrawn), Y3b decode capacity-limited grid, and Y2 scale decode (KV share
 2--4\% at $S=512$; they measured single-token resident/offloaded forwards).
 (iii) Round-4 decode rows (OPT-1.3B fp32 decode, KV share 4\% at $S=512$).
 
