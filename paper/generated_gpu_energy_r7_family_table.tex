@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Third model family, out-of-sample test of the design law (W3).} SmolLM2-1.7B fp16 (1.71~B parameters, 24 layers, 32 KV heads of 64). Top: measured operating points (mean over windows). Definition constants are fitted on the OPT and Qwen2.5 points only (not refitted on this family). Bottom: out-of-sample absolute relative errors (\%); $E_{R6}$ uses $\gamma=0$, $E_{\mathrm{clk}}$ uses $\gamma=2$.}
+\label{tab:gpu_energy_r7_family}
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\begin{tabular}{lccccccc}
+\toprule
+phase & policy & $t_{\mathrm{step}}$ (ms) & $T_{\mathrm{comp}}$ (ms) & $T_{\mathrm{transfer}}$ (ms) & $E_{\mathrm{step}}$ (J) & $R_B$ & logit \\
+\midrule
+decode & overlap\_pinned & 136.8 & 25.5 & 135.9 & 6.96 & 0.19 & yes \\
+decode & resident & 24.1 & 25.2 & -- & 1.63 & -- & yes \\
+decode & sync\_pinned & 153.9 & 25.3 & 135.9 & 7.89 & 0.19 & yes \\
+prefill & overlap\_pinned & 176.6 & 105.3 & 135.9 & 11.67 & 0.77 & yes \\
+prefill & resident & 110.2 & 101.4 & -- & 7.38 & -- & yes \\
+prefill & sync\_pinned & 207.4 & 99.9 & 135.9 & 13.20 & 0.74 & yes \\
+\midrule
+\multicolumn{8}{p{0.97\linewidth}}{Full precision: 16.3~TFLOPS ($\kappa=0.250$); KV cache 196608~B/token (same as OPT-1.3B); $(B\cdot S)^*=16{,}385$ tokens; transfer prediction error -3.9\% (prefill) / -3.9\% (decode).} \\
+\multicolumn{8}{p{0.97\linewidth}}{Out-of-sample absolute errors (\%): $T_{\mathrm{comp}}$ med 33.2 / max 42.6; $E_{R6}$ med 7.8 / max 68.6; $E_{\mathrm{clk}}$ med 8.2 / max 37.8; $R_B$ max 48.4.} \\
+\midrule
+\multicolumn{8}{p{0.97\linewidth}}{Second new family, resident anchor only: Mistral-7B-v0.3 fp16 (7.25~B, 32 layers, 8 KV heads of 128; the host-pinned offload could not be allocated on the 14.56~GiB board, CUDA OOM recorded). Resident prefill 441.4~ms at 16.2~TFLOPS ($\kappa=0.249$), resident decode 73.1~ms (4.92~J per token).} \\
+\multicolumn{8}{p{0.97\linewidth}}{KV 131072~B/token (1.5$\times$ smaller than OPT), $(B\cdot S)^*=106{,}500$ tokens; out of sample: $T_{\mathrm{comp}}$ med 65.2\%, $E_{\mathrm{clk}}$ med 10.7\% (max 19.2\%) against $E_{R6}$ max 123.9\%; logits exact.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+

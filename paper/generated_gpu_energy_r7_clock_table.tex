@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Clock-aware dynamic-energy law (W1).} Dynamic energy per moved byte scaled by $\theta^{\gamma}$ ($\theta$: in-window mean SM clock over 1590~MHz). Absolute relative error (\%) over the same 90 measured operating points of Rounds~4--6: in-sample, leave-one-model-out (LOMO) and leave-one-regime-out (LORO). Constants refitted on each training fold only.}
+\label{tab:gpu_energy_r7_clock}
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+Model & $\gamma$ & LOMO med & LOMO p90 & LOMO max & LORO med & LORO max \\
+\midrule
+Round-6 (med 6.5) & 0 & 5.8 & 46.4 & 131.0 & 7.7 & 131.4 \\
+Clock, $\gamma=2$ & 2 & 4.0 & 18.4 & 48.2 & 4.8 & 48.1 \\
+Clock, $\gamma$ fitted & 2.0 & 3.6 & 36.1 & 87.2 & 4.6 & 48.1 \\
+\midrule
+\multicolumn{7}{p{0.97\linewidth}}{Fitted: Round-6 $e_{\mathrm{mem}}$=80.1~pJ/bit; clock-aware $e_{\mathrm{mem}}(\theta=1)$=97.4~pJ/bit; $e_{\mathrm{flop}}$ fp16 1.50 vs 2.10~pJ, fp32 10.1 vs 11.1~pJ.} \\
+\midrule
+\multicolumn{7}{p{0.97\linewidth}}{\textbf{Clock scaling of throughput (W1-H1):} clock exponent $\alpha$ on the arithmetic term and $\beta$ on the stream term.} \\
+Round-6 ($\alpha=\beta=0$) & -- & 27.3 & 60.0 & 93.9 & 32.0 & 79.2 \\
+arithmetic ($\alpha=1$) & -- & 85.3 & 242.6 & 563.8 & 166.4 & 567.9 \\
+stream ($\beta=1$) & -- & 26.6 & 63.9 & 539.3 & 19.1 & 541.0 \\
+$\alpha$ fitted & -- & 49.9 & 161.6 & 205.8 & 70.9 & 248.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+

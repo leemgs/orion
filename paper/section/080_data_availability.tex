@@ -6,10 +6,12 @@
 All data supporting the reported processor, accelerator, GPU-energy and
 language-model measurements are included in the public repository at
 \url{https://github.com/leemgs/orion} (the version accompanying this manuscript
-is the repository tag \texttt{ne-review-2026-12-24-r5}), under
+is the repository tag \texttt{ne-review-2026-12-24-r7}), under
 \texttt{code/results/cpu\_probe/}, \texttt{code/results/colab\_probe/},
 \texttt{code/results/disk\_tier/}, \texttt{code/results/gpu\_energy/},
-\texttt{code/results/gpu\_energy\_r3/}, \texttt{code/results/gpu\_energy\_r4/}, \texttt{code/results/gpu\_energy\_r5/} and
+\texttt{code/results/gpu\_energy\_r3/}, \texttt{code/results/gpu\_energy\_r4/},
+\texttt{code/results/gpu\_energy\_r5/}, \texttt{code/results/gpu\_energy\_r6/},
+\texttt{code/results/gpu\_energy\_r7/} and
 \texttt{code/results/hardware\_context/}. These directories contain the raw JSONL
 records of the processor, language-model and Tesla T4 GPU-energy measurements
 (the Round-2 directories with per-window NVML cumulative-energy and power
@@ -25,7 +27,14 @@ per-window records: host-CPU memory bandwidth and CPU inference of OPT-350M, the
 OPT-2.7B and OPT-6.7B-class fp16 checkpoints resident and host-pinned, the fp16
 OPT-1.3B prefill point and decode capacity-limited grid, the batch and KV-cache
 sweeps, idle-power blocks, the two pre-measurement amendments and the recorded
-outcome of the queued TPU v5e-8 capability kernel), the machine-readable JSON summaries used in the text and
+outcome of the queued TPU v5e-8 capability kernel), the Round-6 directory
+(archived first session on the uncached decode path and the corrected cache-path
+session: unified design law, batched KV-cache decode grid, Qwen2.5-1.5B,
+second-session repeat and corrected re-measurement of the Round-5 decode
+blocks) and the Round-7 directory (clock-aware law analysis on the committed
+Round-4--6 records, the batched KV-cache boundary grid on OPT-1.3B fp16, the
+Mistral-7B and SmolLM2-1.7B third-family block, and the archived run info of
+the three failed attempts with zero records), the machine-readable JSON summaries used in the text and
 tables, the recomputed label counts of Supplementary Table~2
 (\texttt{code/results/disk\_tier/threshold\_sensitivity.json}), the $R_B$
 bootstrap summary (\texttt{code/results/disk\_tier/rb\_uncertainty.json}) and

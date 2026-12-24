@@ -34,7 +34,25 @@ batched KV-cache decode grid that shows the weight-to-KV- dominated
 step-time transition and the energy-per-token gain of batching, a second model
 family, Qwen2.5-1.5B, a second-session repeat and the corrected re-measurement
 of the Round-5 decode blocks; a TPU v5e-8 allocation stayed queued and is
-recorded, and no host CPU energy is claimed). The
+recorded, and no host CPU energy is claimed), and a Round-7 pair of
+preregistered kernels that (i) turn the in-window SM-clock series already
+stored with every Round-4–6 window into a clock-aware dynamic-energy law
+(dynamic energy per byte scaling as θ²; leave-one-model-out energy error
+falls from 5.8/46.4/131.0% to 4.0/18.4/48.2% median/90th percentile/maximum,
+with throughput shown to be clock-invariant on the power-capped board and no
+residual temperature correlation), (ii) push the batched KV-cache grid on
+OPT-1.3B fp16 to the 16 GB board's limit: two points at B·S = 24,576 tokens
+are feasible (KV cache twice the weights, peak 13.22 GB) and eight larger
+candidates failed with the CUDA out-of-memory message recorded verbatim, and
+at the feasible maximum the synchronous overlap ratio reaches R_B = 1.34, so
+the overlap boundary lies inside a single board, and (iii) add two new model
+families measured out of sample — SmolLM2-1.7B through the full six-point
+layout (logits exact; energy error 8.2% median and 37.8% maximum with θ²
+against 68.6% maximum for the Round-6 form) and Mistral-7B-v0.3 (7.25 B,
+grouped-query attention) as a resident anchor, whose host-pinned offload
+could not be allocated on the 14.56 GiB board (recorded); the TPU v5e-8
+allocation was still queued after six hours and no TPU data exist. Three
+earlier Round-7 attempts wrote zero records and are archived. The
 new energy measurement is board-level telemetry, not a chip-only or
 HBM-interface measurement, and the manuscript states this evidence boundary
 plainly. A Tesla P100 (HBM2) was requested for the second architecture; Kaggle
@@ -141,11 +159,11 @@ ideal-overlap bound for transfer-dominated steps ($R_B<1$) and fell short near
 $R_B\approx1$; we report both outcomes in full, alongside a cell-level
 bootstrap of $R_B$ showing that 15/16 and 16/16 overlap labels are stable to
 within-session resampling. We make no claim about production serving stacks,
-models above 6.7 billion parameters, chip-level energy sensors, policy rankings
+models above 7.25 billion parameters, chip-level energy sensors, policy rankings
 across production stacks, per-device boundary values or hardware-population
 generalisation. A persistent archive DOI
 is not yet assigned; the reviewed version is identified by the repository tag
-`ne-review-2026-12-24-r6` and the exact commit, and all data and analysis code
+`ne-review-2026-12-24-r7` and the exact commit, and all data and analysis code
 are available during review at https://github.com/leemgs/orion (MIT licence).
 
 **Why *Nature Electronics*.** The journal spans memory, digital circuits,
@@ -164,7 +182,7 @@ competing interests. AI coding assistants (Anthropic Claude through Claude Code
 and OpenAI Codex) were used throughout the project for code, text and analysis,
 and executed the processor and language-model measurements in cloud sandbox
 sessions; the earlier accelerator sweeps were run by the author, and the T4
-energy/policy sessions (Round 2, Round 3 and Round 4) were executed by an AI assistant
+energy/policy sessions (Rounds 2–7) were executed by an AI assistant
 through the author's Kaggle account with the released scripts. This use, and
 the provenance of every result, is disclosed in the Methods; AI tools are not
 authors and the author is accountable for the work.

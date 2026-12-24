@@ -11,8 +11,10 @@ at which a second package repays its idle power. Held out one checkpoint or one
 regime at a time, the energy equation has a median error of
 \GpuRSixLawEnLomoMedPct\%, the prefill compute time \GpuRSixLawPreLomoMedPct\%
 and the synchronous step \GpuRSixLawStepLomoMedPct\% across five checkpoints of
-two families, and the failure modes are named: clock state in resident decode,
-attained overlap in double buffering, and queueing, which no term contains.
+two families (the clock state of resident decode is now a term, cutting the
+held-out 90th percentile to \GpuRSevenClkEnLomoPnin\%), and the remaining
+failure modes are named: attained overlap in double buffering, and queueing,
+which no term contains.
 
 For the electronics reader the levers are concrete. Moving one fp16
 7-billion-parameter weight pass through the measured host path costs
@@ -37,14 +39,15 @@ machine learning: an out-of-core sparse solver or a staging pipeline can report
 the same five quantities. The evidence remains confined to inference.
 
 Several limitations are material. The measurements cover one host processor,
-three accelerators, released checkpoints from 350 million to 6.7 billion
-parameters of two families, one 355-million-parameter disk decoder and
-board-level energy telemetry on one T4 pair in two sessions; there is no HBM2
+three accelerators, released checkpoints from 350 million to 7.25 billion
+parameters of four families, one 355-million-parameter disk decoder and
+board-level energy telemetry on one T4 pair; there is no HBM2
 accelerator (retired; the TPU v5e-8 allocation stayed queued), no host CPU
-energy (no RAPL domain), no chip-level sensor, no measured model above 6.7
+energy (no RAPL domain), no chip-level sensor, no measured model above 7.25
 billion parameters (70 billion remains a corrected projection), and no
 production serving stack or request queueing. The batched grid stops at
-$S=2048$ (OPT learned positions) and $f=0.5$; standard deviations describe
+$S=2048$ (OPT learned positions) and $f=0.5$, and the 7.25-billion-parameter
+checkpoint was measured resident only; standard deviations describe
 repeated windows on one machine, not hardware-population uncertainty, and no
 causal inference is supported.
 

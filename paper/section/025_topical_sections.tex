@@ -119,11 +119,13 @@ prefill, resident and offloaded decode, batched decode), the energy error is
 With measured inputs the additive bound is conservative (measured step
 \GpuRSixLawAddMedPct\% below $T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ for
 synchronous staging) and the overlap bound tight (step \GpuRSixLawOvlMedPct\%
-above $\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$). The largest residuals
-are resident decode points whose board clock differs from that of the training
-folds (measured SM clocks span about 300--1600~MHz across decode records):
-clock state is the main term the law does not model, and it is reported, not
-absorbed.
+above $\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$). Clock state, the largest unmodelled term, now enters the law: the in-window
+SM clock (\GpuRSevenClkWindowMin--\GpuRSevenClkWindowMax~MHz) scales the
+dynamic energy per byte as $\theta^2$ (DVFS), lowering the held-out energy
+error to \GpuRSevenClkEnLomoMed\% median (90th percentile
+\GpuRSevenClkEnLomoPnin\%, maximum \GpuRSevenClkEnLomoMax\%; regime-out
+maximum \GpuRSevenClkEnLoroMax\%), while throughput stays clock-invariant
+(fitted exponent \GpuRSevenAlphaFitSixteen), the board being power-capped.
 
 \begin{figure}[t]
 \centering
@@ -133,7 +135,8 @@ absorbed.
 measured board energy for every measured operating point of Rounds~4--6
 (OPT-350M/1.3B/2.7B/6.7B and Qwen2.5-1.5B, T4 boards, host CPU not shown
 because its energy is unmeasurable); dotted lines are $\pm30\%$; the
-leave-one-model-out median is \GpuRSixLawEnLomoMedPct\%. \textbf{b}, Overlap
+leave-one-model-out median is \GpuRSixLawEnLomoMedPct\% (\GpuRSevenClkEnLomoMed\% with the
+clock-aware $\theta^2$ energy term of Round~7). \textbf{b}, Overlap
 ratio $R_B$ against the offloaded weight fraction $f$; the boundary
 $f^*=T_{\mathrm{comp}}B_{\mathrm{slow}}/W_{\mathrm{dec}}$ (Eq.~\eqref{eq:law_boundaries})
 places the measured points on their side of $R_B=1$ (\GpuRSixLawBoundAgree{} of
@@ -318,7 +321,8 @@ OPT-1.3B rows are prefill and single-token decode forwards ($n=10$). The Tesla
 T4 Colab, A100 and TPU~v5e rows are earlier single-session runs with
 per-point summaries only. Round-3 tables are Supplementary Tables~6--8; Round-4
 tables are Supplementary Tables~9--15; Round-5 tables are Supplementary
-Tables~16--22; Round-6 tables are Supplementary Tables~23--27.}
+Tables~16--22; Round-6 tables are Supplementary Tables~23--27; Round-7 tables
+are Supplementary Tables~28--30.}
 \label{tab:accel}
 \setlength{\tabcolsep}{2pt}
 \footnotesize
@@ -361,20 +365,21 @@ $(B\cdot S)^*=\GpuRSixKvTransitionTokens$ tokens. Across the Z2 grid
 fully valid logits, \GpuRSixKvLogitValidPct\%) resident decode step time rose
 from \GpuRSixKvResMinMs{} to \GpuRSixKvResMaxMs~ms and synchronous step time
 from \GpuRSixKvSyncMinMs{} to \GpuRSixKvSyncMaxMs~ms as $B\cdot S$ grew from 128
-to 32{,}768 tokens, tracking $(W_{\mathrm{dec}}+k_{\mathrm{KV}}BS)/B_{\mathrm{eff}}$
+to 16{,}384 tokens, tracking $(W_{\mathrm{dec}}+k_{\mathrm{KV}}BS)/B_{\mathrm{eff}}$
 at the rate measured at the smallest point within median
 \GpuRSixKvPredMedPct\% (maximum \GpuRSixKvPredMaxPct\%; Fig.~\ref{fig:design_law}c,
 Supplementary Table~25). Energy per token fell from \GpuRSixKvEtokMax~J
 ($B=\GpuRSixKvEtokMaxB$, $S=\GpuRSixKvEtokMaxS$) to \GpuRSixKvEtokMin~J
 ($B=\GpuRSixKvEtokMinB$, $S=\GpuRSixKvEtokMinS$): batching amortises the weight
-stream. Yet $R_B$ for synchronous staging rose only to \GpuRSixKvRbSyncMax{}
-(from \GpuRSixKvRbSyncMin{}) and never reached 1: with the measured achieved
-rate of \GpuRSixKvAchMaxGBs~GB~s$^{-1}$ at the largest point, reaching $R_B=1$
-would need \GpuRSixKvRbOneNeedBytesGB~GB per step (KV about
-\GpuRSixKvRbOneKvOverWeight$\times$ the weights) against a transfer of
-\GpuRSixKvRbOneNeedTransferS~s, beyond the capacity of a 16~GB board at this
-precision. In decode on this link, coordination dominance is therefore out of
-reach and the regime stays I/O-limited.
+stream. A Round-7 grid pushed above it (ten candidates, 24,576--32,768
+tokens): two were feasible, $(16,1536)$ and $(12,2048)$
+($B\cdot S=24{,}576$, KV twice the weights, peak \GpuRSevenBPeakGB~GB);
+eight raised CUDA out of memory by 24--118~MiB (Supplementary Table~28). At
+the feasible maximum synchronous $R_B$ reached $R_B=\GpuRSevenBRbMax$ ($T_{\mathrm{comp}}=\GpuRSevenBTcompMs$~ms against
+$T_{\mathrm{transfer}}=\GpuRSevenBTxferMs$~ms): the boundary $R_B=1$ lies
+inside a 16~GB board and coordination dominance in decode becomes reachable
+once $B\cdot S$ exceeds about 18,000 tokens, where energy per token stops
+falling ($\GpuRSevenBEtokRes$~J at the maximum).
 
 \emph{A second model family.} Qwen2.5-1.5B (GQA with \GpuRSixQwenKvHeads{} KV
 heads against \GpuRSixQwenHeads{} query heads, SwiGLU, RMSNorm, rotary
@@ -391,6 +396,18 @@ grouped-query attention cuts the KV cache to \GpuRSixQwenKvTokenB~B per token,
 \GpuRSixQwenKvRatio$\times$ smaller than OPT's multi-head cache, and moves
 $(B\cdot S)^*$ out by the same factor: at equal memory, KV compression buys
 context length linearly.
+A third family, \GpuRSevenFamilyName{} (\GpuRSevenFamilyParamsB~B, multi-head
+attention), ran the same six-point layout with exact logits: prefill
+\GpuRSevenFamilyTflops~TFLOPS ($\kappa=\GpuRSevenFamilyKappa$), transfer
+within \GpuRSevenFamilyTransferErrPre\%, $R_B<1$. Held out
+entirely, OPT-and-Qwen2.5 constants predict its compute time within
+\GpuRSevenOosTcompMax\% and step energy within \GpuRSevenOosEnClkMed\%
+(\GpuRSevenOosEnClkMax\% maximum). \GpuRSevenMistralName{}
+(\GpuRSevenMistralParamsB~B, \GpuRSevenMistralKvHeads{} KV heads) was
+resident only (host-pinned offload exceeded the board): prefill
+\GpuRSevenMistralTflops~TFLOPS at the same $\kappa=\GpuRSevenMistralKappa$,
+decode \GpuRSevenMistralDecodeMs~ms per token, KV cache
+\GpuRSevenMistralKvRatio$\times$ smaller than OPT's.
 
 \emph{A second session.} The repeat session measured idle power at
 \GpuRSixRepIdleW~W per board (Round~5 \GpuRSixRepIdleRFiveW~W,

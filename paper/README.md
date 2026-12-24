@@ -95,6 +95,13 @@ the lettering leaves that range.
   crossover, boundary) — macros and Supplementary Tables 16–22 for the Round-5
   host-CPU, OPT-2.7B/6.7B-class, gap-fill, batch/KV, idle-power crossover and
   energy-versus-bandwidth boundary analysis (`code/experiments/analyze_gpu_energy_r5.py`).
+- `generated_gpu_energy_r7.tex` and the three `generated_gpu_energy_r7_*_table.tex`
+  files (clock, boundary, family) — macros and Supplementary Tables 28–30 for the
+  Round-7 clock-aware dynamic-energy law, the reachable batched KV-cache boundary
+  grid, the third model family (SmolLM2-1.7B, out-of-sample test) and the
+  Mistral-7B-v0.3 resident anchor (`code/experiments/analyze_gpu_energy_r7.py`);
+  the two-panel clock-law figure is `figures/orion_clock_law.png` (Supplementary
+  figure, not a display item).
 - `generated_*.tex` — numerical macros and table bodies exported from the
   committed records (never hand-edited).
 - `check_submission.py` — Nature Electronics rule and structure audit

@@ -144,6 +144,14 @@ def main() -> int:
             z.write(FIGURES[0], "figures/" + FIGURE_NAMES[0])
             z.write(FIGURES[1], "figures/Figure2_hardware_context.png")
             z.write(FIGURES[2], "figures/Figure3_two_tier_decoding.png")
+            clock_fig = PAPER / "figures" / "orion_clock_law.png"
+            if clock_fig.exists():
+                z.write(clock_fig, "figures/orion_clock_law.png")
+            for extra in (SUB / "gpu_energy_r7_protocol.md", SUB / "abstract_NE.txt",
+                          SUB / "NE_SUBMISSION_CHECKLIST.md",
+                          SUB / "portal_submission_guide_NE.md"):
+                if extra.exists():
+                    z.write(extra, "source/paper/submission/" + extra.name)
             add_tree(z, SOURCES, PAPER, prefix="source/paper/")
             z.writestr("README.txt", README_TEXT)
 

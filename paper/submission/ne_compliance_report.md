@@ -1,4 +1,4 @@
-# Nature Electronics pre-submission audit — 2026-12-24 (round 4: interconnect, second package, precision, larger checkpoint and board DVFS)
+# Nature Electronics pre-submission audit — 2026-12-24 (final round 7: clock-aware energy law, reachable batched KV boundary, third and fourth model families)
 
 Target: *Nature Electronics* (ISSN 2520-1131), **Article**, **traditional
 subscription** publishing route (₩0 APC). Rules verified on
@@ -16,10 +16,10 @@ in `cover_letter_NE.md`.
 
 | Requirement | NE Article guideline | Manuscript |
 |---|---|---|
-| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,500 words** |
+| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,499 words** |
 | Abstract | approximately 150 words, unreferenced | **150 words**, no citations |
 | Display items | up to 6 figures and/or tables | **6** (Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3) |
-| Structure | Introduction (no heading) → short topical headings → Conclusions → Methods (subheadings) | as required: 6 topical `\section*` headings, `Conclusions`, 14 Methods subsections |
+| Structure | Introduction (no heading) → short topical headings → Conclusions → Methods (subheadings) | as required: 6 topical `\section*` headings, `Conclusions`, 15 Methods subsections |
 | References | typically up to 50; titles required for Articles | **50** entries, all with titles; sequential numbering; DOI/arXiv registry check 43/43 |
 | Website URLs | parenthetical in main text | IEA and Epoch AI URLs in the Introduction; removed from their bib entries |
 | Data availability | standalone, after Methods | `section/080_data_availability.tex` |
@@ -28,12 +28,12 @@ in `cover_letter_NE.md`.
 
 `python paper/check_build.py --references` reports 0 overfull boxes, 0 undefined
 references or citations, 50 references cited and printed, 43/43 DOI/arXiv
-identifiers registered. Built PDFs: `paper/main.pdf` (46 pp.) and
-`paper/supplementary.pdf` (29 pp., including the Round-2 Supplementary Note and
+identifiers registered. Built PDFs: `paper/main.pdf` (48 pp.) and
+`paper/supplementary.pdf` (31 pp., including the Round-2 Supplementary Note and
 Supplementary Tables 4–5, the Round-3 note and Supplementary Tables 6–8, the
 Round-4 note and Supplementary Tables 9–15, the Round-5 note and
-Supplementary Tables 16–22, and the Round-6 note and Supplementary
-Tables 23–27). `paper/check_aip.py --compile` verifies a
+Supplementary Tables 16–22, the Round-6 note and Supplementary
+Tables 23–27, and the Round-7 note and Supplementary Tables 28–30). `paper/check_aip.py --compile` verifies a
 single-file TeX dry run with the 50 `.bbl` entries inlined.
 
 Figure lettering is inside the 5–7 pt range NE asks for (all figures drawn at
@@ -178,11 +178,61 @@ measured.
   3,417 words; abstract 150 words; 107 tests passed (2 skipped). No device,
   circuit, silicon or interposer was fabricated.
 
+- **Round-7 additions (final)**: a seventh preregistered protocol (committed at
+  `d2c0b04` before measurement) with three dated amendments written before each
+  re-run (`4842070` catches an offload CUDA OOM inside the block and keeps the
+  resident records, adds batch-extended boundary candidates and splits the two
+  blocks into separate kernels; `6a1793a` builds the Z2B KV cache with
+  128-token chunked prefill and records the chunked/full-prefill check;
+  `590c770` re-runs Z2B with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`).
+  Three failed attempts with zero records are archived
+  (`run_info_r7_t4_attempt1.json`, `run_info_r7_z2b_attempt2.json`,
+  `run_info_r7_z2b_attempt3.json`). Two kernels completed:
+  `geunsiklim/orion-r7-z2b` (session `r7_z2b`, 40 per-window records) and
+  `geunsiklim/orion-r7-z3d` (session `r7_z3d`, 80 records), both with probe
+  SHA-256 `a722064c…`. Results: (i) **clock-aware dynamic-energy law** (W1,
+  analysis of the committed Round-4–6 records; in-window mean SM clock
+  362–1590 MHz vs post-window snapshot 723–1590 MHz, Spearman 0.64; throttle
+  register non-zero in 81% of samples; temperature 64–81 °C): dynamic energy
+  per byte scales as θ² (DVFS, γ=2 fixed), lowering LOMO median/p90/max from
+  5.8/46.4/131.0% to **4.0/18.4/48.2%** and LORO max from 131.4% to **48.1%**
+  (γ fitted in-fold: median 2.0; sensitivity monotone from γ=0 to γ=2, rising
+  again at 2.5); temperature shows no residual correlation (Spearman 0.03);
+  against the measured window power the dynamic-energy prediction agrees to
+  8.1% median / 36.7% p90 / 90.8% max (Pearson 0.992, n=90); throughput is
+  clock-invariant (fitted α = 0.0 fp16/fp32; α=1 degrades LOMO median to
+  85.3%; β=1 degrades the maximum to 539%) — a recorded negative result for
+  the clock-scaling hypothesis; (ii) **reachable batched KV boundary** (W2,
+  OPT-1.3B fp16, 10 candidates of 24,576–32,768 tokens): (16,1536) and
+  (12,2048) feasible at B·S = 24,576 tokens (KV 2.00× weights, peak 13.22 GB,
+  R_B = 1.34, logits exact, restore check 0.0); 8 further candidates raised
+  CUDA out-of-memory by 24–118 MiB (messages recorded verbatim); the chunked
+  vs full-prefill check on a (2,512) prompt recorded max|Δlogit| = 3.1×10⁻²
+  with exact cache length; (iii) **third and fourth families** (W3):
+  SmolLM2-1.7B (1.71 B, 24 layers, 32 KV heads of 64, multi-head → KV/token
+  equals OPT-1.3B's 196,608 B, (B·S)* = 16,385 tokens) through the full
+  six-point layout — prefill 16.3 TFLOPS (κ 0.250), transfer time within
+  −3.9%, sync/resident 1.88× prefill and 6.38× decode, logits exact;
+  out of sample (fitted on OPT + Qwen2.5 only: A_fp16 11.6 TFLOPS, ψ 0.35)
+  T_comp error median 33.2% (max 42.6%), step energy median 8.2% / max 37.8%
+  at γ=2 against 7.8% / 68.6% at γ=0, R_B max 48.4%. Mistral-7B-v0.3
+  (7.25 B, 32 layers, GQA 8 KV heads of 128 → 131,072 B/token, 1.5× smaller
+  than OPT, (B·S)* = 106,500 tokens) loaded on one board and was measured
+  resident only (host-pinned offload CUDA OOM recorded verbatim); prefill
+  16.2 TFLOPS (κ 0.249), decode 73.1 ms/token (4.92 J); out-of-sample
+  clock-aware energy median 10.7% (max 19.2%) against 123.9% for γ=0;
+  (iv) **TPU v5e-8 capability kernel still QUEUED** after six hours with no
+  cancel control in the UI — the account's single batch-TPU slot stayed
+  occupied and no TPU data exist. New Round-7 SI tables 28–30 and the
+  two-panel clock-law figure `paper/figures/orion_clock_law.png`; main text
+  3,499 words; abstract 150 words; 117 tests passed (2 skipped). No device,
+  circuit, silicon or interposer was fabricated.
+
 ## Availability statements
 
-- **Data availability** names the repository tag `ne-review-2026-12-24-r6`, the
-  seven result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
-  `gpu_energy`, `gpu_energy_r3`, `gpu_energy_r4`, `gpu_energy_r5`, `gpu_energy_r6`, `hardware_context`), what each contains
+- **Data availability** names the repository tag `ne-review-2026-12-24-r7`, the
+  result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
+  `gpu_energy`, `gpu_energy_r3`, `gpu_energy_r4`, `gpu_energy_r5`, `gpu_energy_r6`, `gpu_energy_r7`, `hardware_context`), what each contains
   (including raw per-window T4 NVML records and the Round-3/Round-4 capability/clock/
   throttle/PCIe fields), the missing raw traces of the legacy accelerator
   sweeps, and the threshold-sensitivity / R_B-bootstrap summaries. Archive

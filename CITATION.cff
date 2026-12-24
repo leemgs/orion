@@ -15,7 +15,11 @@ abstract: >-
   OPT-1.3B fp16, Qwen2.5-1.5B second model family, second-session repeat and
   corrected-cache re-measurement of the Round-5 decode blocks; the first
   Round-6 session's decode records are archived and labelled as collected on
-  the uncached decode path) and
+  the uncached decode path; Round-7: clock-aware dynamic-energy law on the
+  committed Round-4-6 records without new measurement, batched KV-cache
+  boundary grid on OPT-1.3B fp16 to B*S=24,576 tokens, SmolLM2-1.7B third
+  model family out of sample and Mistral-7B-v0.3 resident anchor; three failed
+  Round-7 attempts are archived with zero records) and
   the analytical hardware-context constants with their sources.
 authors:
   - family-names: Lim
@@ -25,7 +29,7 @@ authors:
 repository-code: "https://github.com/leemgs/orion"
 url: "https://github.com/leemgs/orion"
 license: MIT
-version: "ne-review-2026-12-24-r6+"
+version: "ne-review-2026-12-24-r7+"
 date-released: "2026-12-24"
 keywords:
   - memory hierarchy

@@ -1064,3 +1064,97 @@ No device, circuit, silicon or interposer was fabricated.
 \input{generated_gpu_energy_r6_family_table}
 
 \input{generated_gpu_energy_r6_repeat_table}
+
+\subsection{Round-7 measurements: clock-aware dynamic energy, the reachable KV-cache boundary and a third model family}
+
+The Round-7 protocol (\path{paper/submission/gpu_energy_r7_protocol.md},
+committed at \texttt{d2c0b04}) added three items on the same Kaggle Tesla T4
+$\times$2 runtime with two kernels (\texttt{geunsiklim/orion-r7-z2b} and
+\texttt{geunsiklim/orion-r7-z3d}); two earlier attempts wrote zero records and
+are archived (\path{code/results/gpu_energy_r7/run_info_r7_t4_attempt1.json},
+\path{run_info_r7_z2b_attempt2.json}). The Round-5 TPU v5e-8 kernel was still
+\texttt{QUEUED} after six hours and the UI offered no cancel control, so the
+single batch-TPU slot stayed occupied and no TPU data exist.
+
+\emph{Clock-aware dynamic energy (W1).} The Round-6 analysis stored the
+post-window clock snapshot; here the in-window series are used. Across the 90
+points of the Round-4--6 operating-point table the window-mean SM clock spans
+\GpuRSevenClkWindowMin--\GpuRSevenClkWindowMax~MHz (post-window snapshot
+\GpuRSevenClkSnapMin--\GpuRSevenClkSnapMax~MHz; Spearman
+$\rho=\GpuRSevenSnapRho$), $\theta\in[\GpuRSevenThetaMin,\GpuRSevenThetaMax]$,
+window-mean board power \GpuRSevenPwrMin--\GpuRSevenPwrMax~W, temperature
+\GpuRSevenTempMin--\GpuRSevenTempMax$^\circ$C, and the throttle register is
+non-zero in a mean fraction \GpuRSevenThrottleFrac{} of samples (SW power cap;
+$\rho(\theta,\text{throttle})=\GpuRSevenThrottleRho$). With the DVFS exponent
+$\gamma=2$ fixed, the held-out energy errors fall from
+\GpuRSevenRSixEnLomoMed\% / \GpuRSevenRSixEnLomoPnin\% / \GpuRSevenRSixEnLomoMax\%
+(Round-6 LOMO median / p90 / max) to \GpuRSevenClkEnLomoMed\% /
+\GpuRSevenClkEnLomoPnin\% / \GpuRSevenClkEnLomoMax\% (LORO median
+\GpuRSevenClkEnLoroMed\%, p90 \GpuRSevenClkEnLoroPnin\%, max
+\GpuRSevenClkEnLoroMax\%); the in-fold fitted exponent has median
+$\gamma=\GpuRSevenGFitMedian$ (folds: \GpuRSevenGFitFolds). Scaling the
+arithmetic throughput by clock is rejected by the data (LOMO median of
+$T_{\mathrm{comp}}$: \GpuRSevenTcompAlphaOneLomoMed\% for $\alpha=1$ against
+\GpuRSevenTcompBaseLomoMed\% for the constant $A_{\mathrm{dtype}}$; fitted
+$\alpha=\GpuRSevenAlphaFitSixteen$ fp16, $\GpuRSevenAlphaFitThreeTwo$ fp32),
+consistent with a power-capped board whose throttle register is set; scaling
+the stream term by clock ($\beta=1$) degrades the maximum error to
+\GpuRSevenTcompBetaOneLomoMax\%. The residual shows no temperature correlation
+(Spearman $\rho=\GpuRSevenTempRhoRSix$ for the Round-6 form and
+$\rho=\GpuRSevenTempRhoClk$ for the clock-aware form). Against the measured window
+power, the clock-aware dynamic-energy prediction agrees to
+\GpuRSevenPwrErrMed\% median (\GpuRSevenPwrErrPnin\% p90, \GpuRSevenPwrErrMax\%
+max; Pearson $r=\GpuRSevenPwrCorr$). Supplementary Table~\ref{tab:gpu_energy_r7_clock}.
+
+\emph{Reachable batched KV-cache boundary (W2).} With the KV cache built by
+128-token chunked prefill (chunked/full check on a (2,512) prompt: maximum
+$|\Delta\mathrm{logit}|=\GpuRSevenChunkDiff$ with cache length exact; every
+per-point logit check compares against a reference decoded from the same cache
+and is exact), the largest feasible point on the 14.56~GiB board is
+$B\cdot S=\GpuRSevenBMaxTokens$ tokens ($\GpuRSevenBMaxBS$; \GpuRSevenBNok{} of
+10 candidates feasible, \GpuRSevenBNfail{} OOM with the CUDA message recorded
+verbatim; first OOM at $B\cdot S=\GpuRSevenBMinoomTokens$ tokens,
+\GpuRSevenBMinoomBS). The KV share reaches \GpuRSevenBKvOverWeightMax$\times$
+the weights; the measured overlap ratio reaches $R_B=\GpuRSevenBRbMax$
+($R_B\geq1$: \GpuRSevenBRbReached), with exact logits (\GpuRSevenBLogitPct\%)
+and restore self-check $\leq\GpuRSevenBRestoreMax$. Supplementary
+Table~\ref{tab:gpu_energy_r7_boundary}.
+
+\emph{Third family, out of sample (W3).} \GpuRSevenFamilyName{} fp16
+(\GpuRSevenFamilyParamsB~B, \GpuRSevenFamilyLayers{} layers,
+\GpuRSevenFamilyKvHeads{} KV heads of \GpuRSevenFamilyHeadDim, multi-head;
+\GpuRSevenFamilyPlacement) reached \GpuRSevenFamilyTflops~TFLOPS prefill
+($\kappa=\GpuRSevenFamilyKappa$), with \GpuRSevenFamilyKvTokenB~B KV per token
+(the same as OPT-1.3B) and $(B\cdot S)^*=\GpuRSevenFamilyTransitionTokens$
+tokens. Transfer time matches
+$D/B_{\mathrm{slow}}$ within \GpuRSevenFamilyTransferErrPre\% (prefill) and
+\GpuRSevenFamilyTransferErrDec\% (decode); sync over resident step time is
+\GpuRSevenFamilySyncOverResPre$\times$ (prefill) and
+\GpuRSevenFamilySyncOverResDec$\times$ (decode); logits exact
+(\GpuRSevenFamilyLogitPct\%). Constants fitted on OPT and Qwen2.5.1 only
+($A_{\mathrm{fp16}}=\GpuRSevenOosAFpSixteen$~TFLOPS) predict this family's
+compute time within \GpuRSevenOosTcompMed\% median (\GpuRSevenOosTcompMax\% max),
+its step energy within \GpuRSevenOosEnClkMed\% (\GpuRSevenOosEnClkMax\% max)
+with $\gamma=2$ against \GpuRSevenOosEnSixMed\% (\GpuRSevenOosEnSixMax\% max)
+with $\gamma=0$, and $R_B$ within \GpuRSevenOosRbMax\%. A second new family,
+\GpuRSevenMistralName{} fp16 (\GpuRSevenMistralParamsB~B,
+\GpuRSevenMistralLayers{} layers, \GpuRSevenMistralKvHeads{} KV heads of
+\GpuRSevenMistralHeadDim), loaded on one board; its host-pinned offload was
+not allocatable on the 14.56~GiB board (CUDA out of memory recorded verbatim in
+\texttt{run\_info\_r7\_z3d.json}), so it contributes resident prefill and
+decode as a larger anchor: \GpuRSevenMistralTflops~TFLOPS prefill
+($\kappa=\GpuRSevenMistralKappa$), \GpuRSevenMistralDecodeMs~ms per decode
+token (\GpuRSevenMistralDecodeJ~J), KV \GpuRSevenMistralKvTokenB~B per token
+(\GpuRSevenMistralKvRatio$\times$ smaller than OPT, GQA) and
+$(B\cdot S)^*=\GpuRSevenMistralTransitionTokens$ tokens; out of sample the
+clock-aware energy law predicts its two points within
+\GpuRSevenMistralOosEnClkMed\% (max \GpuRSevenMistralOosEnClkMax\%) against
+\GpuRSevenMistralOosEnSixMax\% for the Round-6 form. Supplementary
+Table~\ref{tab:gpu_energy_r7_family}.
+
+\input{generated_gpu_energy_r7_clock_table}
+
+\input{generated_gpu_energy_r7_boundary_table}
+
+\input{generated_gpu_energy_r7_family_table}
+
