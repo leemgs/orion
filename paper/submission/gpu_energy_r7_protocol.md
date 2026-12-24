@@ -206,6 +206,28 @@ only and writes `code/results/gpu_energy_r7/summary.json`, the macros
 
 ## Post-failure amendment (2026-12-24, written after the failed first attempt and before the re-run)
 
+**Second attempt (`geunsiklim/orion-r7-z2b`, 2026-12-24 09:47--09:51 UTC) and
+second amendment.** With the block run in a fresh process, all ten boundary
+candidates still raised CUDA out of memory, with identical accounting at every
+point (`11.97 GiB allocated by PyTorch, 2.38 GiB reserved but unallocated`,
+64.81 MiB free). The accounting identifies the cause: at a full-length prefill
+the eager-attention score buffer (batch x heads x S x S, twice with the
+softmax output) adds several gibibytes on top of the decoder weights and the
+KV cache, so the prefill, not the decode state, sets the memory ceiling
+(for example at `(16,1536)`: 2.42 GiB weights + 4.83 GiB KV + about 4.8 GiB
+attention buffers > 14.56 GiB). Since no record was produced, no measurement
+value exists from this attempt (`run_info_r7_z2b_attempt2.json` is archived).
+Amendment: in the Z2B block the KV cache is built by feeding the prompt in
+chunks of 128 tokens (causal attention over the growing cache is unchanged;
+the prefill is a cache-construction step and **not** a measured quantity in Z2:
+measured quantities are the isolated resident decode step, the isolated host
+transfer, the timed decode windows and the logit check). The equivalence of
+chunked and full prefill is checked at the start of the block on a
+`(2, min(512, 4*chunk))` prompt (last-position logits, tolerance 1e-3) and the
+difference is recorded in the run info (`chunked_prefill_check`). Everything
+else in the Z2B block (grid order, policies, windows, restore check, cache
+growth check, logit check, OOM recording) is unchanged.
+
 **What happened.** The first Round-7 kernel run (`geunsiklim/orion-r7-t4`,
 2026-12-24 09:37:31--09:42 UTC) wrote **0 records**. Its log shows: (i) the
 primary third-family model `mistralai/Mistral-7B-v0.3` (7.25 B parameters,

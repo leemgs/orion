@@ -3268,6 +3268,12 @@ Z3D_MODELS = [
 # a smaller attention-score working set.
 Z2B_GRID = [(16, 1536), (12, 2048), (16, 1792), (14, 2048), (16, 1920),
             (24, 1024), (32, 768), (48, 512), (32, 1024), (64, 512)]
+# Round-7 amendment: the KV cache is built by feeding the prompt in chunks of
+# this many tokens (the prefill is a cache-construction step, not a measured
+# quantity; the quadratic eager-attention score buffer of a full-length prefill
+# is what made the larger B*S points OOM).  Equivalence to the full prefill is
+# checked on a small prompt at the start of the block and recorded.
+Z2B_PREFILL_CHUNK = 128
 
 
 # ---------------------------------------------------------------------------
@@ -3497,6 +3503,23 @@ def _kv_bytes_per_step(minfo, names, B, S):
     return int(2 * n_layers * n_kv * head_dim * S * B * names)
 
 
+def _prefill_cache_chunked(torch_mod, model, ids, chunk: int):
+    """Build the KV cache by feeding the prompt in chunks of ``chunk`` tokens.
+
+    The prefill itself is not a measured quantity in Z2 (measured quantities are
+    the isolated resident decode step, the isolated host transfer and the timed
+    decode windows); this only constructs the cache with a bounded transient
+    attention buffer. Causal attention over the growing cache is unchanged."""
+    cache = None
+    lg = None
+    ltk = None
+    S = int(ids.shape[1])
+    for start in range(0, S, int(chunk)):
+        seg = ids[:, start:start + int(chunk)]
+        lg, cache, ltk = _forward_last(torch_mod, model, seg, cache=cache, use_cache=True)
+    return lg, cache, ltk
+
+
 def run_z2(torch_mod, pynvml_mod, base_meta, log=print):
     import numpy as np
     records: list[dict] = []
@@ -3566,6 +3589,31 @@ def run_z2(torch_mod, pynvml_mod, base_meta, log=print):
             for key, ht in host_pinned[k].items():
                 shell_sd0[key].copy_(ht, non_blocking=True)
 
+    # chunked-prefill equivalence check (recorded; not scientific data)
+    try:
+        gen_c = torch_mod.Generator(device="cpu")
+        gen_c.manual_seed(Z2_SEED + 7)
+        n_c = min(4 * Z2B_PREFILL_CHUNK, 512)
+        ids_c = torch_mod.randint(0, vocab, (2, n_c), generator=gen_c).to("cuda:0")
+        install_resident()
+        torch_mod.cuda.empty_cache()
+        lg_full, c_full, _ = _forward_last(torch_mod, model, ids_c, cache=None, use_cache=True)
+        del c_full
+        torch_mod.cuda.empty_cache()
+        lg_ch, c_ch, _ = _prefill_cache_chunked(torch_mod, model, ids_c, Z2B_PREFILL_CHUNK)
+        d_c = float((lg_full.float() - lg_ch.float()).abs().max())
+        info["chunked_prefill_check"] = {
+            "shape": [int(x) for x in ids_c.shape], "chunk": Z2B_PREFILL_CHUNK,
+            "max_abs_logit_diff": d_c, "tolerance": LOGIT_TOL,
+            "ok": bool(d_c <= LOGIT_TOL), "cache_len": _cache_seq_len(c_ch)}
+        log(f"[Z2] chunked-prefill check {tuple(ids_c.shape)}: "
+            f"max|dlogit|={d_c:.2e} cache_len={_cache_seq_len(c_ch)} ok={bool(d_c <= LOGIT_TOL)}")
+        del lg_full, lg_ch, c_ch, ids_c
+        torch_mod.cuda.empty_cache()
+    except Exception as exc:
+        info["chunked_prefill_check"] = {"error": repr(exc)[:400], "ok": False}
+        log(f"[Z2] chunked-prefill check failed: {exc!r}"[:300])
+
     info["points"] = []
     for (B, S) in Z2B_GRID:
         point_info = {"batch": B, "seq_len": S}
@@ -3576,9 +3624,10 @@ def run_z2(torch_mod, pynvml_mod, base_meta, log=print):
             install_resident()
             torch_mod.cuda.empty_cache()
             torch_mod.cuda.reset_peak_memory_stats()
-            # one resident prefill builds the KV cache at (B, S)
-            last_lg, cache, ltk = _forward_last(torch_mod, model, ids,
-                                                cache=None, use_cache=True)
+            # one resident prefill builds the KV cache at (B, S) (chunked;
+            # the prefill is cache construction, not a measured quantity)
+            last_lg, cache, ltk = _prefill_cache_chunked(torch_mod, model, ids,
+                                                         Z2B_PREFILL_CHUNK)
             point_info["logits_to_keep_kw"] = ltk
             snap = _cache_snapshot(cache)
             point_info["cache_kind"] = snap["kind"]
@@ -3626,7 +3675,7 @@ def run_z2(torch_mod, pynvml_mod, base_meta, log=print):
                 torch_mod.cuda.max_memory_allocated())
 
             def build_cache_fresh():
-                _, c2, _ = _forward_last(torch_mod, model, ids, cache=None, use_cache=True)
+                _, c2, _ = _prefill_cache_chunked(torch_mod, model, ids, Z2B_PREFILL_CHUNK)
                 return c2, _cache_snapshot(c2)
 
             for pol in Z2_POLICIES:
@@ -3875,6 +3924,8 @@ def main() -> int:
         Z2_MODEL_IDS = ["facebook/opt-350m", "gpt2-medium"]
         Z2B_GRID = [(2, 64), (4, 32)]
         Z2_WINDOWS, Z2_WARMUP = 2, 1
+        global Z2B_PREFILL_CHUNK
+        Z2B_PREFILL_CHUNK = 16
         Z2_DECODE_MIN_STEPS, Z2_DECODE_MAX_STEPS, Z2_DECODE_TARGET_S = 4, 8, 0.25
         Z3D_MODELS = [{"tag": "smoke_small", "model_ids": ["HuggingFaceTB/SmolLM2-135M", "facebook/opt-350m"],
                        "seed_off": 24, "seq": 32}]
