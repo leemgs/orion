@@ -21,8 +21,8 @@ From `nature.com/natelectron/content`, `.../submission-guidelines`,
 
 | Item | Nature Electronics, Article | This manuscript |
 |---|---|---|
-| Main text | typically up to 3,500 words, excluding abstract, Methods, references, figure legends | 3,500 words |
-| Abstract | approximately 150 words, unreferenced | 149 words |
+| Main text | typically up to 3,500 words, excluding abstract, Methods, references, figure legends | 3,497 words |
+| Abstract | approximately 150 words, unreferenced | 147 words |
 | Display items | up to 6 figures and/or tables | 6 (Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3) |
 | Structure | Introduction (without heading) → a few short topical headings → Conclusions → Methods (subheadings) | as required |
 | References | typically up to 50; titles required for Articles; website URLs parenthetical in text | 50 (`reference-data.bib`) |
@@ -75,6 +75,12 @@ the lettering leaves that range.
   `generated_gpu_energy_policy_table.tex` — macros and Supplementary Tables 4–5
   for the Tesla T4 board-level energy and fixed-policy probe
   (`code/experiments/analyze_gpu_energy.py`).
+- `generated_gpu_energy_r3.tex`,
+  `generated_gpu_energy_r3_device_table.tex`,
+  `generated_gpu_energy_r3_model_table.tex`,
+  `generated_gpu_energy_r3_transfer_table.tex` — macros and Supplementary
+  Tables 6–8 for the Round-3 decomposition, multi-board, OPT-350M checkpoint
+  and coordinate-transfer analysis (`code/experiments/analyze_gpu_energy_r3.py`).
 - `generated_*.tex` — numerical macros and table bodies exported from the
   committed records (never hand-edited).
 - `check_submission.py` — Nature Electronics rule and structure audit

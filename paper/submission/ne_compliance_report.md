@@ -1,4 +1,4 @@
-# Nature Electronics pre-submission audit — 2026-12-24 (round 2: measured T4 GPU energy)
+# Nature Electronics pre-submission audit — 2026-12-24 (round 3: decomposition, multi-board and real-checkpoint offloading)
 
 Target: *Nature Electronics* (ISSN 2520-1131), **Article**, **traditional
 subscription** publishing route (₩0 APC). Rules verified on
@@ -16,10 +16,10 @@ in `cover_letter_NE.md`.
 
 | Requirement | NE Article guideline | Manuscript |
 |---|---|---|
-| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,500 words** |
-| Abstract | approximately 150 words, unreferenced | **143 words**, no citations |
+| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,497 words** |
+| Abstract | approximately 150 words, unreferenced | **147 words**, no citations |
 | Display items | up to 6 figures and/or tables | **6** (Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3) |
-| Structure | Introduction (no heading) → short topical headings → Conclusions → Methods (subheadings) | as required: 6 topical `\section*` headings, `Conclusions`, 9 Methods subsections |
+| Structure | Introduction (no heading) → short topical headings → Conclusions → Methods (subheadings) | as required: 6 topical `\section*` headings, `Conclusions`, 14 Methods subsections |
 | References | typically up to 50; titles required for Articles | **50** entries, all with titles; sequential numbering; DOI/arXiv registry check 43/43 |
 | Website URLs | parenthetical in main text | IEA and Epoch AI URLs in the Introduction; removed from their bib entries |
 | Data availability | standalone, after Methods | `section/080_data_availability.tex` |
@@ -28,9 +28,9 @@ in `cover_letter_NE.md`.
 
 `python paper/check_build.py --references` reports 0 overfull boxes, 0 undefined
 references or citations, 50 references cited and printed, 43/43 DOI/arXiv
-identifiers registered. Built PDFs: `paper/main.pdf` (35 pp.) and
-`paper/supplementary.pdf` (9 pp., including new Supplementary Note and
-Supplementary Tables 4–5). `paper/check_aip.py --compile` verifies a
+identifiers registered. Built PDFs: `paper/main.pdf` (37 pp.) and
+`paper/supplementary.pdf` (14 pp., including the Round-2 Supplementary Note and
+Supplementary Tables 4–5 and the Round-3 note and Supplementary Tables 6–8). `paper/check_aip.py --compile` verifies a
 single-file TeX dry run with the 50 `.bbl` entries inlined.
 
 Figure lettering is inside the 5–7 pt range NE asks for (all figures drawn at
@@ -86,17 +86,37 @@ measured.
   1+min(R_B,1/R_B) within 1.7% for R_B<1 (speed-up 1.06–1.69×) but reached only
   1.30–1.34× against 1.56–1.86× ideal at R_B=0.6–1.8; the disk-tier failure and
   non-reproduction stand as a negative result — both reported without averaging.
-- **Session reproducibility (new)**: two independent sessions had identical
-  script SHA-256; point-mean step latencies differed by a median of 0.3% and at
-  most 6%; n=10 windows/point/session (n=20 pooled), 95% bootstrap CIs
-  (10,000 resamples, seed 20261224) in Supplementary Table 5.
+- **Session reproducibility (T4)**: two independent Round-2 sessions had
+  identical script SHA-256; point-mean step latencies differed by a median of
+  0.3% and at most 6%; n=10 windows/point/session (n=20 pooled), 95% bootstrap
+  CIs (10,000 resamples, seed 20261224) in Supplementary Table 5.
+- **Round-3 additions**: a preregistered second T4 session (1,020 raw per-window
+  records; script SHA-256 `3f6a7ac4…` matched to the run log) reproduced the
+  synthetic probe (median point difference 0.2%, maximum 22.9%), cross-checked
+  the cumulative energy counter against the trapezoidal power integral (median
+  100.4%) and the PCIe RX counter against achieved bandwidth (r=1.00), measured
+  two T4 boards streaming concurrently (29.5 vs 30.4 pJ/bit at 512 MiB) and
+  float16/float32 streaming (both 30.0 pJ/bit), and offloaded the released
+  OPT-350M checkpoint (24 decoder layers, fp32; last-position logits identical
+  to the resident forward at all 32 point groups). Residency direction held for
+  pageable (2.12×) and pinned synchronous (1.19×); pinned overlap matched the
+  resident time (0.98×), reported as a non-strict direction. Movement increments
+  exceeded the 20 pJ/bit Eq. (6) floor at 16/24 offloaded points (all 14
+  synchronous points, 1.5–316×); the 8 points below are overlapped
+  configurations (7 negative increments, −1.7 to −0.04 J, one small positive
+  below the floor), attributed to the 6% point-to-point resident variation under
+  the 70 W board power cap (SM clocks 570–1590 MHz, throttle register non-zero in
+  88% of real-model windows). A Tesla P100 request was retired by Kaggle in
+  favour of T4×2 and host `intel-rapl` domains were absent: no HBM2 or
+  host-DRAM energy is claimed. Supplementary Tables 6–8.
 
 ## Availability statements
 
-- **Data availability** names the repository tag `ne-review-2026-12-24-r2`, the
-  five result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
-  `gpu_energy`, `hardware_context`), what each contains (including raw
-  per-window T4 NVML records), the missing raw traces of the legacy accelerator
+- **Data availability** names the repository tag `ne-review-2026-12-24-r3`, the
+  six result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
+  `gpu_energy`, `gpu_energy_r3`, `hardware_context`), what each contains
+  (including raw per-window T4 NVML records and the Round-3 capability/clock/
+  throttle/PCIe fields), the missing raw traces of the legacy accelerator
   sweeps, and the threshold-sensitivity / R_B-bootstrap summaries. Archive
   metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`) is prepared; no
   archive DOI is assigned.
@@ -113,7 +133,7 @@ measured.
 - AI use disclosed in Methods (“Use of AI tools and data provenance”); AI
   tools are not authors; the author is accountable.
 - No reporting summary required for this research type.
-- No Extended Data used; SI is a standalone combined PDF (6 pp.).
+- No Extended Data used; SI is a standalone combined PDF (14 pp.).
 
 ## Journal-specific items for the corresponding author
 
@@ -124,7 +144,7 @@ measured.
    answer text is in `CODE_SOFTWARE_CHECKLIST_GUIDE.md` and the readiness
    summary in `NE_SUBMISSION_CHECKLIST.md`.
 3. **Version of record:** commit the exact version and tag it
-   `ne-review-2026-12-24-r2`; deposit that tag in a persistent repository and add
+   `ne-review-2026-12-24-r3`; deposit that tag in a persistent repository and add
    the DOI to Data/Code availability before acceptance.
 4. **Portal history disclosure:** the portal will ask whether the manuscript
    was discussed with NE editors or submitted elsewhere; disclose

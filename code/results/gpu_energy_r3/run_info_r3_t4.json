@@ -1,0 +1,393 @@
+{
+  "session": "r3_t4",
+  "started_utc": "2026-12-24T00:38:06Z",
+  "script": "gpu_energy_r3_probe.py",
+  "script_sha256": "3f6a7ac49634087c69382f71e64cd48ec324420c1b80b3dcf40a62746eb2d4ec",
+  "protocol": "paper/submission/gpu_energy_r3_protocol.md",
+  "smoke_test": false,
+  "seed": 20261224,
+  "device_index": 0,
+  "device_name": "Tesla T4",
+  "nvml_driver_version": "580.178.04",
+  "nvml_version": "13.580.178.04",
+  "memory_total_bytes": 16106127360,
+  "l2_cache_size_bytes": 4194304,
+  "multi_processor_count": 40,
+  "power_limit_w": 70.0,
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "gpu_count": 2,
+  "rapl": {
+    "available": false,
+    "domains": [],
+    "error": "no intel-rapl energy_uj domains under /sys/class/powercap (paths: [])"
+  },
+  "capability": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "checked_utc": "2026-12-24T00:37:45Z",
+    "meminfo": [
+      "MemTotal:       32869164 kB",
+      "MemAvailable:   31155868 kB"
+    ],
+    "cpu_model": [
+      "Intel(R) Xeon(R) CPU @ 2.00GHz"
+    ],
+    "libs": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "huggingface_hub": "1.33.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.1.3",
+      "pynvml": "present"
+    },
+    "hf_opt350m_sha": "08ab08cc4b72ff5593870b5d527cf4230323703c",
+    "torch": "2.11.0+cu130",
+    "torch_cuda": "13.0",
+    "cuda_device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_memory": 15636037632,
+        "l2_cache_size": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_memory": 15636037632,
+        "l2_cache_size": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      }
+    ],
+    "nvml_driver": "580.178.04",
+    "nvml_count": 2,
+    "nvml_devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "memory_total": 16106127360,
+        "power_limit_mw": 70000,
+        "power_usage_mw": 29907,
+        "energy_mj_1": 9560608,
+        "energy_mj_2": 9560608,
+        "pcie_rx_kbs": 341,
+        "pcie_tx_kbs": 439,
+        "pcie_link_gen_current": 3,
+        "pcie_link_gen_max": 3,
+        "pcie_link_width_current": 16,
+        "pcie_link_width_max": 16,
+        "cuda_compute_capability": [
+          7,
+          5
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "memory_total": 16106127360,
+        "power_limit_mw": 70000,
+        "power_usage_mw": 12234,
+        "energy_mj_1": 8844221,
+        "energy_mj_2": 8844221,
+        "pcie_rx_kbs": 292,
+        "pcie_tx_kbs": 439,
+        "pcie_link_gen_current": 1,
+        "pcie_link_gen_max": 3,
+        "pcie_link_width_current": 16,
+        "pcie_link_width_max": 16,
+        "cuda_compute_capability": [
+          7,
+          5
+        ]
+      }
+    ],
+    "rapl": {
+      "available": false,
+      "domains": [],
+      "error": "no intel-rapl energy_uj domains under /sys/class/powercap (paths: [])"
+    },
+    "powercap_paths": []
+  },
+  "grid": {
+    "stream_sizes_mib": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "p1b_size_mib": 512,
+    "p1b_dtypes": [
+      "float32",
+      "float16"
+    ],
+    "h2d_sizes_mib": [
+      4,
+      16,
+      64,
+      256,
+      512
+    ],
+    "layer_d": 2048,
+    "layer_n": 24,
+    "layer_batch": 8,
+    "rc_fracs": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.75,
+      0.9,
+      1.0
+    ],
+    "rb_reps": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      12,
+      16,
+      24
+    ],
+    "rb_fixed_frac": 0.6,
+    "policies": [
+      "sync_pageable",
+      "sync_pinned",
+      "overlap_pinned"
+    ],
+    "mg_sizes_mib": [
+      4,
+      512
+    ],
+    "model_id": "facebook/opt-350m",
+    "fallback_model_id": "gpt2-medium",
+    "m1_seq_residency": 512,
+    "m1_fracs": [
+      0.0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "m1_offload_policies": [
+      "sync_pageable",
+      "sync_pinned",
+      "overlap_pinned"
+    ],
+    "m1_rb_frac": 0.5,
+    "m1_rb_seqlens": [
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "m1_rb_policies": [
+      "sync_pinned",
+      "overlap_pinned"
+    ],
+    "m1_windows": 10,
+    "m1_warmup": 3,
+    "m1_target_window_s": 1.0,
+    "m1_max_steps": 200,
+    "accelerate_max_gpu": "300MiB",
+    "windows": 10,
+    "warmup_steps": 3,
+    "target_window_s": 1.0,
+    "power_sample_s": 0.05
+  },
+  "topology": {
+    "device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "pcie_link_gen_current": 3,
+        "pcie_link_gen_max": 3,
+        "pcie_link_width_current": 16,
+        "pcie_link_width_max": 16,
+        "power_limit_mw": 70000,
+        "memory_total": 16106127360,
+        "idle": {
+          "seconds": 3.000380375000077,
+          "power_mean_w": 43.23003125,
+          "power_min_w": 35.798,
+          "power_max_w": 50.066,
+          "power_samples_n": 32,
+          "energy_counter_j": 124.225,
+          "energy_counter_rate_w": 41.40308376733627,
+          "pcie_rx_mean_kbs": 289.03125,
+          "pcie_tx_mean_kbs": 471.03125
+        }
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "pcie_link_gen_current": 1,
+        "pcie_link_gen_max": 3,
+        "pcie_link_width_current": 16,
+        "pcie_link_width_max": 16,
+        "power_limit_mw": 70000,
+        "memory_total": 16106127360,
+        "idle": {
+          "seconds": 3.0003671019999274,
+          "power_mean_w": 28.0125,
+          "power_min_w": 27.929,
+          "power_max_w": 28.324,
+          "power_samples_n": 32,
+          "energy_counter_j": 84.021,
+          "energy_counter_rate_w": 28.003573277414915,
+          "pcie_rx_mean_kbs": 334.8125,
+          "pcie_tx_mean_kbs": 439.0
+        }
+      }
+    ],
+    "concurrent_streaming": {
+      "sizes_mib": [
+        4,
+        512
+      ],
+      "windows": 10,
+      "devices": [
+        0,
+        1
+      ]
+    }
+  },
+  "model": {
+    "requested": "facebook/opt-350m",
+    "revision_sha": "08ab08cc4b72ff5593870b5d527cf4230323703c",
+    "load_errors": {},
+    "loaded": true,
+    "model_id": "facebook/opt-350m",
+    "checkpoint_dtype_before_float": "torch.float16",
+    "checkpoint_dtype_after_float": "torch.float32",
+    "n_layers": 24,
+    "hidden_size": 1024,
+    "vocab_size": 50272,
+    "torch_dtype": "float32",
+    "bytes_per_layer": 50384896,
+    "decoder_param_bytes": 1209237504,
+    "param_keys_per_layer": [
+      "self_attn.k_proj.weight",
+      "self_attn.k_proj.bias",
+      "self_attn.v_proj.weight",
+      "self_attn.v_proj.bias",
+      "self_attn.q_proj.weight",
+      "self_attn.q_proj.bias",
+      "self_attn.out_proj.weight",
+      "self_attn.out_proj.bias",
+      "self_attn_layer_norm.weight",
+      "self_attn_layer_norm.bias",
+      "fc1.weight",
+      "fc1.bias",
+      "fc2.weight",
+      "fc2.bias",
+      "final_layer_norm.weight",
+      "final_layer_norm.bias"
+    ]
+  },
+  "m1_accelerate": {
+    "attempted": true,
+    "max_memory_gpu": "300MiB",
+    "max_memory_cpu": "12GiB",
+    "hf_device_map_keys": 29,
+    "layers_on_gpu0": 2,
+    "layers_total": 24,
+    "realized_r_c": 0.08333333333333333,
+    "layer_devices": {
+      "0": "0",
+      "1": "0",
+      "2": "cpu",
+      "3": "cpu",
+      "4": "cpu",
+      "5": "cpu",
+      "6": "cpu",
+      "7": "cpu",
+      "8": "cpu",
+      "9": "cpu",
+      "10": "cpu",
+      "11": "cpu",
+      "12": "cpu",
+      "13": "cpu",
+      "14": "cpu",
+      "15": "cpu",
+      "16": "cpu",
+      "17": "cpu",
+      "18": "cpu",
+      "19": "cpu",
+      "20": "cpu",
+      "21": "cpu",
+      "22": "cpu",
+      "23": "cpu"
+    },
+    "records": 10,
+    "ok": true
+  },
+  "idle_baseline": [
+    {
+      "where": "before",
+      "seconds": 3.0005385580000166,
+      "power_mean_w": 30.0390625,
+      "power_min_w": 29.907,
+      "power_max_w": 30.302,
+      "power_samples_n": 32,
+      "energy_counter_j": 90.199,
+      "energy_counter_rate_w": 30.060936813996943,
+      "pcie_rx_mean_kbs": 311.90625,
+      "pcie_tx_mean_kbs": 489.40625
+    },
+    {
+      "where": "mid",
+      "seconds": 3.000420114999997,
+      "power_mean_w": 35.7273125,
+      "power_min_w": 35.601,
+      "power_max_w": 36.292,
+      "power_samples_n": 32,
+      "energy_counter_j": 107.369,
+      "energy_counter_rate_w": 35.78465544315953,
+      "pcie_rx_mean_kbs": 337.875,
+      "pcie_tx_mean_kbs": 469.5625
+    },
+    {
+      "where": "after",
+      "seconds": 3.00046481399977,
+      "power_mean_w": 37.3901875,
+      "power_min_w": 35.502,
+      "power_max_w": 39.034,
+      "power_samples_n": 32,
+      "energy_counter_j": 112.091,
+      "energy_counter_rate_w": 37.35787851168869,
+      "pcie_rx_mean_kbs": 321.125,
+      "pcie_tx_mean_kbs": 448.1875
+    }
+  ],
+  "finished_utc": "2026-12-24T01:02:23Z",
+  "n_records": 1020,
+  "records_by_experiment": {
+    "stream": 100,
+    "stream_dtype": 20,
+    "h2d": 100,
+    "layered": 440,
+    "stream_mgpu": 40,
+    "realmodel": 320
+  }
+}

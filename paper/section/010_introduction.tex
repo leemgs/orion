@@ -6,14 +6,14 @@ When model weights, activations and key--value (KV) caches exceed accelerator
 memory, inference latency is governed less by arithmetic than by how execution
 coordinates data movement across the memory hierarchy---from on-die SRAM
 caches, through on-package stacked DRAM such as high-bandwidth memory (HBM), to
-off-chip DRAM and storage~\cite{ma2026inference,gholami2024memorywall}. The
-electronic cost of that hierarchy rises steeply with distance: a 32-bit on-die
+off-chip DRAM and storage~\cite{ma2026inference,gholami2024memorywall}. Its
+electronic cost rises steeply with distance: a 32-bit on-die
 SRAM read costs a few picojoules, whereas an off-chip DRAM access costs around
 a nanojoule and its interface alone more than 20~pJ per
 bit~\cite{horowitz2014computing}; a contemporary HBM2 stack consumes about
 3.9~pJ/bit~\cite{oconnor2017finegrained}. Because inference
-accounts for much of the recurring cost and energy of deployed models, this coordination
-has direct economic and environmental
+accounts for much of the recurring cost and energy of deployed models, this has
+direct economic and environmental
 stakes~\cite{iea2024electricity,stojkovic2025dynamollm,juniewicz2026hyperscaler}
 (\url{https://www.iea.org/reports/electricity-2024};
 \url{https://epoch.ai/data-insights/hyperscaler-capex-vs-cash-flow}),
@@ -43,10 +43,9 @@ parallelism redistributes memory across
 devices~\cite{huang2019gpipe,shoeybi2019megatronlm}; and host allocators and
 NUMA-aware placement shape the sustained transfer
 path~\cite{osdi21malloc,yang2023numalloc,milic2017beyond,waldspurger2002ballooning}.
-The design space has prompted several
-surveys~\cite{long2025survey,wang2020convergence} and widens further on edge and
-heterogeneous
-hardware~\cite{sarkar2023edge,luo2025toward,he2023cpu,beaumont2020optimal}. Yet
+Surveys~\cite{long2025survey,wang2020convergence} and edge
+studies~\cite{sarkar2023edge,luo2025toward,he2023cpu,beaumont2020optimal} map
+part of this wider space. Yet
 the same technique can help or hurt depending on model size, batch size,
 hardware topology and how much compulsory traffic remains on the critical path,
 and published comparisons rarely report enough to tell which condition applied.
@@ -58,13 +57,13 @@ $\min(F \cdot I,\, B_{\mathrm{peak}})$ for a fixed workload on a single tier;
 cache-aware and hierarchical
 extensions~\cite{ilic2014cacheaware,yang2020hierarchical} add a bandwidth
 ceiling per memory level but take the per-level traffic as given rather than
-asking how much of the working set can reside in each level. None of these
+the working set's residency. None of these
 alone distinguishes two operating points with the same arithmetic
 intensity and working-set size when one can overlap its cross-tier traffic and
 the other cannot, whereas queueing descriptions of overlapping
 services~\cite{kleinrock1975queueing} represent overlap but supply no portable
-coordinate for residency. We address this narrow gap with a common coordinate
-system for a multi-tier hierarchy, not a replacement for these frameworks.
+coordinate for residency. We address this gap with a coordinate system for a multi-tier
+hierarchy, not a replacement for them.
 
 We make three contributions. First, an identifiable operating coordinate:
 independently measurable residency $R_C$ and overlap $R_B$ separate capacity
@@ -77,8 +76,8 @@ is a derived crossover, whereas
 $R_C=0.5$ is a declared convention whose sensitivity must be reported. Third, a
 falsifiable open protocol with bounded evidence: a compiled processor probe,
 layered-matrix runs on \NumAccel{} accelerators of two vendors, a language
-model decoding from disk and two measured T4 energy/policy sessions test the
-predicted directions. The evidence establishes
+model decoding from disk, a released OPT-350M checkpoint offloaded on a T4 and
+two measured T4 energy/policy sessions test the predicted directions. The evidence establishes
 directional consistency, not production effect sizes, policy rankings or
 per-device boundary values; the overlap prediction failed in the language-model
 test.

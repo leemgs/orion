@@ -3,8 +3,8 @@
 **Manuscript:** “Separating memory capacity from data movement in neural network inference”
 **Author:** Geunsik Lim (College of Information and Communication Engineering, Sungkyunkwan University, Suwon, South Korea; ORCID 0000-0003-1845-7132; leemgs@g.skku.edu)
 **Target:** *Nature Electronics* (ISSN 2520-1131), **Article** (primary research), **traditional subscription route (₩0 APC)**
-**Status (2026-12-24, post-round-2):** prepared and verified locally; **NOT submitted on `mts-natelectron.nature.com`** — awaiting the author's review and go-ahead. Round-2 additions: preregistered Tesla T4 NVML energy telemetry and fixed-policy comparison in two independent sessions (raw per-window records), Table 2 uncertainty/session footnotes, Fig. 3 caption both-session n, archive metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`), AIP single-file dry run (`paper/check_aip.py`).
-**Version of record for review:** repository `https://github.com/leemgs/orion`, tag `ne-review-2026-12-24-r2` (the commit the tag points to is the submitted version).
+**Status (2026-12-24, post-round-3):** prepared and verified locally; **NOT submitted on `mts-natelectron.nature.com`** — awaiting the author's review and go-ahead. Round-3 additions: preregistered second T4 session with 1,020 raw per-window records (auxiliary counter cross-checks, T4×2 multi-board concurrency, float16/float32 sensitivity, released OPT-350M checkpoint offloading with exact-logit verification, `accelerate` reference); Supplementary Tables 6–8; Data/Code availability and cover letter updated. A Tesla P100 (HBM2) was requested via `machine_shape: NvidiaTeslaP100` but Kaggle reported the shape as retired and substituted T4×2 (recorded); host RAPL domains were absent. Round-2: preregistered Tesla T4 NVML energy telemetry and fixed-policy comparison in two independent sessions (raw per-window records), Table 2 uncertainty/session footnotes, Fig. 3 caption both-session n, archive metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`), AIP single-file dry run (`paper/check_aip.py`).
+**Version of record for review:** repository `https://github.com/leemgs/orion`, tag `ne-review-2026-12-24-r3` (the commit the tag points to is the submitted version).
 
 ---
 
@@ -23,8 +23,8 @@ No related manuscript is under consideration or in press elsewhere. The prior hi
 
 | Requirement | NE Article guideline | This manuscript | Status |
 |---|---|---|---|
-| Main text | typically up to 3,500 words (excl. abstract, Methods, references, legends) | **3,500 words** | pass |
-| Abstract | approximately 150 words, unreferenced | **143 words**, no citations | pass |
+| Main text | typically up to 3,500 words (excl. abstract, Methods, references, legends) | **3,497 words** | pass |
+| Abstract | approximately 150 words, unreferenced | **147 words**, no citations | pass |
 | Display items | up to 6 figures and/or tables | **6**: Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3 | pass |
 | Structure | Introduction (without heading) → a few short topical headings → Conclusions → Methods (subheadings) | Introduction (no heading) → 6 short topical headings → Conclusions (no subheadings) → Methods (9 subsections) | pass |
 | References | typically up to 50; titles required for Articles; numbered sequentially | **50** entries, all with titles, sequential `unsrtnat`; DOI/arXiv ids registry-checked (43/43 registered) | pass |
@@ -32,7 +32,7 @@ No related manuscript is under consideration or in press elsewhere. The prior hi
 | Data availability | standalone, after Methods | `section/080_data_availability.tex` | pass |
 | Code availability | standalone, after Data availability, before references | `section/085_code_availability.tex` | pass |
 | Extended Data | optional (≤10) | none used; derivations/tables in standalone SI (`supplementary.pdf`, 6 pp.) | n/a |
-| Initial submission format | PDF accepted; TeX submitted as compiled PDF | `paper/main.pdf` (35 pp., line-numbered review copy), `paper/supplementary.pdf` (9 pp.) | pass |
+| Initial submission format | PDF accepted; TeX submitted as compiled PDF | `paper/main.pdf` (37 pp., line-numbered review copy), `paper/supplementary.pdf` (14 pp.) | pass |
 | Title | no numeric limit; informative | 73 characters, 10 words | pass |
 
 `python paper/check_submission.py` enforces these limits and the NE section order and fails if any drifts.
@@ -60,7 +60,7 @@ The NE portal will ask for the Nature Portfolio *Code and Software Submission Ch
 
 | Checklist item | Where satisfied |
 |---|---|
-| Code with version details | Python package `orion` + experiment scripts, tag `ne-review-2026-12-24-r2`, https://github.com/leemgs/orion |
+| Code with version details | Python package `orion` + experiment scripts, tag `ne-review-2026-12-24-r3`, https://github.com/leemgs/orion |
 | Small dataset to demo | committed measured records: 98 CPU records, 360 two-tier records, 1,280 T4 GPU-energy windows (2 × 640 raw JSONL records with NVML energy/power samples), per-point accelerator summaries; committed datasheet constants |
 | README: system requirements | root `README.md` reviewer-guide item 1 |
 | README: installation and install time | item 2 (`pip install numpy scipy matplotlib pytest`; < 2 min) |
@@ -110,8 +110,8 @@ Additional checks:
 | Check | Result |
 |---|---|
 | `python -m pytest code/tests -q` | **75 passed, 2 skipped** (adds GPU-energy analysis, JSONL consistency, AIP dry-run tests) |
-| `python paper/check_submission.py` | `[Nature Electronics] 6 display items | title 10 words/73 chars | abstract 143 words | main text 3500 words` — passed (17 files) |
-| `cd paper && ./run.sh` | `main.pdf` 35 pp., `supplementary.pdf` 9 pp., build exit 0 |
+| `python paper/check_submission.py` | `[Nature Electronics] 6 display items | title 10 words/73 chars | abstract 147 words | main text 3497 words` — passed (17 files) |
+| `cd paper && ./run.sh` | `main.pdf` 37 pp., `supplementary.pdf` 14 pp., build exit 0 |
 | `python paper/check_build.py --references` | 0 overfull boxes, 0 undefined refs/citations, 50 refs cited and printed, 43/43 DOI/arXiv identifiers registered |
 | `python paper/check_aip.py --compile` | single-file TeX with 50 inlined `\bibitem`s compiles |
 | Figure raster checks | 400 dpi PNGs; Fig. 1 1959 px, Fig. 2 (new) ~2380 px, Fig. 3 2028 px; max printed width ≤180 mm |
@@ -134,6 +134,6 @@ Additional checks:
 - `manuscript.pdf` ← `paper/main.pdf`
 - `supplementary.pdf` ← `paper/supplementary.pdf`
 - `cover_letter_NE.pdf` ← rendered from `paper/submission/cover_letter_NE.md`
-- `abstract_NE.txt` ← plain-text abstract (143 words)
+- `abstract_NE.txt` ← plain-text abstract (147 words)
 - Completed Code and Software Submission Checklist (text from `CODE_SOFTWARE_CHECKLIST_GUIDE.md`)
-- Pointer to the repository/tag `ne-review-2026-12-24-r2` (no reviewer login required; public repository)
+- Pointer to the repository/tag `ne-review-2026-12-24-r3` (no reviewer login required; public repository)

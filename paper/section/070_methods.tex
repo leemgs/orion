@@ -254,6 +254,51 @@ time divided by the window's step count (each window at least about 1~s).
 $R_B=T_{\mathrm{comp}}/T_{\mathrm{transfer}}$ is computed per window and
 $R_C=n_{\mathrm{resident}}/24$.
 
+\subsection*{Round-3 measurements: decomposition, multi-board and real-checkpoint offloading}
+
+A second preregistered protocol (\path{paper/submission/gpu_energy_r3_protocol.md})
+requested an NVIDIA Tesla P100 (16~GB HBM2) via \texttt{machine\_shape:
+NvidiaTeslaP100}. Kaggle reported the P100 shape as retired and ran the session
+on the default GPU instead; the capability kernel and the measurement kernel
+recorded two NVIDIA Tesla T4 boards (16~GB GDDR6 each, 4~MiB L2, 70~W board
+power limit, compute capability 7.5, driver 580.178.04, PyTorch 2.11.0+cu130,
+Python 3.13.16). No HBM2 device was measured. Host CPU/DRAM energy was not
+available: no \texttt{intel-rapl} \texttt{energy\_uj} domain existed under
+\path{/sys/class/powercap}, and this is recorded verbatim in the run information.
+The single Round-3 session (\texttt{geunsiklim/orion-r3-t4}, private;
+\path{code/experiments/gpu_energy_r3_probe.py}, SHA-256 recorded in the run log)
+repeated blocks P1--P3 unchanged and added: (i) float16 versus float32 streaming
+of a 512~MiB buffer; (ii) NVML PCIe RX/TX throughput sampled beside
+\texttt{power.draw} at about 50~ms in every window; (iii) per-board PCIe link
+generation/width, per-board idle power and concurrent streaming on both boards;
+and (iv) a real open-weight checkpoint, \texttt{facebook/opt-350m} (revision
+\texttt{08ab08cc...}, 24 decoder layers, $d=1024$, 331~M parameters; checkpoint
+stored in float16 and cast to float32), with a full decoder forward over $L$
+tokens, batch 1, and all logits compared at the last position with the resident
+forward (tolerance $10^{-3}$). The fixed policies were resident,
+\texttt{sync\_pageable}, \texttt{sync\_pinned}, \texttt{overlap\_pinned}
+(double-buffered copy stream), plus an existing-stack reference with
+\texttt{accelerate} \texttt{device\_map='auto'} and
+\texttt{max\_memory=\{0:\,300\,MiB, cpu:\,12\,GiB\}}, whose realized layer
+placement was read from \texttt{hf\_device\_map}. Embedding and output head
+stayed resident and are excluded from $R_C$; an offloaded layer's fp32 parameter
+bytes (50.38~MB for OPT-350M) times the number of offloaded layers define the
+compulsory traffic. $T_{\mathrm{comp}}$ was an isolated full-resident forward and
+$T_{\mathrm{transfer}}$ an isolated copy of the offloaded layers; both were
+re-timed in every window, with CUDA-event window times, NVML cumulative energy,
+power and PCIe samples, SM/memory clocks, temperature and throttle reasons.
+Sweep M1-A fixed $L=512$ and varied resident fractions $\{0,0.25,0.5,0.75\}$
+for the three offloading policies plus the resident point; sweep M1-B fixed
+$f=0.5$ and varied $L\in\{64,128,256,512,1024,2048\}$ for \texttt{sync\_pinned}
+and \texttt{overlap\_pinned} with a resident point at every $L$. Each point used
+three warm-up steps and ten timed windows (about 1~s). Movement increments were
+policy step energy minus the pooled resident energy at the same $L$ (both
+sweeps' resident windows at $L=512$), compared with Eq.~\eqref{eq:energy_floor}
+at 3.9 and 10--20~pJ/bit. The board was power-capped throughout; SM clocks
+ranged \GpuRThreeClockMin--\GpuRThreeClockMax~MHz in real-model windows and the
+throttle-reason register was non-zero in \GpuRThreeThrottlePct\% of them, so
+isolated component bursts and sustained windows could run at different clocks.
+
 \subsection*{Use of AI tools and data provenance}
 
 AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
@@ -270,7 +315,12 @@ harness into the repository files, and the raw session outputs were not retained
 re-derived from raw records. The Tesla T4 energy and fixed-policy sessions
 were executed by an AI assistant through the author's Kaggle account with the
 released \path{gpu_energy_probe.py}; the script SHA-256, driver version and raw
-per-window records of both sessions are retained in the repository. Reported values are outputs of the released code
+per-window records of both sessions are retained in the repository. The Round-3
+capability, smoke and measurement kernels (including the retired-P100 request and
+the OPT-350M checkpoint download) were run the same way with the released
+\path{gpu_energy_r3_probe.py}; the script SHA-256, checkpoint revision, raw
+per-window records, clock and throttle fields are retained in
+\path{code/results/gpu_energy_r3/}. Reported values are outputs of the released code
 run on real hardware, and the numerical macros and tables in the text are
 regenerated from the committed records by script. Reference existence and
 metadata were checked against the DOI registry, Crossref and arXiv. AI tools
@@ -280,15 +330,16 @@ integrity of the work.
 \subsection*{Reproducibility boundary}
 
 The repository contains the CPU and two-tier decoding raw JSONL records,
-the raw per-window JSONL records of the two T4 energy sessions, the
+the raw per-window JSONL records of the two T4 energy sessions and of the
+Round-3 T4 session, the
 per-accelerator JSON summaries, machine-readable aggregate summaries, and the export scripts that
-generate Tables~\ref{tab:accel} and Supplementary Tables~1--5 and the numerical
+generate Tables~\ref{tab:accel} and Supplementary Tables~1--8 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
 evidence. The accelerator summaries support only the proof-of-concept
 comparisons reported here and are not a substitute for raw event traces or
 independent hardware replication; the T4 energy sessions retain raw
-per-window records and two independent sessions but cover one board and no
-chip-only sensor.
+per-window records (two independent Round-2 sessions and one Round-3 session)
+but cover one board model, with no chip-only sensor and no HBM2 device.
 
 

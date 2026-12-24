@@ -150,6 +150,16 @@ CUDA device (e.g.\ a free cloud GPU runtime); it auto-detects the accelerator:
 \begin{verbatim}
 python code/experiments/colab_regime_measurement.py
 \end{verbatim}
+The T4 energy and Round-3 analyses are regenerated from the committed raw
+records (no measurement) with
+\begin{verbatim}
+python code/experiments/analyze_gpu_energy.py
+python code/experiments/analyze_gpu_energy_r3.py
+python code/experiments/export_paper_results.py
+\end{verbatim}
+The Round-3 probe itself runs on a CUDA device with NVML and internet access
+(\texttt{gpu\_energy\_r3\_probe.py --session r3\_t4}); it downloads
+\texttt{facebook/opt-350m} and records the checkpoint revision in the run log.
 The \texttt{reproduce\_regime\_map.py} command regenerates an analytical
 schematic and does not perform an experiment. Measured latencies vary with
 processor, GPU, BLAS/CUDA library, system load, and memory placement; exact
@@ -277,4 +287,189 @@ $R_B$ varies \texttt{comp\_repeats} at $R_C=14/24$.}
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
 \input{generated_gpu_energy_policy_table}
+\end{table}
+
+\subsection{Round-3 measurements: decomposition, multi-board and real-checkpoint offloading}
+
+A second preregistered protocol (\path{paper/submission/gpu_energy_r3_protocol.md},
+committed before measurement) asked the Kaggle free GPU runtime for an NVIDIA
+Tesla P100 (16~GB HBM2). The Kaggle CLI reported that the P100 shape is
+retired (``NvidiaTeslaP100' is retired. Sessions run on the default GPU
+(NvidiaTeslaT4) instead.'') and both the dedicated capability kernel and the
+measurement kernel recorded two NVIDIA Tesla T4 boards (16~GB GDDR6 each,
+4~MiB L2, 70~W board power limit, compute capability 7.5, driver 580.178.04,
+PyTorch 2.11.0+cu130, Python 3.13.16). No HBM2 device was measured; the
+preregistered fallback---the T4$\times$2 topology, concurrent two-board
+streaming and float16/float32 sensitivity---is reported instead. Host
+\texttt{intel-rapl} domains were absent from the container
+(\path{/sys/class/powercap/intel-rapl*} did not exist), so host CPU/DRAM
+energy is not reported.
+
+The single Round-3 session (\texttt{geunsiklim/orion-r3-t4}, private;
+2026-12-24 00:38:06--01:02:23~UTC; script \texttt{gpu\_energy\_r3\_probe.py},
+SHA-256 \texttt{3f6a7ac4\ldots}, identical to the run log) wrote 1{,}020 raw
+per-window records: 100 streaming, 20 dtype-sensitivity, 100 host-to-device,
+440 layered, 40 concurrent two-board and 320 real-checkpoint. All raw records
+and the run information file are in \path{code/results/gpu_energy_r3/}.
+
+\emph{Auxiliary counters and decomposition.} Across all 1{,}020 windows the
+trapezoidal integral of NVML \texttt{power.draw} samples matched the cumulative
+energy counter with a median ratio of \GpuRThreeTrapzMedianPct\% (5th--95th
+percentile \GpuRThreeTrapzPZeroFivePct--\GpuRThreeTrapzPNineFivePct\%). During
+pinned 512~MiB host-to-device copies the NVML PCIe RX counter implied
+\GpuRThreePcieCounterGb~GB~s$^{-1}$ against \GpuRThreePcieMeasuredGb~GB~s$^{-1}$
+from CUDA-event timing (\GpuRThreePcieRatioPct\% of the achieved bandwidth;
+Pearson $r=\GpuRThreePcieCorr$ across P2 windows). Idle mean power across the
+session samples (before, mid, after) and the per-board topology check ranged
+\GpuRThreeIdleMinW--\GpuRThreeIdleMaxW~W. Streaming a 512~MiB buffer in float16
+reached \GpuRThreeDtypeFpOneSixBw~GB~s$^{-1}$ at \GpuRThreeDtypeFpOneSixPj~pJ/bit
+against \GpuRThreeDtypeFpThreeTwoBw~GB~s$^{-1}$ at
+\GpuRThreeDtypeFpThreeTwoPj~pJ/bit in float32---indistinguishable at this
+resolution. When both boards streamed concurrently, the 512~MiB device-memory
+buffer was unchanged (\GpuRThreeConcFiveOneTwoBw~GB~s$^{-1}$,
+\GpuRThreeConcFiveOneTwoPj~pJ/bit on board~0 against
+\GpuRThreeSingleFiveOneTwoPj~pJ/bit alone), whereas the 4~MiB L2-resident buffer
+fell from \GpuRThreeSingleFourPj~pJ/bit alone to \GpuRThreeConcFourPj~pJ/bit
+with both boards active, consistent with shared host-side dispatch rather than
+board-level energy coupling.
+
+\emph{Synthetic re-run.} The Round-2 synthetic grid re-measured in the Round-3
+session reproduced the earlier T4 session with a median point-mean latency
+difference of \GpuRThreeVsRTwoMedPct\% (maximum \GpuRThreeVsRTwoMaxPct\% at the
+fully resident $\approx$2--3~ms point). The residency direction held for all
+three policies (capacity-limited mean step latency \GpuRThreeSynthPgRatio$\times$
+resident for pageable, \GpuRThreeSynthSyncRatio$\times$ pinned synchronous and
+\GpuRThreeSynthOvlRatio$\times$ pinned overlap). The additive prediction held to
+\GpuRThreeSynthAddMeanPct\% on average (maximum \GpuRThreeSynthAddMaxPct\%;
+0.5\% for pinned staging). Pinned overlap matched the ideal speed-up within
+\GpuRThreeSynthOvlGapPct\% along the residency sweep for $R_B<1$ and reached
+\GpuRThreeSynthOvlMidSuMin--\GpuRThreeSynthOvlMidSuMax$\times$ against
+\GpuRThreeSynthOvlMidIdealMin--\GpuRThreeSynthOvlMidIdealMax$\times$ ideal for
+$R_B=0.5$--2 on the $R_B$ sweep; the $R_C=0$ movement increment of
+\GpuRThreeSynthDeltaJ~J was \GpuRThreeSynthFloorMin--\GpuRThreeSynthFloorMax$\times$
+the Eq.~(6) floor. Supplementary Table~\ref{stab:gpu_r3_device} lists the
+device and auxiliary values.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Round-3 device-level and auxiliary measurements (Tesla T4).}
+One session, $n=10$ windows per row. Top rows: 4 and 512~MiB streaming,
+float16/float32 512~MiB streaming (P1b), 512~MiB host-to-device copies and
+concurrent two-board streaming on device~0 (G1). Bandwidth and gross energy per
+bit are defined as in Supplementary Table~\ref{stab:gpu_energy}; all values are
+board-level. Auxiliary counters (text): trapezoid/counter median
+\GpuRThreeTrapzMedianPct\%; PCIe RX counter \GpuRThreePcieCounterGb~GB~s$^{-1}$
+vs \GpuRThreePcieMeasuredGb~GB~s$^{-1}$ measured; idle \GpuRThreeIdleMinW--\GpuRThreeIdleMaxW~W;
+host RAPL unavailable.}
+\label{stab:gpu_r3_device}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated_gpu_energy_r3_device_table}
+\end{table}
+
+\emph{Real checkpoint (OPT-350M).} A full decoder forward of
+\texttt{facebook/opt-350m} (revision \texttt{08ab08cc\ldots}, 24 decoder layers,
+$d=1024$, 331~M parameters, checkpoint stored in float16 and cast to float32)
+over $L$ tokens was run with the embedding and output head resident and the 24
+decoder layers placed by four policies: all resident; synchronous copies from
+pageable host memory; synchronous copies from pinned host memory; and
+double-buffered pinned copies on a second CUDA stream. The existing-stack
+reference used \texttt{accelerate} \texttt{device\_map='auto'} with a 300~MiB
+GPU budget, which placed \GpuRThreeRealAccelLayers{} of 24 layers on the GPU
+($R_C=\GpuRThreeRealAccelRc$). Every policy's last-position logits matched the
+resident forward exactly (maximum absolute difference $\GpuRThreeRealLogitMaxDiff$
+over all \GpuRThreeRealValidPoints{} point groups), so the policies compute the
+same model. At $L=512$ the resident step took \GpuRThreeRealResidentMs~ms and
+\GpuRThreeRealResidentJ~J; with all 24 layers offloaded, synchronous pinned
+staging took \GpuRThreeRealRcZeroSyncMs~ms and \GpuRThreeRealRcZeroSyncJ~J,
+double-buffered pinned overlap took \GpuRThreeRealRcZeroOvlMs~ms and
+\GpuRThreeRealRcZeroOvlJ~J, pageable staging took \GpuRThreeRealRcZeroPgMs~ms
+and \GpuRThreeRealRcZeroPgJ~J, and the \texttt{accelerate} reference took
+\GpuRThreeRealAccelMs~ms and \GpuRThreeRealAccelJ~J. The residency direction
+held for pageable (\GpuRThreeRealPgCapRatio$\times$) and pinned synchronous
+(\GpuRThreeRealSyncCapRatio$\times$) policies; the overlapped policy averaged
+\GpuRThreeRealOvlCapRatio$\times$ the resident time, i.e.\ it matched the
+resident reference because transfer was hidden behind compute, and therefore
+does not satisfy the strict $>1$ direction at this workload. The additive
+prediction $T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ over the
+\GpuRThreeRealAddN{} synchronous points had a mean error of
+\GpuRThreeRealAddMeanPct\% (maximum \GpuRThreeRealAddMaxPct\%), looser than the
+synthetic probe; SM clocks recorded at the end of each window ranged
+\GpuRThreeClockMin--\GpuRThreeClockMax~MHz (10th--90th percentile
+\GpuRThreeClockPOneZero--\GpuRThreeClockPNineZero~MHz, median
+\GpuRThreeClockMedian~MHz), the throttle-reason register was non-zero in
+\GpuRThreeThrottlePct\% of real-model windows and temperature reached
+\GpuRThreeTempMin--\GpuRThreeTempMax~$^\circ$C, so the isolated component timings
+and the sustained windows ran at different clocks under the 70~W board cap.
+Pinned overlap speed-up was \GpuRThreeRealOvlMinSu--\GpuRThreeRealOvlMaxSu$\times$
+over $R_B=\GpuRThreeRealRbMin$--\GpuRThreeRealRbMax$\times$, attaining
+\GpuRThreeRealBelowAttainMinPct--\GpuRThreeRealBelowAttainMaxPct\% of the ideal
+gain for $R_B<1$ and only \GpuRThreeRealMidSuMin--\GpuRThreeRealMidSuMax$\times$
+against \GpuRThreeRealMidIdealMin--\GpuRThreeRealMidIdealMax$\times$ ideal for
+$R_B=0.5$--2. As in the synthetic probe, $R_B$ bounds the exposed interval but
+does not predict the achieved overlap. Movement increments (policy energy per
+step minus the pooled resident baseline at the same $L$) were positive at
+\GpuRThreeRealFloorPositive{} of \GpuRThreeRealFloorPoints{} offloaded points
+and above the 20~pJ/bit Eq.~(6) floor at \GpuRThreeRealFloorHolds{}
+(\GpuRThreeRealFloorMin--\GpuRThreeRealFloorMax$\times$; all 14 synchronous
+points hold). The \GpuRThreeRealFloorBelow{} points below the floor are all
+overlapped configurations: \GpuRThreeRealFloorNegative{} have negative
+increments ($-1.7$ to $-0.04$~J) and one is a small positive increment below
+the floor, because the movement energy is not resolvable above the
+point-to-point variation of the resident reference; the pooled-baseline
+increment of \GpuRThreeRealRcZeroIncPjBit~pJ/bit at $R_C=0$ pinned staging is
+consistent with the above-floor picture. Supplementary Table~\ref{stab:gpu_r3_model}
+lists every real-model point.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Real-checkpoint offloading grid (OPT-350M, Tesla T4).} One
+session, $n=10$ windows per point. $L$ is the input token length; $R_C$ is the
+resident decoder-layer fraction (embedding and output head always resident);
+$R_B=T_{\mathrm{comp}}/T_{\mathrm{transfer}}$ per window (mean shown); ``speed-up''
+is the overlap speed-up over synchronous pinned staging and ``ideal'' is
+$1+\min(R_B,1/R_B)$; $E$ is measured step energy; ``floor $\times$'' is the
+increment over the pooled resident baseline divided by the 3.9--20~pJ/bit
+Eq.~(6) range for the offloaded bytes; max $|\Delta|$ is the largest absolute
+last-position logit difference from the resident forward across the point's
+windows (zero for every point). The \texttt{accelerate} row has no isolated
+component timings or floor ratio.}
+\label{stab:gpu_r3_model}
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\input{generated_gpu_energy_r3_model_table}
+\end{table}
+
+\emph{Coordinate transfer across workloads and devices.} Supplementary
+Table~\ref{stab:gpu_r3_transfer} collects, for the two synthetic T4 sessions
+(Round 2) and the Round-3 T4 sessions with the synthetic probe and the real
+checkpoint, the additive prediction error, the fraction of the ideal overlap
+gain attained for $R_B<1$ (or the range over $R_B<1$ points) and the movement
+increment over the Eq.~(6) floor. The residency direction is consistent across
+workloads; the additive error grows from about 1\% (mean) on the synthetic
+probe to about 15\% on the real checkpoint; overlap attainment is partial in
+both, with $R_B<1$ attainment decreasing as the workload moves to the real
+model; and the floor inequality is observed with a large margin for synchronous
+staging (tens to hundreds of times the floor). HBM2 could not be measured on
+this runtime (P100 retired, T4 substituted).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Coordinate transfer across workloads on the T4.} Synthetic
+layered probe (Round-2 two sessions, $n=20$; Round-3 one session, $n=10$) and
+the Round-3 OPT-350M real-checkpoint grid ($n=10$ per point). ``Add.'' gives the
+mean/maximum relative error of $T_{\mathrm{total}}$ against $T_{\mathrm{comp}}+T_{\mathrm{transfer}}$
+for synchronous policies; ``Ovl.\ attain.'' is
+$(\mathrm{speed\text{-}up}-1)/(1+\min(R_B,1/R_B)-1)$ for $R_B<1$ points (the
+Round-2 and Round-3 synthetic rows give $1-\max$ relative gap to the ideal
+bound); ``Floor ratio'' is the $R_C=0$ synchronous movement increment divided
+by the 3.9--20~pJ/bit Eq.~(6) floor range (for the real model, the range over
+points above the floor, 16/24: all 14 synchronous points hold; the other 8
+are overlapped points, 7 with negative increments and 1 below the floor). The HBM2/P100 row is listed to
+record that the second architecture was requested and not available: Kaggle
+retired the P100 shape and ran the session on T4$\times$2.}
+\label{stab:gpu_r3_transfer}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{generated_gpu_energy_r3_transfer_table}
 \end{table}

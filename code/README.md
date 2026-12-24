@@ -42,6 +42,8 @@ code/
 │   ├── rb_uncertainty.py        #   cell-level R_B bootstrap interval for the two-tier grid
 │   ├── gpu_energy_probe.py      #   preregistered NVML power/energy + fixed-policy probe (Tesla T4)
 │   ├── analyze_gpu_energy.py    #   T4 energy summaries, bootstrap CIs and Supplementary Tables 4-5
+│   ├── gpu_energy_r3_probe.py   #   Round-3 probe: counters, T4x2 concurrency, OPT-350M offloading
+│   ├── analyze_gpu_energy_r3.py #   Round-3 summaries, macros and Supplementary Tables 6-8
 │   └── reproduce_classifier_ablation.py  # (legacy simulator) Orion_HW vs Orion_Full
 ├── utils/
 │   ├── stats.py                #   Bootstrap CI, Wilcoxon test, SweepStats
@@ -104,6 +106,7 @@ Two scripts perform **real** measurements (wall-clock / CUDA-event timing, nothi
 - `experiments/colab_regime_measurement.py` — varies R_C (residency) and R_B (overlap) on real hardware; auto-detects a CUDA GPU, a TPU (via XLA), or a CPU. Measured on **three accelerators of two vendors** — NVIDIA Tesla T4 (2.83× capacity crossover; its sweep spans θ_B=1), NVIDIA A100 (1.35×), and Google TPU v5e (1.23×) — see [`results/colab_probe/README.md`](results/colab_probe/README.md). The residency direction is descriptively consistent on all three; magnitudes are device-dependent and not predicted. Spanning θ_B=1 demonstrates reachability, not independent validation of a classification defined by that threshold.
 - `experiments/cpu_hierarchy_probe.py` — pointer-chasing latency sweep over this machine's real cache hierarchy (L2/L3/DRAM); mean dependent-load latency rises from **6.8 ns at 0.5 MiB to 169.7 ns at 256 MiB**, non-monotonically in between (see [`results/cpu_probe/README.md`](results/cpu_probe/README.md)).
 - `experiments/gpu_energy_probe.py` + `experiments/analyze_gpu_energy.py` — preregistered board-level NVML energy telemetry and fixed-policy comparison on a Tesla T4 (two independent sessions, raw per-window records; see [`results/gpu_energy/README.md`](results/gpu_energy/README.md)). The NVML reading is board-level, not chip-only or DRAM-interface.
+- `experiments/gpu_energy_r3_probe.py` + `experiments/analyze_gpu_energy_r3.py` — Round-3 T4 session (1,020 raw per-window records): trapezoid/PCIe/clock decomposition, T4×2 concurrent streaming, float16/float32 sensitivity, and layer-by-layer offloading of the released OPT-350M checkpoint (see [`results/gpu_energy_r3/README.md`](results/gpu_energy_r3/README.md)). P100/HBM2 was requested but retired by the runtime; host RAPL was absent — recorded in the run log.
 
 Together they are small, qualitative confirmations of the capacity crossover;
 they do **not** substitute a preregistered, replicated accelerator campaign.
@@ -129,6 +132,7 @@ python experiments/threshold_sensitivity.py --export  # Supplementary Table 2
 python experiments/hardware_context.py               # Table 1 and Fig. 2 (analytical, not measured)
 python experiments/rb_uncertainty.py                 # cell-level R_B bootstrap macros
 python experiments/analyze_gpu_energy.py             # T4 energy summaries + Supplementary Tables 4-5
+python experiments/analyze_gpu_energy_r3.py          # Round-3 summaries + Supplementary Tables 6-8
 ```
 
 Each command reads the committed JSON/JSONL records; none measures anything.

@@ -15,10 +15,16 @@ manuscript for *Nature Electronics*, added an explicitly analytical
 hardware/energy context grounded in vendor datasheets and published circuit
 energy measurements, expanded the uncertainty analysis, and added **measured
 board-level GPU energy and a fixed-policy comparison on an NVIDIA Tesla T4**
-(two independent sessions with raw per-window NVML energy/power records). The
+(two independent sessions with raw per-window NVML energy/power records, plus a
+Round-3 session with 1,020 raw per-window records covering a second T4
+session, a T4×2 multi-board check, auxiliary counter cross-checks and a released
+OPT-350M checkpoint offloaded layer by layer). The
 new energy measurement is board-level telemetry, not a chip-only or
 HBM-interface measurement, and the manuscript states this evidence boundary
-plainly.
+plainly. A Tesla P100 (HBM2) was requested for the second architecture; Kaggle
+reported the P100 shape as retired and ran the session on T4×2, and host RAPL
+domains were absent from the container, so neither HBM2 nor host-DRAM energy is
+claimed.
 
 **The problem and why it matters to the broad electronics readership.** Running
 large neural networks is now limited less by arithmetic than by how data move
@@ -69,7 +75,18 @@ cumulative counter and compared fixed offloading policies across the
 $(R_C,R_B)$ coordinate (gross energy per bit: 21.6 pJ/bit for L2-resident
 streaming, 30.8 pJ/bit for device-memory streaming, 449 pJ/bit for pinned
 host-to-device copies at 12.4 GB/s; step energy 1.73 J at $R_C=0$ against
-0.144 J fully resident).
+0.144 J fully resident). The Round-3 session reproduced the synthetic probe
+(median point difference 0.2%), validated the NVML energy reading against the
+trapezoidal power integral (median 100.4%) and the PCIe RX counter against
+achieved bandwidth ($r=1.00$), ran two T4 boards concurrently (29.5 against
+30.4 pJ/bit at 512 MiB), and offloaded the 24 decoder layers of the released
+OPT-350M checkpoint: logits matched the resident forward exactly, residency
+direction held for pageable (2.12×) and pinned synchronous (1.19×) staging, and
+the movement increment exceeded the Eq. (6) floor for all 14 synchronous points
+(1.5–316×). Additive errors were larger on the power-capped board (mean 14.8%,
+maximum 22.1%) and overlapped pinned staging matched the resident latency
+(0.98×) rather than strictly exceeding it; we report these outcomes and the
+570–1590 MHz clock range plainly.
 
 **What the evidence does and does not show.** The residency prediction is
 directionally consistent on the processor, on all three accelerators (all 15
@@ -85,7 +102,7 @@ models of billions of parameters, chip-level energy sensors, policy rankings
 across production stacks, per-device boundary values or hardware-population
 generalisation. A persistent archive DOI
 is not yet assigned; the reviewed version is identified by the repository tag
-`ne-review-2026-12-24-r2` and the exact commit, and all data and analysis code
+`ne-review-2026-12-24-r3` and the exact commit, and all data and analysis code
 are available during review at https://github.com/leemgs/orion (MIT licence).
 
 **Why *Nature Electronics*.** The journal spans memory, digital circuits,
@@ -104,8 +121,8 @@ competing interests. AI coding assistants (Anthropic Claude through Claude Code
 and OpenAI Codex) were used throughout the project for code, text and analysis,
 and executed the processor and language-model measurements in cloud sandbox
 sessions; the earlier accelerator sweeps were run by the author, and the T4
-energy/policy sessions were executed by an AI assistant through the author's
-Kaggle account with the released script. This use, and
+energy/policy sessions (Round 2 and Round 3) were executed by an AI assistant
+through the author's Kaggle account with the released scripts. This use, and
 the provenance of every result, is disclosed in the Methods; AI tools are not
 authors and the author is accountable for the work.
 

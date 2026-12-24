@@ -142,7 +142,7 @@ decoding harness needs the GPT-2 medium weights (see
 
 - **Licence**: MIT (`LICENSE`), an OSI-approved licence.
 - **Repository and version**: https://github.com/leemgs/orion, tag
-  `ne-review-2026-12-24-r2` for the version accompanying the manuscript. No
+  `ne-review-2026-12-24-r3` for the version accompanying the manuscript. No
   archive DOI is claimed at submission.
 - **Description of the code's functionality**: the Online Methods and
   `code/README.md` give the algorithm; the ratio and labelling definitions in
@@ -155,20 +155,25 @@ the text are the ones `code/orion/ratios.py` implements, and the bound is
 The review package is evidence-aligned: the manuscript reports the committed
 CPU pointer-chain and layered-matrix measurements, three legacy accelerator
 summary runs, and two preregistered Tesla T4 sessions with raw per-window NVML
-energy/power records and a fixed-policy comparison, while the regime map is
+energy/power records and a fixed-policy comparison, plus a preregistered Round-3
+T4 session (1,020 raw per-window records) with auxiliary counter cross-checks,
+T4×2 multi-board concurrency, float16/float32 sensitivity and offloading of the
+released OPT-350M checkpoint, while the regime map is
 explicitly analytical. Reported values are exported from committed JSON/JSONL
 records; the simulated path is used only for software testing. The legacy
 accelerator summaries are not raw event traces or independent hardware
 replicates; the T4 energy probe is board-level telemetry (not a chip-only or
-HBM-interface measurement) on one GPU model.
+HBM-interface measurement) on one GPU model. A Tesla P100 (HBM2) was requested
+and Kaggle retired the shape in favour of T4×2, and host RAPL was absent; no
+HBM2 or host-DRAM energy is claimed.
 
 The target is *Nature Electronics* (Article, traditional subscription route).
 The verified format is within the journal limits (checked against
-nature.com/natelectron on 2026-12-24): 3,500 body words (≤ 3,500, excluding
-abstract, Methods, references and legends), a 143-word unreferenced abstract
+nature.com/natelectron on 2026-12-24): 3,497 body words (≤ 3,500, excluding
+abstract, Methods, references and legends), a 147-word unreferenced abstract
 (≤ 150), 6 display items (≤ 6: Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3,
 Table 3) and 50 references (guideline ≤ 50). The built review package is the
-35-page `paper/main.pdf` and the 9-page `paper/supplementary.pdf`. Figure
+37-page `paper/main.pdf` and the 14-page `paper/supplementary.pdf`. Figure
 lettering is 5.7-6.5 pt at the printed size (NE asks for 5-7 pt).
 
 The electronics context added for NE is explicitly analytical, not measured:
@@ -180,7 +185,10 @@ boundary is: one CPU, three legacy single-session accelerator summary runs, two
 two-tier decoding sessions on one shared virtual machine, and two preregistered
 Tesla T4 sessions with board-level NVML energy telemetry and a fixed-policy
 comparison (`code/results/gpu_energy/`; protocol
-`paper/submission/gpu_energy_protocol.md`).
+`paper/submission/gpu_energy_protocol.md`), plus the Round-3 T4 session with
+auxiliary counters, two-board concurrency and OPT-350M checkpoint offloading
+(`code/results/gpu_energy_r3/`; protocol
+`paper/submission/gpu_energy_r3_protocol.md`).
 
 Run the release checks from the repository root:
 

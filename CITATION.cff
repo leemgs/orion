@@ -7,8 +7,9 @@ abstract: >-
   manuscript "Separating memory capacity from data movement in neural network
   inference". The records include processor pointer-chain trials, a two-tier
   disk-decoding experiment, accelerator summaries, board-level GPU NVML energy
-  telemetry on a Tesla T4 and the analytical hardware-context constants with
-  their sources.
+  telemetry on a Tesla T4 (Round-2 two-session probe and Round-3 decomposition,
+  multi-board and OPT-350M checkpoint grid) and the analytical
+  hardware-context constants with their sources.
 authors:
   - family-names: Lim
     given-names: Geunsik
@@ -17,7 +18,7 @@ authors:
 repository-code: "https://github.com/leemgs/orion"
 url: "https://github.com/leemgs/orion"
 license: MIT
-version: "ne-review-2026-12-24-r2+"
+version: "ne-review-2026-12-24-r3+"
 date-released: "2026-12-24"
 keywords:
   - memory hierarchy
