@@ -59,10 +59,10 @@ extensions~\cite{ilic2014cacheaware,yang2020hierarchical} add a bandwidth
 ceiling per memory level but take the per-level traffic as given rather than
 the working set's residency. None of these
 alone distinguishes two operating points with the same arithmetic
-intensity and working-set size when one can overlap its cross-tier traffic and
+intensity and working-set size when one overlaps its cross-tier traffic and
 the other cannot, whereas queueing descriptions of overlapping
 services~\cite{kleinrock1975queueing} represent overlap but supply no portable
-coordinate for residency. We address this gap with a coordinate system for a multi-tier
+residency coordinate. We address this gap with a coordinate system for a multi-tier
 hierarchy, not a replacement for them.
 
 We make three contributions. First, an identifiable operating coordinate:
@@ -76,8 +76,9 @@ is a derived crossover, whereas
 $R_C=0.5$ is a declared convention whose sensitivity must be reported. Third, a
 falsifiable open protocol with bounded evidence: a compiled processor probe,
 layered-matrix runs on \NumAccel{} accelerators of two vendors, a language
-model decoding from disk, a released OPT-350M checkpoint offloaded on a T4 and
-two measured T4 energy/policy sessions test the predicted directions. The evidence establishes
+model decoding from disk, and interconnect, precision, second-package,
+released-checkpoint and board-power measurements on two Tesla T4 boards test
+the predicted directions. The evidence establishes
 directional consistency, not production effect sizes, policy rankings or
 per-device boundary values; the overlap prediction failed in the language-model
 test.

@@ -3,8 +3,8 @@
 **Manuscript:** “Separating memory capacity from data movement in neural network inference”
 **Author:** Geunsik Lim (College of Information and Communication Engineering, Sungkyunkwan University, Suwon, South Korea; ORCID 0000-0003-1845-7132; leemgs@g.skku.edu)
 **Target:** *Nature Electronics* (ISSN 2520-1131), **Article** (primary research), **traditional subscription route (₩0 APC)**
-**Status (2026-12-24, post-round-3):** prepared and verified locally; **NOT submitted on `mts-natelectron.nature.com`** — awaiting the author's review and go-ahead. Round-3 additions: preregistered second T4 session with 1,020 raw per-window records (auxiliary counter cross-checks, T4×2 multi-board concurrency, float16/float32 sensitivity, released OPT-350M checkpoint offloading with exact-logit verification, `accelerate` reference); Supplementary Tables 6–8; Data/Code availability and cover letter updated. A Tesla P100 (HBM2) was requested via `machine_shape: NvidiaTeslaP100` but Kaggle reported the shape as retired and substituted T4×2 (recorded); host RAPL domains were absent. Round-2: preregistered Tesla T4 NVML energy telemetry and fixed-policy comparison in two independent sessions (raw per-window records), Table 2 uncertainty/session footnotes, Fig. 3 caption both-session n, archive metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`), AIP single-file dry run (`paper/check_aip.py`).
-**Version of record for review:** repository `https://github.com/leemgs/orion`, tag `ne-review-2026-12-24-r3` (the commit the tag points to is the submitted version).
+**Status (2026-12-24, post-round-4):** prepared and verified locally; **NOT submitted on `mts-natelectron.nature.com`** — awaiting the author's review and go-ahead. Round-4 additions: preregistered fourth T4 session with 416 raw per-window records (GPU0→GPU1 interconnect microbenchmark, dual-package layer shard against host-DRAM offloading, precision scaling fp32/fp16/bf16/weight-only int8, released OPT-1.3B checkpoint in prefill and decode, board DVFS/thermal sweep, analytical design map); Supplementary Tables 9–15; Table 2 OPT-1.3B rows; cover letter updated. Round-3 additions: preregistered second T4 session with 1,020 raw per-window records (auxiliary counter cross-checks, T4×2 multi-board concurrency, float16/float32 sensitivity, released OPT-350M checkpoint offloading with exact-logit verification, `accelerate` reference); Supplementary Tables 6–8; Data/Code availability and cover letter updated. A Tesla P100 (HBM2) was requested via `machine_shape: NvidiaTeslaP100` but Kaggle reported the shape as retired and substituted T4×2 (recorded); host RAPL domains were absent. Round-2: preregistered Tesla T4 NVML energy telemetry and fixed-policy comparison in two independent sessions (raw per-window records), Table 2 uncertainty/session footnotes, Fig. 3 caption both-session n, archive metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`), AIP single-file dry run (`paper/check_aip.py`).
+**Version of record for review:** repository `https://github.com/leemgs/orion`, tag `ne-review-2026-12-24-r4` (the commit the tag points to is the submitted version).
 
 ---
 
@@ -32,7 +32,7 @@ No related manuscript is under consideration or in press elsewhere. The prior hi
 | Data availability | standalone, after Methods | `section/080_data_availability.tex` | pass |
 | Code availability | standalone, after Data availability, before references | `section/085_code_availability.tex` | pass |
 | Extended Data | optional (≤10) | none used; derivations/tables in standalone SI (`supplementary.pdf`, 6 pp.) | n/a |
-| Initial submission format | PDF accepted; TeX submitted as compiled PDF | `paper/main.pdf` (37 pp., line-numbered review copy), `paper/supplementary.pdf` (14 pp.) | pass |
+| Initial submission format | PDF accepted; TeX submitted as compiled PDF | `paper/main.pdf` (40 pp., line-numbered review copy), `paper/supplementary.pdf` (19 pp.) | pass |
 | Title | no numeric limit; informative | 73 characters, 10 words | pass |
 
 `python paper/check_submission.py` enforces these limits and the NE section order and fails if any drifts.
@@ -60,8 +60,8 @@ The NE portal will ask for the Nature Portfolio *Code and Software Submission Ch
 
 | Checklist item | Where satisfied |
 |---|---|
-| Code with version details | Python package `orion` + experiment scripts, tag `ne-review-2026-12-24-r3`, https://github.com/leemgs/orion |
-| Small dataset to demo | committed measured records: 98 CPU records, 360 two-tier records, 1,280 T4 GPU-energy windows (2 × 640 raw JSONL records with NVML energy/power samples), per-point accelerator summaries; committed datasheet constants |
+| Code with version details | Python package `orion` + experiment scripts, tag `ne-review-2026-12-24-r4`, https://github.com/leemgs/orion |
+| Small dataset to demo | committed measured records: 98 CPU records, 360 two-tier records, 1,280 T4 GPU-energy windows (2 × 640 raw JSONL records with NVML energy/power samples), Round-3 1,020 and Round-4 416 raw per-window records, per-point accelerator summaries; committed datasheet constants |
 | README: system requirements | root `README.md` reviewer-guide item 1 |
 | README: installation and install time | item 2 (`pip install numpy scipy matplotlib pytest`; < 2 min) |
 | README: demo, expected output and run time | item 3 (`analyze_disk_tier.py` → E1–E5 JSON in ~3 s; `reproduce_regime_map.py` → one line in ~1 s) |
@@ -102,6 +102,7 @@ Additional checks:
 8. **Table/figure statistics (round 2):** Table 2 caption states session count, n=10 windows/point/session, warm-up, s.d. definition and that the Colab/A100/TPU rows are legacy single-session summaries without raw traces; Fig. 3 caption states n=5 runs per policy for both sessions plus 95% bootstrap intervals.
 9. **Archive metadata (round 2):** `CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt` at the repository root; no DOI is fabricated — the author deposits the release tag on Zenodo and pastes the generated DOI.
 10. **AIP dry run (round 2):** `python paper/check_aip.py --compile` expands all `\input`s into one TeX file with the 50 `\bibitem`s inlined and compiles it; wired into CI.
+11. **Round-4 design-lever measurements (new, round 4):** preregistered protocol `paper/submission/gpu_energy_r4_protocol.md` committed at `ead186c` before measurement. One Kaggle T4×2 session (`geunsiklim/orion-r4-t4`, 416 raw per-window records, script SHA-256 `046aa946…`): GPU0→GPU1 copy 9.9 GB/s / 942.6 pJ/bit gross vs pinned host→GPU 12.3 GB/s / 410.4 pJ/bit; OPT-350M dual-package shard (activation only, 144× fewer bytes) 83.7 ms vs 136.5 ms host pinned sync and 108.7 ms resident, but 9.79 J vs 9.22 J and 7.37 J step energy (predicted energy saving did not appear; reported); precision scaling fp32 1209 MB / 112.0 ms → fp16 605 MB / 21.7 ms (max |Δlogit| 0.0316) → weight-only int8 304 MB / 139.9 ms (max |Δ| 0.457), fixed-512 MiB-budget residency 0.44 → 0.89 → 1.00, offloaded $R_B$ 2.20 → 0.63; OPT-1.3B resident prefill 445.6 ms (0.87 ms/token) vs decode 22.3 ms and 1.45 J/token (25.6×), offloaded decode $R_B$ 0.12–0.24 all < 1 (sync 9.8× resident, overlap 1.11×), exact logits; power limit not modifiable (recorded verbatim), throttle active in every window, energy/token varied 1.51×; datasheet design map: 70B on 80 GB needs 828 GB/s (prefill) but 423,857 GB/s (decode) for $R_B=1$. No silicon fabricated; design map labelled analytical projection.
 
 ---
 
@@ -109,9 +110,9 @@ Additional checks:
 
 | Check | Result |
 |---|---|
-| `python -m pytest code/tests -q` | **75 passed, 2 skipped** (adds GPU-energy analysis, JSONL consistency, AIP dry-run tests) |
-| `python paper/check_submission.py` | `[Nature Electronics] 6 display items | title 10 words/73 chars | abstract 147 words | main text 3497 words` — passed (17 files) |
-| `cd paper && ./run.sh` | `main.pdf` 37 pp., `supplementary.pdf` 14 pp., build exit 0 |
+| `python -m pytest code/tests -q` | **89 passed, 2 skipped** (adds GPU-energy analysis, JSONL consistency, AIP dry-run and Round-4 analysis tests) |
+| `python paper/check_submission.py` | `[Nature Electronics] 6 display items | title 10 words/73 chars | abstract 150 words | main text 3500 words` — passed (17 files) |
+| `cd paper && ./run.sh` | `main.pdf` 40 pp., `supplementary.pdf` 19 pp., build exit 0 |
 | `python paper/check_build.py --references` | 0 overfull boxes, 0 undefined refs/citations, 50 refs cited and printed, 43/43 DOI/arXiv identifiers registered |
 | `python paper/check_aip.py --compile` | single-file TeX with 50 inlined `\bibitem`s compiles |
 | Figure raster checks | 400 dpi PNGs; Fig. 1 1959 px, Fig. 2 (new) ~2380 px, Fig. 3 2028 px; max printed width ≤180 mm |
@@ -120,8 +121,8 @@ Additional checks:
 
 ## 8. Remaining honest limitations and submission risk
 
-- **Desk-reject risk remains material (reduced).** The contribution now includes real measured board-level GPU energy and a fixed-policy comparison with raw per-window records and two independent sessions, but still no device/circuit/silicon result, no chip-only energy sensor, no production serving stack, and only one GPU model for the energy probe.
-- **GPU energy scope:** NVML energy is **board-level** (die + GDDR6 + VRM; idle board power 26.5–38.6 W included in gross figures); it is not a chip-only, HBM-only or DRAM-interface measurement, and host DRAM energy is excluded. Synthetic weights, one T4 model, two sessions on the same cloud runtime.
+- **Desk-reject risk remains material (reduced).** The contribution now includes measured board-level GPU energy on two T4 boards, interconnect, a second-package shard, precision scaling, a released 1.3-billion-parameter checkpoint in prefill and decode, and a board power sweep, but still no fabricated device/circuit/interposer/silicon, no HBM2 device, no chip-only energy sensor and no production serving stack; the interconnect design map is an analytical datasheet projection.
+- **GPU energy scope:** NVML energy is **board-level** (die + GDDR6 + VRM; idle board power ~28–39 W included in gross figures); it is not a chip-only, HBM-only or DRAM-interface measurement, and host DRAM energy is excluded. The power limit could not be changed in the container (recorded), and the decode grid has no point below θ_C = 0.5; the fp16 prefill point was measured only at f = 0.5. Synthetic weights, one T4 model, sessions on the same cloud runtime.
 - **Legacy accelerator evidence:** raw per-window records were not retained for the Colab/A100/TPU sweeps; the fully resident point on A100/TPU remains suspected as a timing artifact (acknowledged; fastest-point ratio provided as a robustness check).
 - **Overlap prediction:** failed and did not reproduce in disk decoding; on the T4 it matched the ideal bound for R_B<1 but fell short around R_B≈1 — both reported without averaging.
 - **Archive DOI:** not assigned; deposit the tag in Zenodo (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt` ready) and add the DOI before or at acceptance.
@@ -134,6 +135,6 @@ Additional checks:
 - `manuscript.pdf` ← `paper/main.pdf`
 - `supplementary.pdf` ← `paper/supplementary.pdf`
 - `cover_letter_NE.pdf` ← rendered from `paper/submission/cover_letter_NE.md`
-- `abstract_NE.txt` ← plain-text abstract (147 words)
+- `abstract_NE.txt` ← plain-text abstract (150 words)
 - Completed Code and Software Submission Checklist (text from `CODE_SOFTWARE_CHECKLIST_GUIDE.md`)
-- Pointer to the repository/tag `ne-review-2026-12-24-r3` (no reviewer login required; public repository)
+- Pointer to the repository/tag `ne-review-2026-12-24-r4` (no reviewer login required; public repository)

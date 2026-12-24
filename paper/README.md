@@ -81,6 +81,11 @@ the lettering leaves that range.
   `generated_gpu_energy_r3_transfer_table.tex` — macros and Supplementary
   Tables 6–8 for the Round-3 decomposition, multi-board, OPT-350M checkpoint
   and coordinate-transfer analysis (`code/experiments/analyze_gpu_energy_r3.py`).
+- `generated_gpu_energy_r4.tex` and the seven
+  `generated_gpu_energy_r4_*_table.tex` files (interconnect, package, precision,
+  large_model, dvfs, links, map) — macros and Supplementary Tables 9–15 for the
+  Round-4 interconnect, second-package, precision, OPT-1.3B prefill/decode, board
+  DVFS and analytical design-map analysis (`code/experiments/analyze_gpu_energy_r4.py`).
 - `generated_*.tex` — numerical macros and table bodies exported from the
   committed records (never hand-edited).
 - `check_submission.py` — Nature Electronics rule and structure audit

@@ -14,38 +14,34 @@ The framework is most useful as a measurement discipline. Reporting $R_C$ and
 $R_B$ alongside latency makes hidden assumptions about residency and overlap
 inspectable, and prevents a common circularity: using total step duration both
 in a bandwidth ratio and as the outcome being explained. Weights, KV caches,
-embeddings, feature maps and retrieval indices each admit the same audit:
-declare the active bytes and usable fast tier, measure compulsory cross-tier
-bytes and sustained bandwidth, and isolate compute time.
+embeddings and retrieval indices admit the same audit: declare active bytes and
+usable capacity, measure compulsory cross-tier bytes and sustained bandwidth,
+and isolate compute time.
 Equations~\eqref{eq:nonresident_fraction} and~\eqref{eq:exposed_fraction} then
 state which part of the pressure cannot be removed by placement or ideal
-overlap. This creates a common reporting layer under otherwise incomparable
-offloading, compression, scheduling and memory-pooling studies. Its predictive
-value for production workloads remains a hypothesis.
+overlap. This gives a common reporting layer across otherwise incomparable
+offloading, compression and scheduling studies; its predictive value for
+production workloads remains a hypothesis.
 
-A preregistered failure is more informative here than a marginal confirmation.
-It bounds what the coordinate can be used for: an exposed interval does not
-say whether an implementation can hide the remainder; in our decoding test the
-residual changed between sessions at identical configuration, pinned T4
-overlap attained the ideal bound for $R_B<1$ but not near $R_B\approx1$, and on
-a released checkpoint it attained
+A preregistered failure bounds what the coordinate can say: an exposed interval
+does not show whether an implementation can hide the remainder; in our decoding
+test the residual changed between sessions at identical configuration, pinned T4
+overlap attained the ideal bound for $R_B<1$ but not near $R_B\approx1$, and a
+released checkpoint attained
 \GpuRThreeRealBelowAttainMinPct--\GpuRThreeRealBelowAttainMaxPct\% of the ideal
-gain. The reporting
-contract's separately timed $T_{\mathrm{comp}}$ and $T_{\mathrm{transfer}}$
-fields make that residual visible, so $R_B$ is best read as a floor-generating
-diagnostic and the achieved overlap should be measured rather than assumed. The framework
-would be contradicted, rather than merely qualified, by a measured
-configuration in which residency stops governing latency while compulsory
-traffic is unchanged, or a policy benefit that neither floor can bound.
+gain. The separately timed $T_{\mathrm{comp}}$ and $T_{\mathrm{transfer}}$
+fields make that residual visible, so $R_B$ is a floor-generating diagnostic and
+achieved overlap must be measured. The framework would be contradicted by a
+measured configuration in which residency stops governing latency while
+compulsory traffic is unchanged, or a policy benefit neither floor can bound.
 
 The analysis supports one practical conclusion: capacity and transfer pressure
-should not be inferred from latency alone. A defensible comparison should report
-the minimal field set in Table~\ref{tab:contract}, which fixes the denominator
-of each ratio, separates a failed directional prediction from a merely small
-effect, allows threshold sensitivity to be recomputed under another residency
-convention, and lets an independent reader recompute $(R_C,R_B)$ without the
-original latency trace. This reporting contract---not any single measured
-number---is the principal reusable output of the study.
+should not be inferred from latency alone. A defensible comparison reports the
+field set in Table~\ref{tab:contract}, which fixes each denominator, separates
+a failed directional prediction from a merely small effect, lets threshold
+sensitivity be recomputed, and lets a reader recompute $(R_C,R_B)$ without the
+original trace. This reporting contract---not any single measured number---is
+the principal reusable output of the study.
 
 The coordinate is not specific to machine learning. In electronics practice it
 separates capacity decisions---more HBM stacks, package memory or host DRAM,
@@ -97,11 +93,13 @@ categorical label is reported (default $0.5$).\\
 
 Several limitations are material. The present evidence comes from one
 processor, three accelerators (two GPUs and a TPU) with small synthetic
-probes, a 355-million-parameter model decoded from a disk tier, a released
-OPT-350M checkpoint offloaded on a T4, and board-level energy telemetry on one
-T4 board pair; it includes no HBM2 accelerator, production serving stack,
-models of billions of parameters, concurrent requests, chip-level energy
-sensors or unseen-hardware classifier tests. The standard deviations describe repeated trials or windows
+probes, a 355-million-parameter model decoded from a disk tier, released
+OPT-350M and OPT-1.3B checkpoints, and board-level energy telemetry on one
+T4 board pair, including a second-package shard, precision formats and a board
+power sweep; it includes no HBM2 accelerator, production serving stack,
+measured model above 1.3 billion parameters, concurrent requests or chip-level
+energy sensors, and the interconnect design map is an analytical projection
+from datasheet constants. The standard deviations describe repeated trials or windows
 on one machine; the T4 sessions agree closely but do not quantify
 hardware-population uncertainty, and no causal inference is supported. The pointer-chain endpoints span several hierarchy
 transitions, so their ratio is not a universal effect size. The assumptions

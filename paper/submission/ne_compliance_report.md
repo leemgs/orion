@@ -1,4 +1,4 @@
-# Nature Electronics pre-submission audit — 2026-12-24 (round 3: decomposition, multi-board and real-checkpoint offloading)
+# Nature Electronics pre-submission audit — 2026-12-24 (round 4: interconnect, second package, precision, larger checkpoint and board DVFS)
 
 Target: *Nature Electronics* (ISSN 2520-1131), **Article**, **traditional
 subscription** publishing route (₩0 APC). Rules verified on
@@ -16,8 +16,8 @@ in `cover_letter_NE.md`.
 
 | Requirement | NE Article guideline | Manuscript |
 |---|---|---|
-| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,497 words** |
-| Abstract | approximately 150 words, unreferenced | **147 words**, no citations |
+| Main text (no abstract/Methods/references/legends) | typically up to 3,500 words | **3,500 words** |
+| Abstract | approximately 150 words, unreferenced | **150 words**, no citations |
 | Display items | up to 6 figures and/or tables | **6** (Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3, Table 3) |
 | Structure | Introduction (no heading) → short topical headings → Conclusions → Methods (subheadings) | as required: 6 topical `\section*` headings, `Conclusions`, 14 Methods subsections |
 | References | typically up to 50; titles required for Articles | **50** entries, all with titles; sequential numbering; DOI/arXiv registry check 43/43 |
@@ -28,9 +28,10 @@ in `cover_letter_NE.md`.
 
 `python paper/check_build.py --references` reports 0 overfull boxes, 0 undefined
 references or citations, 50 references cited and printed, 43/43 DOI/arXiv
-identifiers registered. Built PDFs: `paper/main.pdf` (37 pp.) and
-`paper/supplementary.pdf` (14 pp., including the Round-2 Supplementary Note and
-Supplementary Tables 4–5 and the Round-3 note and Supplementary Tables 6–8). `paper/check_aip.py --compile` verifies a
+identifiers registered. Built PDFs: `paper/main.pdf` (40 pp.) and
+`paper/supplementary.pdf` (19 pp., including the Round-2 Supplementary Note and
+Supplementary Tables 4–5, the Round-3 note and Supplementary Tables 6–8, and
+the Round-4 note and Supplementary Tables 9–15). `paper/check_aip.py --compile` verifies a
 single-file TeX dry run with the 50 `.bbl` entries inlined.
 
 Figure lettering is inside the 5–7 pt range NE asks for (all figures drawn at
@@ -109,13 +110,29 @@ measured.
   88% of real-model windows). A Tesla P100 request was retired by Kaggle in
   favour of T4×2 and host `intel-rapl` domains were absent: no HBM2 or
   host-DRAM energy is claimed. Supplementary Tables 6–8.
+- **Round-4 additions**: a fourth preregistered T4×2 session (416 raw per-window
+  records; script SHA-256 `046aa946…` matched to the run log) measured the
+  design levers behind the same ratios: GPU0→GPU1 copy 9.9 GB/s / 942.6 pJ/bit
+  gross (idle-subtracted 152.1) vs pinned host→GPU 12.3 GB/s / 410.4 pJ/bit;
+  OPT-350M 12/12 dual-package shard 83.7 ms vs host pinned sync 136.5 ms and
+  resident 108.7 ms, with 144× less moved data but 9.79 J vs 9.22 J and 7.37 J
+  step energy (the predicted energy saving did not appear; reported); precision
+  scaling 1209 → 605 → 304 MB with fp16 21.7 ms and max |Δlogit| 0.0316, int8
+  139.9 ms and max |Δ| 0.457, fixed-budget residency 0.44 → 0.89 → 1.00 and
+  offloaded R_B 2.20 → 0.63; OPT-1.3B resident prefill 445.6 ms (0.87 ms and
+  0.057 J per token) vs decode 22.3 ms and 1.45 J per token, offloaded decode
+  R_B 0.12–0.24 (all < 1; sync 9.8× resident, overlap 1.11×), exact logits; board
+  power limit not modifiable (recorded verbatim), throttle active in every
+  window, energy per token varied 1.51×; datasheet design map (70B on 80 GB:
+  828 GB/s prefill vs 423,857 GB/s decode for R_B=1). No silicon fabricated;
+  the design map is labelled an analytical projection. Supplementary Tables 9–15.
 
 ## Availability statements
 
-- **Data availability** names the repository tag `ne-review-2026-12-24-r3`, the
-  six result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
-  `gpu_energy`, `gpu_energy_r3`, `hardware_context`), what each contains
-  (including raw per-window T4 NVML records and the Round-3 capability/clock/
+- **Data availability** names the repository tag `ne-review-2026-12-24-r4`, the
+  seven result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
+  `gpu_energy`, `gpu_energy_r3`, `gpu_energy_r4`, `hardware_context`), what each contains
+  (including raw per-window T4 NVML records and the Round-3/Round-4 capability/clock/
   throttle/PCIe fields), the missing raw traces of the legacy accelerator
   sweeps, and the threshold-sensitivity / R_B-bootstrap summaries. Archive
   metadata (`CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`) is prepared; no
@@ -133,7 +150,7 @@ measured.
 - AI use disclosed in Methods (“Use of AI tools and data provenance”); AI
   tools are not authors; the author is accountable.
 - No reporting summary required for this research type.
-- No Extended Data used; SI is a standalone combined PDF (14 pp.).
+- No Extended Data used; SI is a standalone combined PDF (19 pp.).
 
 ## Journal-specific items for the corresponding author
 
@@ -144,7 +161,7 @@ measured.
    answer text is in `CODE_SOFTWARE_CHECKLIST_GUIDE.md` and the readiness
    summary in `NE_SUBMISSION_CHECKLIST.md`.
 3. **Version of record:** commit the exact version and tag it
-   `ne-review-2026-12-24-r3`; deposit that tag in a persistent repository and add
+   `ne-review-2026-12-24-r4`; deposit that tag in a persistent repository and add
    the DOI to Data/Code availability before acceptance.
 4. **Portal history disclosure:** the portal will ask whether the manuscript
    was discussed with NE editors or submitted elsewhere; disclose

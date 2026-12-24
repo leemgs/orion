@@ -32,8 +32,10 @@ def test_accel_table_reports_fastest_point_ratio():
     tex = (e.ROOT / "paper" / "generated_accel_table.tex").read_text(encoding="utf-8")
     assert "vs fastest" in tex
     # two ratio columns x (three legacy accelerators + two Kaggle T4 sessions
-    # + Round-3 Kaggle T4 synthetic row + Round-3 OPT-350M real-checkpoint row)
-    assert tex.count("$\\times$") == 14
+    # + Round-3 Kaggle T4 synthetic row + Round-3 OPT-350M real-checkpoint row
+    # + Round-4 OPT-1.3B prefill and decode rows)
+    assert tex.count("$\\times$") == 18
     assert "Kaggle S1" in tex and "Kaggle S2" in tex
     assert "Kaggle R3" in tex and "OPT-350M" in tex
+    assert "1.3B prefill" in tex and "1.3B decode" in tex
     assert "$\\pm$" in tex

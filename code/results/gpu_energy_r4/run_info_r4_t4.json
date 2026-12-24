@@ -1,0 +1,478 @@
+{
+  "session": "r4_t4",
+  "started_utc": "2026-12-24T02:28:47Z",
+  "script": "gpu_energy_r4_probe.py",
+  "script_sha256": "046aa946865b17fc3b694458fcc498ea600cc1d761533a7fa0168bc8e8f3a1b0",
+  "protocol": "paper/submission/gpu_energy_r4_protocol.md",
+  "smoke_test": false,
+  "seed": 20261224,
+  "device_index": 0,
+  "device_name": "Tesla T4",
+  "nvml_driver_version": "580.178.04",
+  "nvml_version": "13.580.178.04",
+  "memory_total_bytes": 16106127360,
+  "l2_cache_size_bytes": 4194304,
+  "multi_processor_count": 40,
+  "power_limit_w": 70.0,
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "gpu_count": 2,
+  "rapl": {
+    "available": false,
+    "domains": [],
+    "error": "no intel-rapl energy_uj domains under /sys/class/powercap (paths: [])"
+  },
+  "capability": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      }
+    ],
+    "peer_access_0_to_1": true,
+    "peer_access_1_to_0": true,
+    "pynvml": "unknown",
+    "libraries": {
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "huggingface_hub": "1.33.0",
+      "bitsandbytes": "MISSING: ModuleNotFoundError",
+      "numpy": "2.1.3",
+      "scipy": "1.16.3"
+    },
+    "huggingface_http_status": 200,
+    "nvidia_smi_attempts": [
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "40"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 40.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "50"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 50.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "60"
+        ],
+        "returncode": 4,
+        "stdout": "Failed to set power management limit for GPU 00000000:00:04.0: Insufficient Permissions\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "--lock-gpu-clocks=100,1590"
+        ],
+        "returncode": 4,
+        "stdout": "The current user does not have permission to change clocks for GPU 00000000:00:04.0.\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-q",
+          "-d",
+          "POWER,CLOCK"
+        ],
+        "returncode": 0,
+        "stdout": "                    : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+        "stderr": ""
+      }
+    ],
+    "power_limit_mw_before": 70000,
+    "nvml_set_power_limit_40w": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_nvml_attempt": 70000,
+    "power_limit_restore_attempt": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_restore": 70000
+  },
+  "grid": {
+    "x1_sizes_mib": [
+      64,
+      512
+    ],
+    "x1_kinds": [
+      "d2d_same",
+      "d2d_peer",
+      "h2d_pinned",
+      "d2h_pinned"
+    ],
+    "x2_model_id": "facebook/opt-350m",
+    "x2_seq": 512,
+    "x2_frac": 0.5,
+    "x2_policies": [
+      "resident",
+      "host_sync_pageable",
+      "host_sync_pinned",
+      "host_overlap_pinned",
+      "dual_gpu_shard"
+    ],
+    "x2_windows": 10,
+    "x3_model_id": "facebook/opt-350m",
+    "x3_seq": 512,
+    "x3_modes": [
+      "fp32",
+      "fp16",
+      "bf16",
+      "int8_wo"
+    ],
+    "x3_offload_frac": 0.5,
+    "x3_offload_policies": [
+      "sync_pinned",
+      "overlap_pinned"
+    ],
+    "x3_offload_dtypes": [
+      "fp32",
+      "fp16"
+    ],
+    "x3_fixed_budget_mib": 512,
+    "x4_model_id": "facebook/opt-1.3b",
+    "x4_fallback_model_id": "gpt2-large",
+    "x4_seq": 512,
+    "x4_fracs": [
+      0.0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "x4_offload_policies": [
+      "sync_pinned",
+      "overlap_pinned"
+    ],
+    "x4_fp16_frac": 0.5,
+    "x4_decode_steps": 64,
+    "x4_decode_policies": [
+      {
+        "policy": "resident",
+        "frac": 1.0
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.5
+      },
+      {
+        "policy": "overlap_pinned",
+        "frac": 0.5
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.75
+      }
+    ],
+    "x5_seqlens": [
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "x5_power_caps_w": [
+      40,
+      50,
+      60
+    ],
+    "x5_soak_blocks": 6,
+    "x5_soak_block_s": 10.0,
+    "windows": 10,
+    "warmup_steps": 3,
+    "target_window_s": 1.0,
+    "power_sample_s": 0.05
+  },
+  "x1": {
+    "device_count": 2,
+    "peer_access_0_to_1": true,
+    "kinds": [
+      "d2d_same",
+      "d2d_peer",
+      "h2d_pinned",
+      "d2h_pinned"
+    ],
+    "sizes_mib": [
+      64,
+      512
+    ]
+  },
+  "x2": {
+    "requested": [
+      "facebook/opt-350m",
+      "gpt2-medium"
+    ],
+    "revision_sha": "08ab08cc4b72ff5593870b5d527cf4230323703c",
+    "load_errors": {},
+    "loaded": true,
+    "model_id": "facebook/opt-350m",
+    "checkpoint_dtype_before_float": "torch.float16",
+    "checkpoint_dtype_after_float": "torch.float32",
+    "n_layers": 24,
+    "hidden_size": 1024,
+    "vocab_size": 50272,
+    "n_params": 331196416,
+    "bytes_per_layer": 50384896,
+    "decoder_param_bytes": 1209237504,
+    "policies_run": [
+      "resident",
+      "host_sync_pageable",
+      "host_sync_pinned",
+      "host_overlap_pinned",
+      "dual_gpu_shard"
+    ],
+    "seq_len": 512,
+    "n_resident_layers": 12,
+    "n_offloaded_layers": 12,
+    "dual_gpu_shard_layers": {
+      "gpu0": 12,
+      "gpu1": 12
+    }
+  },
+  "x3": {
+    "modes": [
+      "fp32",
+      "fp16",
+      "bf16",
+      "int8_wo"
+    ],
+    "model_id": "facebook/opt-350m",
+    "revision_sha": "08ab08cc4b72ff5593870b5d527cf4230323703c",
+    "n_layers": 24,
+    "hidden_size": 1024,
+    "vocab_size": 50272,
+    "n_params": 331196416,
+    "offload": {
+      "fp32": {
+        "ok": true
+      },
+      "fp16": {
+        "ok": true
+      }
+    }
+  },
+  "x4": {
+    "requested": [
+      "facebook/opt-1.3b",
+      "gpt2-large"
+    ],
+    "revision_sha": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+    "load_errors": {},
+    "loaded": true,
+    "model_id": "facebook/opt-1.3b",
+    "checkpoint_dtype_before_float": "torch.float16",
+    "checkpoint_dtype_after_float": "torch.float32",
+    "n_layers": 24,
+    "hidden_size": 2048,
+    "vocab_size": 50272,
+    "n_params": 1315758080,
+    "bytes_per_layer": 201433088,
+    "decoder_param_bytes": 4834394112,
+    "seq_len": 512,
+    "decode_steps": 64,
+    "decode_token_ids_head": [
+      1855,
+      281,
+      6,
+      8,
+      5,
+      276,
+      86,
+      4
+    ],
+    "prefill_points": [
+      {
+        "policy": "resident",
+        "frac": 1.0
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.0
+      },
+      {
+        "policy": "overlap_pinned",
+        "frac": 0.0
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.25
+      },
+      {
+        "policy": "overlap_pinned",
+        "frac": 0.25
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.5
+      },
+      {
+        "policy": "overlap_pinned",
+        "frac": 0.5
+      },
+      {
+        "policy": "sync_pinned",
+        "frac": 0.75
+      },
+      {
+        "policy": "overlap_pinned",
+        "frac": 0.75
+      }
+    ],
+    "fp16_prefill": {
+      "ok": true
+    }
+  },
+  "x5": {
+    "power_limit_attempts": [
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "40"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 40.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": "",
+        "readback_w": 70.0
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "50"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 50.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": "",
+        "readback_w": 70.0
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "60"
+        ],
+        "returncode": 4,
+        "stdout": "Failed to set power management limit for GPU 00000000:00:04.0: Insufficient Permissions\nTerminating early due to previous errors.\n",
+        "stderr": "",
+        "readback_w": 70.0
+      }
+    ],
+    "clock_lock_attempts": [
+      {
+        "cmd": [
+          "nvidia-smi",
+          "--lock-gpu-clocks=100,1590"
+        ],
+        "returncode": 4,
+        "stdout": "The current user does not have permission to change clocks for GPU 00000000:00:04.0.\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      }
+    ],
+    "model_id": "facebook/opt-350m",
+    "revision_sha": "08ab08cc4b72ff5593870b5d527cf4230323703c",
+    "n_layers": 24,
+    "hidden_size": 1024,
+    "vocab_size": 50272,
+    "power_limit_w_before": 70.0,
+    "power_limit_w_after_attempts": 70.0,
+    "power_limit_modifiable": false,
+    "power_limit_w_final": 70.0
+  },
+  "idle_baseline": [
+    {
+      "where": "before",
+      "device_index": 0,
+      "seconds": 3.0004294940000023,
+      "power_mean_w": 27.827407407407406,
+      "power_min_w": 27.564,
+      "power_max_w": 28.356,
+      "power_samples_n": 27,
+      "energy_counter_j": 86.341,
+      "energy_counter_rate_w": 28.776213596305865,
+      "pcie_rx_mean_kbs": 310.14814814814815,
+      "pcie_tx_mean_kbs": 487.8888888888889
+    },
+    {
+      "where": "before",
+      "device_index": 1,
+      "seconds": 3.000416248000022,
+      "power_mean_w": 29.277153846153848,
+      "power_min_w": 28.934,
+      "power_max_w": 29.808,
+      "power_samples_n": 26,
+      "energy_counter_j": 90.993,
+      "energy_counter_rate_w": 30.326792177802968,
+      "pcie_rx_mean_kbs": 335.2692307692308,
+      "pcie_tx_mean_kbs": 467.1923076923077
+    },
+    {
+      "where": "after",
+      "device_index": 0,
+      "seconds": 3.0003095560000475,
+      "power_mean_w": 39.151,
+      "power_min_w": 31.489,
+      "power_max_w": 48.491,
+      "power_samples_n": 26,
+      "energy_counter_j": 120.996,
+      "energy_counter_rate_w": 40.32783875851445,
+      "pcie_rx_mean_kbs": 299.65384615384613,
+      "pcie_tx_mean_kbs": 459.61538461538464
+    },
+    {
+      "where": "after",
+      "device_index": 1,
+      "seconds": 3.0004111780001494,
+      "power_mean_w": 28.763423076923075,
+      "power_min_w": 28.522,
+      "power_max_w": 29.313,
+      "power_samples_n": 26,
+      "energy_counter_j": 86.487,
+      "energy_counter_rate_w": 28.825049257963965,
+      "pcie_rx_mean_kbs": 301.4230769230769,
+      "pcie_tx_mean_kbs": 491.61538461538464
+    }
+  ],
+  "finished_utc": "2026-12-24T02:51:30Z",
+  "n_records": 416,
+  "records_by_experiment": {
+    "interconnect": 80,
+    "host_vs_package": 50,
+    "precision": 40,
+    "precision_offload": 40,
+    "large_prefill": 110,
+    "large_decode": 40,
+    "dvfs_sweep": 50,
+    "thermal_soak": 6
+  }
+}

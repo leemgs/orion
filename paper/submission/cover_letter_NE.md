@@ -18,7 +18,10 @@ board-level GPU energy and a fixed-policy comparison on an NVIDIA Tesla T4**
 (two independent sessions with raw per-window NVML energy/power records, plus a
 Round-3 session with 1,020 raw per-window records covering a second T4
 session, a T4×2 multi-board check, auxiliary counter cross-checks and a released
-OPT-350M checkpoint offloaded layer by layer). The
+OPT-350M checkpoint offloaded layer by layer, plus a Round-4 session with 416
+raw per-window records covering board-to-board interconnect, a second-package
+layer shard against host-DRAM offloading, precision scaling, a released
+OPT-1.3B checkpoint in prefill and decode, and a board DVFS/thermal sweep). The
 new energy measurement is board-level telemetry, not a chip-only or
 HBM-interface measurement, and the manuscript states this evidence boundary
 plainly. A Tesla P100 (HBM2) was requested for the second architecture; Kaggle
@@ -86,7 +89,24 @@ the movement increment exceeded the Eq. (6) floor for all 14 synchronous points
 (1.5–316×). Additive errors were larger on the power-capped board (mean 14.8%,
 maximum 22.1%) and overlapped pinned staging matched the resident latency
 (0.98×) rather than strictly exceeding it; we report these outcomes and the
-570–1590 MHz clock range plainly.
+570–1590 MHz clock range plainly. The Round-4 session measured the design levers
+behind the same ratios: a GPU0→GPU1 copy ran at 9.9 GB/s and 942.6 pJ/bit gross
+against 12.3 GB/s for a pinned host copy; a 12/12 dual-package shard of
+OPT-350M moved only the boundary activation and cut step latency to 83.7 ms
+against 136.5 ms for synchronous pinned host staging (0.61×) and 108.7 ms for
+one-board residency (0.77×), at 1.06× the host-staged and 1.33× the resident
+step energy — the predicted energy saving did not appear and is reported as
+such; fp16 storage halved decoder bytes (1209 to 605 MB), raised residency at
+a fixed 512 MiB budget from 0.44 to 0.89 and moved offloaded $R_B$ from 2.20 to
+0.63 with maximum logit deviation 0.032; OPT-1.3B resident decode cost 22.3 ms
+and 1.45 J per token against 0.87 ms and 0.057 J in prefill, and all offloaded
+decode points had $R_B$ 0.12–0.24 (exposed transfer), with exact logits. The
+board power limit could not be changed in the container (recorded verbatim),
+and a datasheet-level design map shows that a 70-billion-parameter model on an
+80 GB package would need 828 GB/s to hide prefill transfer but 423,857 GB/s
+for decode — far above HBM3e — so residency, not link bandwidth, is the lever
+in decode. No device, circuit, silicon or interposer was fabricated; these are
+board-level measurements and analytical projections, labelled as such.
 
 **What the evidence does and does not show.** The residency prediction is
 directionally consistent on the processor, on all three accelerators (all 15
@@ -102,7 +122,7 @@ models of billions of parameters, chip-level energy sensors, policy rankings
 across production stacks, per-device boundary values or hardware-population
 generalisation. A persistent archive DOI
 is not yet assigned; the reviewed version is identified by the repository tag
-`ne-review-2026-12-24-r3` and the exact commit, and all data and analysis code
+`ne-review-2026-12-24-r4` and the exact commit, and all data and analysis code
 are available during review at https://github.com/leemgs/orion (MIT licence).
 
 **Why *Nature Electronics*.** The journal spans memory, digital circuits,
@@ -121,7 +141,7 @@ competing interests. AI coding assistants (Anthropic Claude through Claude Code
 and OpenAI Codex) were used throughout the project for code, text and analysis,
 and executed the processor and language-model measurements in cloud sandbox
 sessions; the earlier accelerator sweeps were run by the author, and the T4
-energy/policy sessions (Round 2 and Round 3) were executed by an AI assistant
+energy/policy sessions (Round 2, Round 3 and Round 4) were executed by an AI assistant
 through the author's Kaggle account with the released scripts. This use, and
 the provenance of every result, is disclosed in the Methods; AI tools are not
 authors and the author is accountable for the work.

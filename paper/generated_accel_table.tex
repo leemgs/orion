@@ -8,6 +8,8 @@ Tesla T4 (Kaggle S1, $n$=10) & 2.25$\pm$0.03 & 28.2$\pm$5.4 & 12.5$\times$ & 6.0
 Tesla T4 (Kaggle S2, $n$=10) & 2.13$\pm$0.06 & 28.2$\pm$5.4 & 13.2$\times$ & 6.0$\times$ & three policies \\
 Tesla T4 (Kaggle R3, $n$=10) & 2.84$\pm$0.06 & 28.2$\pm$5.4 & 9.9$\times$ & 6.0$\times$ & three policies \\
 Tesla T4 (OPT-350M, $n$=10) & 141.8$\pm$4.1 & 168$\pm$12 & 1.2$\times$ & 1.2$\times$ & real checkpoint \\
+Tesla T4 (1.3B prefill) & 445.6$\pm$18.0 & 617.8$\pm$36.9 & 1.4$\times$ & 1.4$\times$ & prefill \\
+Tesla T4 (1.3B decode) & 22.3$\pm$0.1 & 218.5$\pm$0.0 & 9.8$\times$ & 9.8$\times$ & decode, $f{=}0.5$ \\
 NVIDIA A100 & 52.4 & 70.6 & 1.35$\times$ & 1.64$\times$ & sweep compute-bound \\
 Google TPU v5e & 220.6 & 270.6 & 1.23$\times$ & 1.52$\times$ & $R_B$ split unreliable (XLA) \\
 \bottomrule

@@ -473,3 +473,250 @@ retired the P100 shape and ran the session on T4$\times$2.}
 \setlength{\tabcolsep}{2pt}
 \input{generated_gpu_energy_r3_transfer_table}
 \end{table}
+
+\subsection{Round-4 measurements: interconnect, a second package, precision, a larger checkpoint and board DVFS}
+
+A fourth preregistered protocol (\path{paper/submission/gpu_energy_r4_protocol.md},
+committed before measurement) fixed five blocks on the same Kaggle Tesla
+T4~$\times$2 runtime (two Tesla T4 boards, 16~GB GDDR6 each, 4~MiB L2, 70~W
+board power limit, compute capability 7.5). One session
+(\texttt{geunsiklim/orion-r4-t4}, private;
+\path{code/experiments/gpu_energy_r4_probe.py}, SHA-256 in the run log) recorded
+\GpuRFourWindows{} timed windows per point (64 consecutive decode steps per
+window in the decode grid; six 10~s blocks in the thermal soak) with three
+warm-up repetitions. The board power limit could not be changed in the
+container: \texttt{nvidia-smi -pl 40} and \texttt{-pl 50} returned ``not a valid
+power limit which should be between 60.00 W and 70.00 W'', \texttt{-pl 60} and
+\texttt{--lock-gpu-clocks} returned ``Insufficient Permissions'' (``The current
+user does not have permission to change clocks''), and NVML
+\texttt{nvmlDeviceSetPowerManagementLimit} raised
+\texttt{NVMLError\_NoPermission}; the limit stayed at \GpuRFourPowerLimitW~W and
+no power-cap sweep is reported. Host RAPL domains were again absent. Two items
+listed in the protocol were not emitted by the probe and are recorded as gaps:
+fp16 was run only at $f=0.5$ against an fp16 resident reference forward, not as
+a timed resident prefill point, and the decode grid has no point below
+$\theta_C=0.5$, so the capacity-limited criterion in decode is reported over all
+offloaded points.
+
+\emph{Interconnect (X1).} Supplementary Table~\ref{stab:gpu_r4_interconnect}
+reports bandwidth, per-copy latency, per-board and summed energy per payload bit
+and the NVML PCIe RX counter for 64 and 512~MiB transfers;
+\texttt{torch.cuda.can\_device\_access\_peer(0,1)} returned true. The
+GPU0$\to$GPU1 copy reached \GpuRFourPeerBw~GB~s$^{-1}$ at \GpuRFourPeerPj~pJ/bit
+gross (board 0: \GpuRFourPeerBoardZeroPj, board 1: \GpuRFourPeerBoardOnePj~pJ/bit;
+\GpuRFourPeerCopyUs~ms per 512~MiB copy), against \GpuRFourHTwoDPinnedBw~GB~s$^{-1}$
+at \GpuRFourHTwoDPinnedPj~pJ/bit gross (idle-subtracted \GpuRFourHTwoDIncPj~pJ/bit)
+for a pinned host-to-device copy and \GpuRFourDTwoDSameBw~GB~s$^{-1}$ at
+\GpuRFourDTwoDSamePj~pJ/bit for a same-board copy. On this PCIe board pair the
+cross-board copy was slower than the pinned host copy and had a higher gross and
+idle-subtracted energy per bit (Supplementary Table~\ref{stab:gpu_r4_links}); it
+carries only the boundary activation in the shard below, so its energy per step
+is small when that activation is small.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Round-4 interconnect microbenchmark (T4 $\times$2, measured).}
+Bandwidth is payload bytes per second; latency is host wall time per copy;
+``Board 0/1'' and ``Total'' are NVML board-counter energy over payload bits
+(gross); PCIe RX is the mean NVML counter during the window. Each point is the
+mean of $n=\GpuRFourWindows$ windows.}
+\label{stab:gpu_r4_interconnect}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{generated_gpu_energy_r4_interconnect_table}
+\end{table}
+
+\emph{Host DRAM versus a second package (X2).} Supplementary
+Table~\ref{stab:gpu_r4_package} compares four policies for the released
+OPT-350M forward at $T=512$. Against \GpuRFourXTwoResidentLatMs~ms resident on
+one board, pageable synchronous host staging took \GpuRFourXTwoHostPgLatMs~ms
+($R_B\approx0.8$), pinned synchronous \GpuRFourXTwoHostSyncLatMs~ms
+($R_B\approx2.4$) and pinned double-buffered overlap \GpuRFourXTwoHostOvlLatMs~ms
+($R_B\approx2.2$). The dual-package shard (12 layers on each board) took
+\GpuRFourXTwoDualLatMs~ms per isolated step and \GpuRFourXTwoDualMs~ms per step
+in a stream: \GpuRFourDualVsHostTime$\times$ the latency of synchronous pinned
+host staging and \GpuRFourDualVsResidentTime$\times$ that of one-board
+residency, while moving \GpuRFourTrafficRatio$\times$ fewer bytes per step
+(4.2~MB of boundary activation against 604.6~MB of weights). Step energy summed
+over both boards was \GpuRFourXTwoDualJ~J against \GpuRFourXTwoHostSyncJ~J for
+host staging and \GpuRFourXTwoResidentJ~J for one-board residency: the energy
+part of hypothesis X2-H1 did not hold (\GpuRFourDualVsHostEnergy$\times$
+host-staged, \GpuRFourDualVsResidentEnergy$\times$ resident). Idle-subtracted
+step energies were \GpuRFourXTwoDualIncJ~J, \GpuRFourXTwoHostSyncIncJ~J and
+\GpuRFourXTwoResidentIncJ~J respectively, so the shard stayed slightly above host
+staging there too. The two shard boards drew 60.9~W and 56.1~W together
+(123~W against 67~W for one resident board) and the throttle-reason register was
+zero in 8 of 10 windows on both boards (resident and synchronous host staging:
+non-zero in 8/10 and 10/10 windows), so the latency gain over one-board
+residency reflects the second 70~W board budget as well as capacity; hypothesis
+X2-H2 was directional (the shard was faster than residency rather than slower).
+Last-position logits matched the resident reference in every window (maximum
+absolute difference $0$).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Host-DRAM offloading versus a second package (OPT-350M, $T=512$,
+measured).} $T_{\mathrm{lat}}$ is an isolated step with device synchronisation,
+$T_{\mathrm{thru}}$ the window time per step, $T_{\mathrm{xfer}}$ the isolated
+transfer of the 12 offloaded layers' weights (host policies) or of the boundary
+activation round trip (shard), $R_B=T_{\mathrm{comp}}/T_{\mathrm{xfer}}$, and
+$E_{\mathrm{step}}$ the board-0 counter (sum of both boards for the shard).
+``Moved'' is bytes moved per step. $n=\GpuRFourWindows$ windows per policy;
+logits matched the resident reference exactly.}
+\label{stab:gpu_r4_package}
+\scriptsize
+\setlength{\tabcolsep}{1.1pt}
+\input{generated_gpu_energy_r4_package_table}
+\end{table}
+
+\emph{Precision scaling (X3).} Supplementary Table~\ref{stab:gpu_r4_precision}
+lists the resident formats and the $f=0.5$ offloaded comparison for OPT-350M at
+$T=512$. Weight-only int8 is per-output-channel symmetric storage dequantized to
+fp32 at use (arithmetic stays fp32), not an integer-kernel result. Decoder
+weights fell from \GpuRFourPrecFpThreeTwoMB~MB (fp32) to \GpuRFourPrecFpOneSixMB~MB
+(fp16, bf16) and \GpuRFourPrecIntEightMB~MB (int8), which moved the effective
+residency at a fixed 512~MiB budget from \GpuRFourPrecFpThreeTwoRcEff{} to
+\GpuRFourPrecFpOneSixRcEff{} and \GpuRFourPrecIntEightRcEff. fp16 also cut step
+time from \GpuRFourPrecFpThreeTwoMs~ms to \GpuRFourPrecFpOneSixMs~ms and energy
+per token from \GpuRFourPrecFpThreeTwoTokJ~J to \GpuRFourPrecFpOneSixTokJ~J, and
+moved the offloaded $R_B$ from \GpuRFourPrecRbFpThreeTwo{} to
+\GpuRFourPrecRbFpOneSix{} (bytes transferred halve,
+\GpuRFourPrecBytesRatio$\times$). The logit cost was measured, not assumed:
+maximum absolute deviation \GpuRFourPrecFpOneSixMaxDiff{} (fp16),
+\GpuRFourPrecBfOneSixMaxDiff{} (bf16) and \GpuRFourPrecIntEightMaxDiff{} (int8)
+with top-1 agreement at the last position and mean KL divergence
+\GpuRFourPrecFpOneSixKL, \GpuRFourPrecBfOneSixKL{} and
+\GpuRFourPrecIntEightKL. bf16 and int8 storage were slower than fp32 on this T4
+(\GpuRFourPrecBfOneSixMs~ms, \GpuRFourPrecIntEightMs~ms), consistent with
+emulated bfloat16 arithmetic and dequantization overhead; the storage gain is a
+capacity and traffic result, not a speed result on this device.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Precision scaling on the released OPT-350M checkpoint
+($T=512$, measured).} Format rows are resident; the lower block is offloaded at
+$f=0.5$. $\max|\Delta|$ is the last-position difference from the fp32
+resident reference (fp16 offloaded rows: from the fp16 resident reference);
+$R_C^{\mathrm{eff}}$ is the effective residency at a fixed 512~MiB budget from
+the measured decoder weight bytes; $n=\GpuRFourWindows$ windows per point.}
+\label{stab:gpu_r4_precision}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r4_precision_table}
+\end{table}
+
+\emph{Larger checkpoint in two phases (X4).} Supplementary
+Table~\ref{stab:gpu_r4_large} lists the OPT-1.3B (24 layers, $d=2048$, 1.32
+billion parameters) prefill and decode grids. In prefill, resident fp32 took
+\GpuRFourLargePrefillResidentMs~ms (\GpuRFourLargePrefillResidentTokMs~ms and
+\GpuRFourLargePrefillResidentTokJ~J per token); synchronous pinned offloading
+increased latency \GpuRFourPrefillSyncCapRatio$\times$ at the capacity-limited
+points ($R_B$ from 1.00 at $f=0$ to 4.16 at $f=0.75$), overlapped staging
+stayed at \GpuRFourPrefillOverlapSpeedup$\times$ faster than synchronous at
+$f=0.5$ and ran near or below the resident latency (441--419~ms) once transfer
+was hidden. In decode (64 single-token steps after a 512-token prefill), resident
+latency was \GpuRFourLargeDecodeResidentTokMs~ms and
+\GpuRFourLargeDecodeResidentTokJ~J per token, \GpuRFourPhaseTimeRatio$\times$
+slower and \GpuRFourPhaseEnergyRatio$\times$ more energy per token than prefill;
+all offloaded decode points had $R_B$ between \GpuRFourDecodeRbMin{} and
+\GpuRFourDecodeRbMax{} (below one at every point,
+\GpuRFourDecodeRbBelowOneFrac{} fraction), synchronous offloading cost
+\GpuRFourDecodeOffRatioMin--\GpuRFourDecodeOffRatioMax$\times$ resident latency
+and overlap recovered only \GpuRFourDecodeOverlapSpeedup$\times$. Logits at the
+last prefill position and at decode step 64 matched the same-precision resident
+reference in every window (maximum absolute difference $0$; fp16 against its
+fp16 resident reference). The fp16 $f=0.5$ prefill points took
+\GpuRFourLargePrefillFpOneSixSyncMs~ms (synchronous) and
+\GpuRFourLargePrefillFpOneSixOverlapMs~ms (overlap) with $R_B\approx
+\GpuRFourLargePrefillFpOneSixSyncRb$--$\GpuRFourLargePrefillFpOneSixOverlapRb$
+and 100\% valid logits (fp16 resident reference).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Released OPT-1.3B checkpoint in prefill and decode (Tesla T4,
+measured).} Prefill: one forward over 512 tokens. Decode: 64 single-token steps
+after a 512-token prefill, latency and energy per token. $T$ is the mean step
+time; logit validity is the fraction of windows within $10^{-3}$ of the
+same-precision resident reference ($n=\GpuRFourWindows$ per point). The decode
+grid has no point below $\theta_C=0.5$.}
+\label{stab:gpu_r4_large}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r4_large_model_table}
+\end{table}
+
+\emph{Board power envelope (X5).} Supplementary Table~\ref{stab:gpu_r4_dvfs}
+reports the load-intensity sweep and the 60~s thermal soak. The throttle-reason
+register was non-zero in every window (software power cap), mean sampled SM
+clock ranged \GpuRFourDvfsClockMin--\GpuRFourDvfsClockMax~MHz, temperature
+\GpuRFourDvfsTempMin--\GpuRFourDvfsTempMax~$^\circ$C and board power
+\GpuRFourDvfsPowerMin--\GpuRFourDvfsPowerMax~W, while energy per token varied
+\GpuRFourDvfsTokJMin--\GpuRFourDvfsTokJMax~J (\GpuRFourDvfsTokRatio$\times$).
+During the soak, step time drifted from 114.0 to 116.3~ms, mean clock from 807
+to 774~MHz, temperature from 75.3 to 76.8~$^\circ$C and energy per token from
+0.0147 to 0.0151~J: a static clock or constant-power roofline would miss the
+measured spread, which is why $e_{\mathrm{bit}}$ is reported as a measured
+per-window value.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Board DVFS and thermal sweep (OPT-350M resident fp32, Tesla T4,
+measured).} SM clock is the per-window mean of $\sim$50~ms NVML samples (0.5~s
+in the soak); throttle is the fraction of windows with a non-zero
+throttle-reason register; $n=\GpuRFourWindows$ windows per sweep point and one
+10~s block per soak row. The power limit could not be changed in the
+container.}
+\label{stab:gpu_r4_dvfs}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r4_dvfs_table}
+\end{table}
+
+\emph{Link constants and analytical design map (X6).} Supplementary
+Table~\ref{stab:gpu_r4_links} lists the measured T4 link coefficients beside
+datasheet link specifications and their sources. Supplementary
+Table~\ref{stab:gpu_r4_map} applies them to fp16 weights-only footprints of
+0.35, 1.3, 7 and 70 billion parameters using vendor datasheet dense fp16
+throughputs (T4 65, H100/H200 989~TFLOPS): for a fast package of 16, 80 or
+141~GB it gives the non-resident bytes, the compute time, the link bandwidth
+$B^*=D/T_{\mathrm{comp}}$ at which transfer would just be hidden ($R_B=1$) and
+the per-bit energy for parity with arithmetic. A 70-billion-parameter model on
+an 80~GB H100 package leaves 60~GB non-resident: hiding it in prefill
+($T=512$) requires $B^*=\GpuRFourMapSeventyHOnePrefillBstar$~GB~s$^{-1}$
+(NVLink-class, 900~GB~s$^{-1}$) whereas hiding it in decode requires
+$B^*=\GpuRFourMapSeventyHOneDecodeBstar$~GB~s$^{-1}$, about two orders of
+magnitude above HBM3e (4,800~GB~s$^{-1}$); the same model on a 16~GB T4 needs
+\GpuRFourMapSeventyTFourPrefillBstar~GB~s$^{-1}$ in prefill and
+\GpuRFourMapSeventyTFourDecodeBstar~GB~s$^{-1}$ in decode, against the measured
+\GpuRFourMapMeasuredPcie~GB~s$^{-1}$ pinned host copy and
+\GpuRFourMapMeasuredPeer~GB~s$^{-1}$ board-to-board copy. Decode weight
+streaming therefore cannot be hidden by any practical link and residency is the
+only lever there. These are analytical projections from datasheet constants and
+measured link coefficients, not measurements of those technologies.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Measured T4 link coefficients beside datasheet link
+specifications.} Measured rows are Round-4 X1, 512~MiB, gross and
+idle-subtracted; datasheet rows are vendor/specification values and are
+projections, not measurements.}
+\label{stab:gpu_r4_links}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{generated_gpu_energy_r4_links_table}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Analytical interconnect design map (datasheet projection, not
+measured).} Weights-only fp16 footprints (2 bytes per parameter); $D=\max(0,W-C_{\mathrm{fast}})$;
+$T_{\mathrm{comp}}=2NT/F$ with datasheet dense fp16 throughput (T4 65,
+H100/H200 989~TFLOPS); $B^*=D/T_{\mathrm{comp}}$ for $R_B=1$;
+$e_{\mathrm{bit}}^*$ is the per-bit energy at parity with arithmetic at
+0.1--0.9~pJ per 32-bit operation; ``0 (fits)'' marks a footprint that fits the
+package (KV cache and activations excluded).}
+\label{stab:gpu_r4_map}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\input{generated_gpu_energy_r4_map_table}
+\end{table}

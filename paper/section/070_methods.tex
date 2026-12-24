@@ -299,6 +299,95 @@ ranged \GpuRThreeClockMin--\GpuRThreeClockMax~MHz in real-model windows and the
 throttle-reason register was non-zero in \GpuRThreeThrottlePct\% of them, so
 isolated component bursts and sustained windows could run at different clocks.
 
+\subsection*{Round-4 measurements: interconnect, precision, a larger checkpoint and board DVFS}
+
+A fourth preregistered protocol (\path{paper/submission/gpu_energy_r4_protocol.md})
+fixed every grid, criterion and failure rule before measurement on the same
+Kaggle Tesla T4 $\times$2 runtime (two Tesla T4 boards, 16~GB GDDR6 each,
+4~MiB L2, 70~W board power limit, compute capability 7.5; no HBM2 device and no
+host RAPL domain). One session (\texttt{geunsiklim/orion-r4-t4}, private;
+\path{code/experiments/gpu_energy_r4_probe.py}, SHA-256 recorded in the run log)
+ran five blocks; every window used NVML cumulative board energy, sampled
+\texttt{power.draw}, SM/memory clock, temperature and throttle reasons, and
+CUDA-event or host wall timing, with three warm-up repetitions and ten windows
+per point.
+
+\emph{Interconnect (X1).} Same-board device-to-device copies, GPU0$\to$GPU1
+copies (\texttt{torch.cuda.can\_device\_access\_peer(0,1)} returned true) and
+pinned host$\leftrightarrow$device copies were measured at 64 and 512~MiB, with
+both boards metered for the cross-board copy. Bandwidth is payload bytes per
+second; energy per bit is board counter energy over payload bits (gross, and
+idle-subtracted using the per-board idle mean).
+
+\emph{Host DRAM versus a second package (X2).} The released
+\texttt{facebook/opt-350m} checkpoint was forwarded over $T=512$ tokens under
+five policies: resident on board~0; 12 layers offloaded to host DRAM with
+pageable, pinned synchronous and pinned double-buffered overlap staging; and a
+dual-package shard keeping 12 layers on board~0 and 12 on board~1 so that only
+the boundary activation (hidden state $1\times512\times1024$, 2~MiB each way)
+and tensor arguments cross between boards. A second resident copy of the
+checkpoint on board~0 supplied the isolated resident forward
+$T_{\mathrm{comp}}$ for every policy. Per-step latency is an isolated forward
+with device synchronisation and throughput is the window forward time divided
+by the number of steps; step energy is the board-0 counter for single-board
+policies and the sum of both boards' counters for the shard, reported per board
+as well. Last-position logits were compared with the resident reference
+(tolerance $10^{-3}$).
+
+\emph{Precision scaling (X3).} The same checkpoint and sequence were measured
+resident in fp32, fp16, bf16 and weight-only int8: every \texttt{nn.Linear}
+weight of the 24 decoder layers is symmetrically quantized per output channel
+to int8 with an fp32 scale, stored as int8 on the device and dequantized to
+fp32 at use (arithmetic stays fp32; this is a storage-format measurement, not
+an integer-kernel result). Decoder weight bytes, peak allocated device memory,
+step time and energy, and last-position logits against the fp32 reference
+(maximum and mean absolute difference, top-1 agreement, mean KL divergence)
+were recorded; the effective residency at a fixed 512~MiB fast-memory budget
+is $\min(1, 512\,\mathrm{MiB}/W_{\mathrm{model}})$ from the measured weight
+bytes. At $f=0.5$ the pinned synchronous and overlap policies were also run in
+fp16.
+
+\emph{Larger checkpoint in two phases (X4).} The released
+\texttt{facebook/opt-1.3b} checkpoint (24 decoder layers, $d=2048$, 1.32
+billion parameters; revision in the run log) was measured in prefill (one
+forward over 512 tokens) and autoregressive decode (prefill of 512 tokens with
+the KV cache, then 64 consecutive single-token steps over the resident model's
+greedy token sequence). Prefill points were resident fp32 and the offloading
+grid $f\in\{0,0.25,0.5,0.75\}$ for \texttt{sync\_pinned} and
+\texttt{overlap\_pinned} in fp32, plus fp16 at $f=0.5$; decode points were
+resident fp32 and \texttt{sync\_pinned} at $f=0.5$ and $0.75$ with
+\texttt{overlap\_pinned} at $f=0.5$. Working shells carried the same
+\texttt{layer\_idx} as the layer they replaced so that offloaded layers read
+and wrote their own KV-cache slots. $T_{\mathrm{comp}}$ was an isolated resident
+forward (one token for decode), $T_{\mathrm{transfer}}$ an isolated copy of the
+offloaded layers, and logits at the last prefill position and at decode step 64
+were compared with the same-precision resident reference. Two items listed in
+the protocol were not emitted by the probe and are recorded as gaps: fp16 was
+run only at $f=0.5$ against an fp16 resident reference forward, not as a timed
+resident prefill point, and the decode grid has no point below $\theta_C=0.5$,
+so the capacity-limited criterion is evaluated in decode over all offloaded
+points.
+
+\emph{Board power envelope (X5).} Power-limit changes (\texttt{nvidia-smi -pl}
+40, 50 and 60~W and NVML \texttt{nvmlDeviceSetPowerManagementLimit}) and clock
+locking were attempted and the exact output is recorded. A load-intensity
+sweep measured OPT-350M resident fp32 forwards at $T\in\{64,128,256,512,1024\}$
+and a 60~s thermal soak (six 10~s blocks of continuous forward at $T=512$,
+sampled every 0.5~s) recorded power, SM clock, temperature, throttle reasons
+and energy per token.
+
+\emph{Analytical design map (X6).} The analysis script computes, from the
+measured T4 links and the datasheet constants already in
+\path{code/results/hardware_context/hardware_tiers.json} (T4 65, H100/H200
+989 dense fp16 TFLOPS; 16, 80 and 141~GB capacities; NVLink 900~GB/s, PCIe
+Gen4/5 x16 32/63~GB/s, HBM3 3,350, HBM3e 4,800, LPDDR5 204.8~GB/s), the
+non-resident bytes $D=\max(0,W-C_{\mathrm{fast}})$, the compute time $2NT/F$
+for prefill ($T=512$) and decode ($T=1$), the link bandwidth $B^*=D/T_{\mathrm{comp}}$
+at $R_B=1$ and the per-bit energy for parity with arithmetic,
+$e_{\mathrm{bit}}^*=N_{\mathrm{ops}}e_{\mathrm{op}}/(8D)$ at 0.1--0.9~pJ per
+32-bit operation. These values are datasheet projections, not measurements of
+those technologies, and are labelled as such in Supplementary Table~15.
+
 \subsection*{Use of AI tools and data provenance}
 
 AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
@@ -320,7 +409,11 @@ capability, smoke and measurement kernels (including the retired-P100 request an
 the OPT-350M checkpoint download) were run the same way with the released
 \path{gpu_energy_r3_probe.py}; the script SHA-256, checkpoint revision, raw
 per-window records, clock and throttle fields are retained in
-\path{code/results/gpu_energy_r3/}. Reported values are outputs of the released code
+\path{code/results/gpu_energy_r3/}. The Round-4 smoke and measurement kernels
+(including the OPT-1.3B checkpoint download) were run the same way with the
+released \path{gpu_energy_r4_probe.py}; the script SHA-256, checkpoint
+revisions, raw per-window records, clocks, temperature, throttle reasons and
+the power-limit attempts are retained in \path{code/results/gpu_energy_r4/}. Reported values are outputs of the released code
 run on real hardware, and the numerical macros and tables in the text are
 regenerated from the committed records by script. Reference existence and
 metadata were checked against the DOI registry, Crossref and arXiv. AI tools
@@ -331,15 +424,16 @@ integrity of the work.
 
 The repository contains the CPU and two-tier decoding raw JSONL records,
 the raw per-window JSONL records of the two T4 energy sessions and of the
-Round-3 T4 session, the
+Round-3 and Round-4 T4 sessions, the
 per-accelerator JSON summaries, machine-readable aggregate summaries, and the export scripts that
-generate Tables~\ref{tab:accel} and Supplementary Tables~1--8 and the numerical
+generate Tables~\ref{tab:accel} and Supplementary Tables~1--15 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
 evidence. The accelerator summaries support only the proof-of-concept
 comparisons reported here and are not a substitute for raw event traces or
 independent hardware replication; the T4 energy sessions retain raw
-per-window records (two independent Round-2 sessions and one Round-3 session)
-but cover one board model, with no chip-only sensor and no HBM2 device.
+per-window records (two independent Round-2 sessions and one Round-3 and one
+Round-4 session) but cover one board model, with no chip-only sensor and no HBM2
+device.
 
 
