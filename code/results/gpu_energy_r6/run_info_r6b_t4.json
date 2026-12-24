@@ -1,0 +1,835 @@
+{
+  "session": "r6b_t4",
+  "started_utc": "2026-12-24T07:08:31Z",
+  "script": "gpu_energy_r6_probe.py",
+  "script_sha256": "57ff50ee4a39e4d539395f9a0bcc5a39c0e9ee2f20bf73754c19ddd81fd474c6",
+  "protocol": "paper/submission/gpu_energy_r6_protocol.md (with post-session correction/amendment)",
+  "smoke_test": false,
+  "seed": 20261224,
+  "device_index": 0,
+  "device_name": "Tesla T4",
+  "nvml_driver_version": "580.178.04",
+  "nvml_version": "13.580.178.04",
+  "memory_total_bytes": 16106127360,
+  "l2_cache_size_bytes": 4194304,
+  "multi_processor_count": 40,
+  "power_limit_w": 70.0,
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "gpu_count": 2,
+  "rapl": {
+    "available": false,
+    "domains": [],
+    "error": "no intel-rapl energy_uj domains under /sys/class/powercap (paths: [])"
+  },
+  "host_rapl_paths": [],
+  "cpu": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "logical_cpus": 4,
+    "avx2": true,
+    "meminfo_MemTotal": "32869168 kB",
+    "meminfo_MemFree": "25590824 kB",
+    "meminfo_MemAvailable": "31070748 kB",
+    "meminfo_Buffers": "1018148 kB",
+    "meminfo_Cached": "4473856 kB",
+    "cache_index0_size": "32K",
+    "cache_index1_size": "32K",
+    "cache_index2_size": "1024K",
+    "cache_index3_size": "39424K",
+    "disk_free_gb": 20.9,
+    "disk_total_gb": 21.0
+  },
+  "capability": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      }
+    ],
+    "peer_access_0_to_1": true,
+    "peer_access_1_to_0": true,
+    "pynvml": "unknown",
+    "libraries": {
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "huggingface_hub": "1.33.0",
+      "bitsandbytes": "MISSING: ModuleNotFoundError",
+      "numpy": "2.1.3",
+      "scipy": "1.16.3"
+    },
+    "huggingface_http_status": 200,
+    "nvidia_smi_attempts": [
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "40"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 40.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "50"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 50.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "60"
+        ],
+        "returncode": 4,
+        "stdout": "Failed to set power management limit for GPU 00000000:00:04.0: Insufficient Permissions\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "--lock-gpu-clocks=100,1590"
+        ],
+        "returncode": 4,
+        "stdout": "The current user does not have permission to change clocks for GPU 00000000:00:04.0.\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-q",
+          "-d",
+          "POWER,CLOCK"
+        ],
+        "returncode": 0,
+        "stdout": "                    : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+        "stderr": ""
+      }
+    ],
+    "power_limit_mw_before": 70000,
+    "nvml_set_power_limit_40w": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_nvml_attempt": 70000,
+    "power_limit_restore_attempt": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_restore": 70000
+  },
+  "grid": {
+    "z2_model_ids": [
+      "facebook/opt-1.3b",
+      "gpt2-large"
+    ],
+    "z2_grid": [
+      [
+        1,
+        128
+      ],
+      [
+        1,
+        512
+      ],
+      [
+        1,
+        2048
+      ],
+      [
+        4,
+        512
+      ],
+      [
+        4,
+        1024
+      ],
+      [
+        4,
+        2048
+      ],
+      [
+        8,
+        1024
+      ],
+      [
+        8,
+        2048
+      ],
+      [
+        16,
+        1024
+      ],
+      [
+        16,
+        2048
+      ]
+    ],
+    "z2_policies": [
+      "resident",
+      "sync_pinned"
+    ],
+    "z2_frac": 0.5,
+    "z2_decode_min_steps": 16,
+    "z2_decode_max_steps": 128,
+    "z2_decode_target_s": 2.0,
+    "z2_windows": 10,
+    "z2_warmup": 2,
+    "z3a_models": [
+      {
+        "tag": "qwen2p5_1p5b",
+        "model_ids": [
+          "Qwen/Qwen2.5-1.5B",
+          "Qwen/Qwen2.5-3B"
+        ],
+        "seed_off": 23,
+        "seq": 512,
+        "decode_min_steps": 16,
+        "decode_max_steps": 128,
+        "decode_target_s": 2.0
+      }
+    ],
+    "z3b_models": [
+      {
+        "tag": "opt2p7b",
+        "model_ids": [
+          "facebook/opt-2.7b",
+          "gpt2-xl"
+        ],
+        "seed_off": 21,
+        "seq": 512,
+        "decode_min_steps": 16,
+        "decode_max_steps": 128,
+        "decode_target_s": 2.0
+      },
+      {
+        "tag": "opt6p7b",
+        "model_ids": [
+          "facebook/opt-6.7b",
+          "Qwen/Qwen2.5-7B",
+          "Qwen/Qwen2.5-3B"
+        ],
+        "seed_off": 22,
+        "seq": 512,
+        "decode_min_steps": 16,
+        "decode_max_steps": 128,
+        "decode_target_s": 2.0
+      }
+    ],
+    "z3b_idle_blocks": 3,
+    "z3b_idle_block_s": 10.0,
+    "z3b_idle_settle_s": 20.0,
+    "y2_frac": 0.5,
+    "y2_windows": 10,
+    "y2_warmup": 3,
+    "y2_target_window_s": 1.0,
+    "power_sample_s": 0.05
+  },
+  "z3_idle": {
+    "idle_blocks": [
+      {
+        "device_index": 0,
+        "block": 0,
+        "seconds": 10.000382478999995,
+        "power_mean_w": 27.878781609195403,
+        "energy_counter_rate_w": 27.95423080937544
+      },
+      {
+        "device_index": 1,
+        "block": 0,
+        "seconds": 10.00028426099999,
+        "power_mean_w": 28.690885057471263,
+        "energy_counter_rate_w": 28.76068244596475
+      },
+      {
+        "device_index": 0,
+        "block": 1,
+        "seconds": 10.00029639600001,
+        "power_mean_w": 28.093241379310342,
+        "energy_counter_rate_w": 28.436257160712227
+      },
+      {
+        "device_index": 1,
+        "block": 1,
+        "seconds": 10.000287352999976,
+        "power_mean_w": 28.98603448275862,
+        "energy_counter_rate_w": 29.065864783655748
+      },
+      {
+        "device_index": 0,
+        "block": 2,
+        "seconds": 10.000314195999977,
+        "power_mean_w": 28.31819540229885,
+        "energy_counter_rate_w": 28.35240917864464
+      },
+      {
+        "device_index": 1,
+        "block": 2,
+        "seconds": 10.000398878999988,
+        "power_mean_w": 29.259735632183908,
+        "energy_counter_rate_w": 29.295231474736493
+      }
+    ],
+    "idle_settle_s": 20.0
+  },
+  "z3a": {
+    "qwen2p5_1p5b": {
+      "tag": "qwen2p5_1p5b",
+      "requested": [
+        "Qwen/Qwen2.5-1.5B",
+        "Qwen/Qwen2.5-3B"
+      ],
+      "device_map": {
+        "": "cuda:0"
+      },
+      "revision_sha": "8faed761d45a263340a0528343f099c05c9a4323",
+      "loaded": true,
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "load_kwargs": [
+        "dtype",
+        "low_cpu_mem_usage"
+      ],
+      "param_dtype": "torch.float16",
+      "n_layers": 28,
+      "hidden_size": 1536,
+      "vocab_size": 151936,
+      "n_params": 1543714304,
+      "n_heads": 12,
+      "n_kv_heads": 2,
+      "head_dim": 128,
+      "placement": "single_board",
+      "bytes_per_layer": 93595648,
+      "decoder_param_bytes": 2620678144,
+      "seq_len": 512,
+      "decode_max_steps": 128,
+      "decode_min_steps": 16,
+      "decode_target_s": 2.0,
+      "n_resident_layers": 14,
+      "n_offloaded_layers": 14,
+      "decode_token_ids_head": [
+        640,
+        1479,
+        220,
+        16,
+        15,
+        15,
+        15,
+        15
+      ],
+      "peak_allocated_bytes_after_ref": 3175466496
+    }
+  },
+  "z2": {
+    "requested": [
+      "facebook/opt-1.3b",
+      "gpt2-large"
+    ],
+    "device_map": {
+      "": "cuda:0"
+    },
+    "revision_sha": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+    "loaded": true,
+    "model_id": "facebook/opt-1.3b",
+    "load_kwargs": [
+      "dtype",
+      "low_cpu_mem_usage"
+    ],
+    "param_dtype": "torch.float16",
+    "n_layers": 24,
+    "hidden_size": 2048,
+    "vocab_size": 50272,
+    "n_params": 1315758080,
+    "n_heads": 32,
+    "n_kv_heads": 32,
+    "head_dim": 64,
+    "bytes_per_layer": 100716544,
+    "decoder_param_bytes": 2417197056,
+    "n_resident_layers": 12,
+    "n_offloaded_layers": 12,
+    "kv_bytes_per_token": 196608,
+    "max_position_embeddings": 2048,
+    "position_ids_mode": "clamped_to_max_position_embeddings-1 for decode steps past it",
+    "weight_to_kv_transition_tokens": 12294.5,
+    "grid": [
+      [
+        1,
+        128
+      ],
+      [
+        1,
+        512
+      ],
+      [
+        1,
+        2048
+      ],
+      [
+        4,
+        512
+      ],
+      [
+        4,
+        1024
+      ],
+      [
+        4,
+        2048
+      ],
+      [
+        8,
+        1024
+      ],
+      [
+        8,
+        2048
+      ],
+      [
+        16,
+        1024
+      ],
+      [
+        16,
+        2048
+      ]
+    ],
+    "policies": [
+      "resident",
+      "sync_pinned"
+    ],
+    "decode_min_steps": 16,
+    "decode_max_steps": 128,
+    "decode_target_s": 2.0,
+    "points": [
+      {
+        "batch": 1,
+        "seq_len": 128,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 128,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 128,
+        "cache_len_after_ref_decode": 128,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 25165824,
+        "peak_allocated_bytes_prefill": 2931965952,
+        "ok": true
+      },
+      {
+        "batch": 1,
+        "seq_len": 512,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 512,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 512,
+        "cache_len_after_ref_decode": 512,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 100663296,
+        "peak_allocated_bytes_prefill": 3084538880,
+        "ok": true
+      },
+      {
+        "batch": 1,
+        "seq_len": 2048,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 2048,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 2048,
+        "cache_len_after_ref_decode": 2048,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 402653184,
+        "peak_allocated_bytes_prefill": 3694929920,
+        "ok": true
+      },
+      {
+        "batch": 4,
+        "seq_len": 512,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 512,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 512,
+        "cache_len_after_ref_decode": 512,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 402653184,
+        "peak_allocated_bytes_prefill": 3810273280,
+        "ok": true
+      },
+      {
+        "batch": 4,
+        "seq_len": 1024,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 1024,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 1024,
+        "cache_len_after_ref_decode": 1024,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 805306368,
+        "peak_allocated_bytes_prefill": 4624009216,
+        "ok": true
+      },
+      {
+        "batch": 4,
+        "seq_len": 2048,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 2048,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 2048,
+        "cache_len_after_ref_decode": 2048,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 1610612736,
+        "peak_allocated_bytes_prefill": 6251431936,
+        "ok": true
+      },
+      {
+        "batch": 8,
+        "seq_len": 1024,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 1024,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 1024,
+        "cache_len_after_ref_decode": 1024,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 1610612736,
+        "peak_allocated_bytes_prefill": 6466561536,
+        "ok": true
+      },
+      {
+        "batch": 8,
+        "seq_len": 2048,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 2048,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 2048,
+        "cache_len_after_ref_decode": 2048,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 3221225472,
+        "peak_allocated_bytes_prefill": 9660214784,
+        "ok": true
+      },
+      {
+        "batch": 16,
+        "seq_len": 1024,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 1024,
+        "restore_method": "noop",
+        "restore_check_max_abs_diff": 0.0,
+        "cache_len_after_restore": 1024,
+        "cache_len_after_ref_decode": 1024,
+        "window_mode": "restore",
+        "kv_bytes_per_step": 3221225472,
+        "peak_allocated_bytes_prefill": 10090604032,
+        "ok": true
+      },
+      {
+        "batch": 16,
+        "seq_len": 2048,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 2048,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 130.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 8.81 MiB is free. Including non-PyTorch memory, this process has 14.55 GiB memory in use. Of the allocated memory 12.40 GiB is allocated by PyTorch, and 2.00 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      }
+    ]
+  },
+  "z3b": {
+    "opt2p7b": {
+      "tag": "opt2p7b",
+      "requested": [
+        "facebook/opt-2.7b",
+        "gpt2-xl"
+      ],
+      "device_map": {
+        "": "cuda:0"
+      },
+      "revision_sha": "905a4b602cda5c501f1b3a2650a4152680238254",
+      "loaded": true,
+      "model_id": "facebook/opt-2.7b",
+      "load_kwargs": [
+        "dtype",
+        "low_cpu_mem_usage"
+      ],
+      "param_dtype": "torch.float16",
+      "n_layers": 32,
+      "hidden_size": 2560,
+      "vocab_size": 50272,
+      "n_params": 2651596800,
+      "n_heads": 32,
+      "n_kv_heads": 32,
+      "head_dim": 80,
+      "placement": "single_board",
+      "bytes_per_layer": 157352960,
+      "decoder_param_bytes": 5035294720,
+      "seq_len": 512,
+      "decode_max_steps": 128,
+      "decode_min_steps": 16,
+      "decode_target_s": 2.0,
+      "n_resident_layers": 16,
+      "n_offloaded_layers": 16,
+      "decode_token_ids_head": [
+        11,
+        5,
+        232,
+        9,
+        5,
+        232,
+        9,
+        5
+      ],
+      "peak_allocated_bytes_after_ref": 5338788352
+    },
+    "opt6p7b": {
+      "tag": "opt6p7b",
+      "requested": [
+        "facebook/opt-6.7b",
+        "Qwen/Qwen2.5-7B",
+        "Qwen/Qwen2.5-3B"
+      ],
+      "device_map": {
+        "": "cuda:0"
+      },
+      "revision_sha": "a45aa65bbeb77c1558bc99bedc6779195462dab0",
+      "loaded": true,
+      "model_id": "facebook/opt-6.7b",
+      "load_kwargs": [
+        "dtype",
+        "low_cpu_mem_usage"
+      ],
+      "param_dtype": "torch.float16",
+      "n_layers": 32,
+      "hidden_size": 4096,
+      "vocab_size": 50272,
+      "n_params": 6658473984,
+      "n_heads": 32,
+      "n_kv_heads": 32,
+      "head_dim": 128,
+      "placement": "single_board",
+      "bytes_per_layer": 402759680,
+      "decoder_param_bytes": 12888309760,
+      "seq_len": 512,
+      "decode_max_steps": 128,
+      "decode_min_steps": 16,
+      "decode_target_s": 2.0,
+      "n_resident_layers": 16,
+      "n_offloaded_layers": 16,
+      "decode_token_ids_head": [
+        620,
+        700,
+        853,
+        308,
+        43,
+        50118,
+        50118,
+        10975
+      ],
+      "peak_allocated_bytes_after_ref": 13352542720
+    }
+  },
+  "z3c": {
+    "y3": {
+      "fp16": {
+        "requested": [
+          "facebook/opt-1.3b",
+          "gpt2-large"
+        ],
+        "device_map": {
+          "": "cuda:0"
+        },
+        "revision_sha": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+        "loaded": true,
+        "model_id": "facebook/opt-1.3b",
+        "load_kwargs": [
+          "dtype",
+          "low_cpu_mem_usage"
+        ],
+        "param_dtype": "torch.float16",
+        "n_layers": 24,
+        "hidden_size": 2048,
+        "vocab_size": 50272,
+        "n_params": 1315758080,
+        "n_heads": 32,
+        "n_kv_heads": 32,
+        "head_dim": 64
+      },
+      "fp32": {
+        "requested": [
+          "facebook/opt-1.3b",
+          "gpt2-large"
+        ],
+        "revision_sha": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+        "load_errors": {},
+        "loaded": true,
+        "model_id": "facebook/opt-1.3b",
+        "checkpoint_dtype_before_float": "torch.float16",
+        "checkpoint_dtype_after_float": "torch.float32",
+        "n_layers": 24,
+        "hidden_size": 2048,
+        "vocab_size": 50272,
+        "n_params": 1315758080
+      }
+    },
+    "y4": {
+      "idle_blocks": [
+        {
+          "device_index": 0,
+          "block": 0,
+          "seconds": 10.000335619999987,
+          "power_mean_w": 31.894252873563218,
+          "energy_counter_rate_w": 32.26301718861716
+        },
+        {
+          "device_index": 1,
+          "block": 0,
+          "seconds": 10.000463251999918,
+          "power_mean_w": 29.857816091954025,
+          "energy_counter_rate_w": 29.939513046070484
+        },
+        {
+          "device_index": 0,
+          "block": 1,
+          "seconds": 10.000295914000162,
+          "power_mean_w": 32.03636781609195,
+          "energy_counter_rate_w": 32.106749916320005
+        },
+        {
+          "device_index": 1,
+          "block": 1,
+          "seconds": 10.000279942000361,
+          "power_mean_w": 30.23119540229885,
+          "energy_counter_rate_w": 30.3200512144212
+        },
+        {
+          "device_index": 0,
+          "block": 2,
+          "seconds": 10.000325712000176,
+          "power_mean_w": 32.13351724137931,
+          "energy_counter_rate_w": 32.216050684569375
+        },
+        {
+          "device_index": 1,
+          "block": 2,
+          "seconds": 10.000265499999841,
+          "power_mean_w": 30.59674712643678,
+          "energy_counter_rate_w": 30.665585828696734
+        }
+      ],
+      "idle_settle_s": 20.0,
+      "model": {
+        "requested": [
+          "facebook/opt-350m",
+          "gpt2-medium"
+        ],
+        "revision_sha": "08ab08cc4b72ff5593870b5d527cf4230323703c",
+        "load_errors": {},
+        "loaded": true,
+        "model_id": "facebook/opt-350m",
+        "checkpoint_dtype_before_float": "torch.float16",
+        "checkpoint_dtype_after_float": "torch.float32",
+        "n_layers": 24,
+        "hidden_size": 1024,
+        "vocab_size": 50272,
+        "n_params": 331196416
+      }
+    }
+  },
+  "idle_baseline": [
+    {
+      "where": "before",
+      "device_index": 0,
+      "seconds": 3.0004733719999876,
+      "power_mean_w": 27.54530769230769,
+      "power_min_w": 27.336,
+      "power_max_w": 28.028,
+      "power_samples_n": 26,
+      "energy_counter_j": 82.784,
+      "energy_counter_rate_w": 27.59031317275771,
+      "pcie_rx_mean_kbs": 331.5,
+      "pcie_tx_mean_kbs": 450.2692307692308
+    },
+    {
+      "where": "before",
+      "device_index": 1,
+      "seconds": 3.000372791000018,
+      "power_mean_w": 28.088076923076922,
+      "power_min_w": 27.83,
+      "power_max_w": 28.621,
+      "power_samples_n": 26,
+      "energy_counter_j": 81.507,
+      "energy_counter_rate_w": 27.16562429991704,
+      "pcie_rx_mean_kbs": 299.53846153846155,
+      "pcie_tx_mean_kbs": 489.7307692307692
+    },
+    {
+      "where": "after",
+      "device_index": 0,
+      "seconds": 3.0003456229997028,
+      "power_mean_w": 39.57114814814815,
+      "power_min_w": 32.163,
+      "power_max_w": 47.802,
+      "power_samples_n": 27,
+      "energy_counter_j": 116.975,
+      "energy_counter_rate_w": 38.98717504520364,
+      "pcie_rx_mean_kbs": 297.5925925925926,
+      "pcie_tx_mean_kbs": 480.55555555555554
+    },
+    {
+      "where": "after",
+      "device_index": 1,
+      "seconds": 3.000298138999824,
+      "power_mean_w": 28.910444444444444,
+      "power_min_w": 28.621,
+      "power_max_w": 29.511,
+      "power_samples_n": 27,
+      "energy_counter_j": 86.912,
+      "energy_counter_rate_w": 28.96778785756701,
+      "pcie_rx_mean_kbs": 301.0740740740741,
+      "pcie_tx_mean_kbs": 448.0740740740741
+    }
+  ],
+  "finished_utc": "2026-12-24T07:53:36Z",
+  "n_records": 652,
+  "records_by_experiment": {
+    "idle_power": 12,
+    "scale_prefill": 90,
+    "scale_decode": 90,
+    "kv_batch_decode": 180,
+    "gap_fp16_prefill": 10,
+    "gap_decode": 70,
+    "batch_sweep": 120,
+    "kv_sweep": 80
+  }
+}

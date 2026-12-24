@@ -1,0 +1,39 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Second-session reproducibility (Z3b): Round-5 session vs Round-6 session.} Same tensor grids, same probe code path, fresh Kaggle Tesla T4 $\times$2 runtime. Per-board idle power (3 blocks of 10 s after a 20 s settle) and every OPT-2.7B/OPT-6.7B anchor (resident and sync $f=0.5$, prefill and decode) with its relative difference $(R6-R5)/R5$.}
+\label{tab:gpu_energy_r6_repeat}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Anchor & R6 & R5 & diff (\%) \\
+\midrule
+Idle power (W, board mean) & 28.5 & 32.4 & -11.9 \\
+opt-2.7b decode overlap\_pinned (ms) & 211.90 & 216.43 & -2.1 \\
+opt-2.7b decode overlap\_pinned (J) & 11.28 & 11.70 & -3.6 \\
+opt-2.7b decode resident (ms) & 36.32 & 68.41 & -46.9 \\
+opt-2.7b decode resident (J) & 2.43 & 4.14 & -41.3 \\
+opt-2.7b decode sync\_pinned (ms) & 236.23 & 238.10 & -0.8 \\
+opt-2.7b decode sync\_pinned (J) & 12.48 & 12.79 & -2.5 \\
+opt-2.7b prefill overlap\_pinned (ms) & 243.08 & 251.15 & -3.2 \\
+opt-2.7b prefill overlap\_pinned (J) & 16.07 & 16.23 & -1.0 \\
+opt-2.7b prefill resident (ms) & 145.85 & 175.63 & -17.0 \\
+opt-2.7b prefill resident (J) & 9.68 & 11.48 & -15.7 \\
+opt-2.7b prefill sync\_pinned (ms) & 296.57 & 304.04 & -2.5 \\
+opt-2.7b prefill sync\_pinned (J) & 18.43 & 19.59 & -5.9 \\
+opt-6.7b decode overlap\_pinned (ms) & 547.56 & 550.29 & -0.5 \\
+opt-6.7b decode overlap\_pinned (J) & 28.71 & 29.64 & -3.1 \\
+opt-6.7b decode resident (ms) & 90.55 & 189.51 & -52.2 \\
+opt-6.7b decode resident (J) & 6.04 & 11.28 & -46.4 \\
+opt-6.7b decode sync\_pinned (ms) & 601.45 & 600.81 & +0.1 \\
+opt-6.7b decode sync\_pinned (J) & 31.24 & 32.18 & -2.9 \\
+opt-6.7b prefill overlap\_pinned (ms) & 692.04 & 716.15 & -3.4 \\
+opt-6.7b prefill overlap\_pinned (J) & 43.64 & 45.79 & -4.7 \\
+opt-6.7b prefill resident (ms) & 375.24 & 423.12 & -11.3 \\
+opt-6.7b prefill resident (J) & 24.28 & 27.78 & -12.6 \\
+opt-6.7b prefill sync\_pinned (ms) & 799.72 & 832.71 & -4.0 \\
+opt-6.7b prefill sync\_pinned (J) & 48.96 & 51.50 & -4.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+

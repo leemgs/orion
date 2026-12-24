@@ -11,7 +11,11 @@ abstract: >-
   multi-board and OPT-350M checkpoint grid, and Round-4 interconnect,
   second-package, precision, OPT-1.3B prefill/decode and board DVFS grid, and
   Round-5 host-CPU, OPT-2.7B/OPT-6.7B-class, batch/KV-cache and idle-power
-  blocks) and
+  blocks, and Round-6 unified design-law, batched KV-cache decode grid on
+  OPT-1.3B fp16, Qwen2.5-1.5B second model family, second-session repeat and
+  corrected-cache re-measurement of the Round-5 decode blocks; the first
+  Round-6 session's decode records are archived and labelled as collected on
+  the uncached decode path) and
   the analytical hardware-context constants with their sources.
 authors:
   - family-names: Lim
@@ -21,7 +25,7 @@ authors:
 repository-code: "https://github.com/leemgs/orion"
 url: "https://github.com/leemgs/orion"
 license: MIT
-version: "ne-review-2026-12-24-r5+"
+version: "ne-review-2026-12-24-r6+"
 date-released: "2026-12-24"
 keywords:
   - memory hierarchy

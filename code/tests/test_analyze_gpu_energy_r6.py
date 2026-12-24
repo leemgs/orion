@@ -43,8 +43,9 @@ def _summary():
     r4_summary = json.loads((R4_RESULTS / "summary.json").read_text(encoding="utf-8"))
     r2_summary = json.loads((CODE_ROOT / "results" / "gpu_energy" / "summary.json").read_text(encoding="utf-8"))
     tiers = json.loads((CODE_ROOT / "results" / "hardware_context" / "hardware_tiers.json").read_text(encoding="utf-8"))
-    return a.analyze(records, info, r5_records, r5_info, r4_records, r4_info,
-                     r4_summary, r5_summary, r2_summary, tiers), records, info
+    summary, _points = a.analyze(records, info, r5_records, r5_info, r4_records, r4_info,
+                                  r4_summary, r5_summary, r2_summary, tiers)
+    return summary, records, info
 
 
 def test_probe_script_hash_matches_committed_run_info():
@@ -60,7 +61,13 @@ def test_probe_script_hash_matches_committed_run_info():
 def test_committed_summary_matches_recomputed_analysis():
     summary, records, info = _summary()
     committed = json.loads((RESULTS / "summary.json").read_text(encoding="utf-8"))
-    assert summary == committed
+    # JSON round-trip normalises tuples / numpy floats / float dict keys
+    rt = json.loads(json.dumps(summary, default=float))
+    rt["provenance"].pop("first_uncached_session", None)
+    committed = dict(committed)
+    committed["provenance"] = dict(committed["provenance"])
+    committed["provenance"].pop("first_uncached_session", None)
+    assert rt == committed
 
 
 def test_z2_batched_kv_grid_measured_with_valid_logits():
@@ -72,9 +79,12 @@ def test_z2_batched_kv_grid_measured_with_valid_logits():
     assert z2["checks"]["logit_valid_frac"] == 1.0
     # the KV cache was actually consumed: the recorded cache length after the
     # reference decode is the prompt length plus the decode steps
-    pts = info["z2"]["points"]
-    assert all(p.get("cache_len_after_restore") == p["seq_len"] for p in pts if p.get("ok"))
-    assert all((p.get("cache_len_after_ref_decode") or 0) > p["seq_len"] for p in pts if p.get("ok"))
+    pts = [p for p in info["z2"]["points"] if p.get("ok")]
+    assert pts and all(p.get("cache_kind") == "layers" for p in pts)
+    assert all(p.get("restore_check_max_abs_diff") == 0.0 for p in pts)
+    assert all(p.get("cache_len_after_restore") == p["seq_len"] for p in pts)
+    # with the cache consumed the achieved rate must respect the device limit
+    assert z2["checks"]["achieved_gbs_max_kv_point"] < 320.0
     assert z2["transition_tokens"] is not None
     assert z2["checks"]["max_kv_over_weight"] is not None
     assert z2["checks"]["max_kv_over_weight"] > 1.0

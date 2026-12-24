@@ -1,54 +1,60 @@
 \section*{Conclusions}
 \label{sec:conclusions}
 
-The two-ratio description separates two questions that are often conflated in
-hierarchical-memory optimisation: whether the active data can reside in the
-fast tier, and whether compulsory transfer can be hidden behind computation;
-its labels are operational, not universal phases.
+Two ratios separate two questions that hierarchical-memory optimisation usually
+conflates: whether the active data can reside in the fast tier ($R_C$) and
+whether compulsory transfer can hide behind computation ($R_B$). Measured on
+the same runtime they turn into a design law with three closed-form operating
+points: the offloaded fraction $f^*$ where coordination begins, the batch times
+context $(B\cdot S)^*$ where KV caches outweigh weights, and the speed-up $s^*$
+at which a second package repays its idle power. Held out one checkpoint or one
+regime at a time, the energy equation has a median error of
+\GpuRSixLawEnLomoMedPct\%, the prefill compute time \GpuRSixLawPreLomoMedPct\%
+and the synchronous step \GpuRSixLawStepLomoMedPct\% across five checkpoints of
+two families, and the failure modes are named: clock state in resident decode,
+attained overlap in double buffering, and queueing, which no term contains.
 
-The probes do not validate a sharp boundary at $R_C=0.5$, per-device boundary \emph{values}, HBM- or
-collective-communication effects at scale, or the generality of the three labels
-across model families.
+For the electronics reader the levers are concrete. Moving one fp16
+7-billion-parameter weight pass through the measured host path costs
+\GpuRFiveBoundHostJ--\GpuRFiveBoundHostGrossJ~J against \GpuRFiveBoundHbmJ~J at
+the literature HBM2 energy density; reducing the moved bits (fp16 halves
+decoder bytes and moves $R_B$ by \GpuRFourPrecRbFpThreeTwo{} to
+\GpuRFourPrecRbFpOneSix), reducing the moved bytes (grouped-query attention
+cuts the KV cache \GpuRSixQwenKvRatio$\times$ and moves $(B\cdot S)^*$ out by the
+same factor), or shortening the link (a second package at
+\GpuRFourPeerBw~GB~s$^{-1}$) each acts on one term of the law. Nothing here
+was fabricated: no device, circuit, silicon or interposer was built, and the
+HBM2, HBM3e and NVLink figures are literature or datasheet anchors, not
+measurements.
 
 The framework is most useful as a measurement discipline. Reporting $R_C$ and
-$R_B$ alongside latency makes hidden assumptions about residency and overlap
-inspectable, and prevents a common circularity: using total step duration both
-in a bandwidth ratio and as the outcome being explained. Weights, KV caches, embeddings and retrieval indices admit the same audit.
-Equations~\eqref{eq:nonresident_fraction} and~\eqref{eq:exposed_fraction} then
-state which part of the pressure cannot be removed by placement or ideal
-overlap. This gives a common reporting layer across otherwise incomparable
-offloading, compression and scheduling studies; its predictive value for
-production workloads remains a hypothesis.
+$R_B$ alongside latency makes residency and overlap assumptions inspectable and
+prevents a circular bandwidth ratio that reuses the latency it explains. The
+reporting contract of Table~\ref{tab:contract} fixes each denominator, lets a
+failed directional prediction be told apart from a small effect, and lets
+$(R_C,R_B)$ be recomputed without the original trace. It is not specific to
+machine learning: an out-of-core sparse solver or a staging pipeline can report
+the same five quantities. The evidence remains confined to inference.
 
-A preregistered failure bounds what the coordinate can say: an exposed interval
-does not show whether an implementation can hide the remainder; in our decoding
-test the residual changed between sessions at identical configuration, pinned T4
-overlap attained the ideal bound for $R_B<1$ but not near $R_B\approx1$, and a
-released checkpoint attained
-\GpuRThreeRealBelowAttainMinPct--\GpuRThreeRealBelowAttainMaxPct\% of the ideal
-gain. The separately timed $T_{\mathrm{comp}}$ and $T_{\mathrm{transfer}}$
-fields make that residual visible, so $R_B$ is a floor-generating diagnostic and
-achieved overlap must be measured. The framework would be contradicted by a
-measured configuration in which residency stops governing latency while
-compulsory traffic is unchanged, or a policy benefit neither floor can bound.
+Several limitations are material. The measurements cover one host processor,
+three accelerators, released checkpoints from 350 million to 6.7 billion
+parameters of two families, one 355-million-parameter disk decoder and
+board-level energy telemetry on one T4 pair in two sessions; there is no HBM2
+accelerator (retired; the TPU v5e-8 allocation stayed queued), no host CPU
+energy (no RAPL domain), no chip-level sensor, no measured model above 6.7
+billion parameters (70 billion remains a corrected projection), and no
+production serving stack or request queueing. The batched grid stops at
+$S=2048$ (OPT learned positions) and $f=0.5$; standard deviations describe
+repeated windows on one machine, not hardware-population uncertainty, and no
+causal inference is supported.
 
-The analysis supports one practical conclusion: capacity and transfer pressure
-should not be inferred from latency alone. A defensible comparison reports the
-field set in Table~\ref{tab:contract}, which fixes each denominator, separates
-a failed directional prediction from a merely small effect, lets threshold
-sensitivity be recomputed, and lets a reader recompute $(R_C,R_B)$ without the
-original trace. This reporting contract---not any single measured number---is
-the principal reusable output of the study.
-
-The coordinate is not specific to machine learning. In electronics practice it
-separates capacity decisions---more HBM stacks, package memory or host DRAM,
-which raise $C_{\mathrm{fast}}$ and lower $D_{\mathrm{nr}}$---from bandwidth
-and packaging choices that set $T_{\mathrm{transfer}}$ and $e_{\mathrm{bit}}$,
-It asks for a declared
-capacity of one fast tier, an active byte count, the compulsory bytes per step,
-an achieved bandwidth and compute timed without transfer; an out-of-core sparse
-solver or staging pipeline can report the same five quantities. The evidence
-remains confined to inference.
+A decisive follow-up should preregister grids around $R_C=0.5$ and $R_B=1$ on
+at least two accelerator architectures with repeated sessions, extend the
+batched grid to grouped-query and paged caches with concurrent requests, and
+measure a stack with on-package memory at the link energies the boundary
+predicts. Until then the contribution is the identifiable coordinate, its
+floors and reporting contract, a cross-architecture law with measured
+boundaries, and a bounded falsification attempt that keeps its failures.
 
 \begin{table}[t]
 \centering
@@ -78,8 +84,8 @@ Isolated transfer time & $T_{\mathrm{transfer}}$ & $D/B_{\mathrm{slow}}$, timed
 independently of compute.\\
 Residency ratio & $R_C$ & $C_{\mathrm{fast}}/W$, reported as a continuous
 value.\\
-Overlap ratio & $R_B$ & $T_{\mathrm{comp}}/T_{\mathrm{transfer}}$, reported as a
-continuous value.\\
+Overlap ratio & $R_B$ & $T_{\mathrm{comp}}/T_{\mathrm{transfer}}$, reported as
+a continuous value.\\
 End-to-end latency & $T_{\mathrm{total}}$ & Measured step latency, the outcome
 kept separate from the ratio denominators.\\
 Residency convention & $\theta_C$ & Declared majority-residency cut-off if a
@@ -87,28 +93,3 @@ categorical label is reported (default $0.5$).\\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-Several limitations are material. The evidence comes from one host processor,
-three accelerators (two GPUs and a TPU) with small synthetic probes, a
-355-million-parameter disk-decoded model, released OPT-350M to
-6.7-billion-parameter checkpoints, and board-level energy telemetry on one T4
-pair (second-package shard, precision formats, batch size and board power); it
-includes no HBM2 accelerator, production serving stack, measured model above
-6.7 billion parameters, concurrent requests, host CPU energy or chip-level
-energy sensors, and the interconnect design map is an analytical projection.
-The standard deviations describe repeated trials or windows on one machine; the
-sessions agree closely but do not quantify hardware-population uncertainty,
-and no causal inference is supported. The pointer-chain endpoints span several
-hierarchy transitions, so their ratio is not a universal effect size. The
-assumptions listed in Methods mark where the ratios stop meaning what their
-names suggest: a partitioned cache makes $C_{\mathrm{fast}}$ an upper bound,
-traffic split over several links breaks a single $B_{\mathrm{slow}}$, and
-concurrent requests add queueing that the bound does not contain.
-
-A decisive follow-up should preregister operating-point grids around
-$R_C=0.5$ and $R_B=1$, collect raw event traces on at least two accelerator
-architectures with repeated sessions, extend
-fixed-policy comparisons to production serving stacks, and repeat the analysis
-across plausible residency conventions. Until then, the contribution is the identifiable coordinate,
-its bounds and reporting contract, and a bounded falsification attempt---not
-universal accelerator validation.

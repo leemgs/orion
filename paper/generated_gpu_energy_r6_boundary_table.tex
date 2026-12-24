@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Offload boundary $f^*=T_{\mathrm{comp}}B_{\mathrm{slow}}/W_{\mathrm{dec}}$ (Z1): predicted and measured side of $R_B=1$.} Each row groups the measured offloaded points of one checkpoint, precision and phase (Rounds~4--6) with the measured offloaded fraction $f=D/W_{\mathrm{dec}}$. $f^*$ is computed per point from its measured isolated compute time, the measured pinned link bandwidth and the decoder weight bytes (median listed). Agreement: measured $R_B\geq1$ iff $f\leq f^*$.}
+\label{tab:gpu_energy_r6_boundary}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{lllccccc}
+\toprule
+Checkpoint & dtype & phase & $n$ & $f$ tested & $f^*$ & measured $R_B$ range & agree \\
+\midrule
+opt-1.3b & fp16 & prefill & 2 & 0.50 & 0.38 & 0.72--0.76 & yes \\
+opt-1.3b & fp32 & prefill & 8 & 0.25,0.50,0.75,1.00 & 1.05 & 1.00--4.18 & yes \\
+opt-350m & fp16 & prefill & 2 & 0.50 & 0.33 & 0.62--0.64 & yes \\
+opt-350m & fp32 & prefill & 4 & 0.50 & 1.12 & 2.15--2.39 & yes \\
+opt-1.3b & fp32 & decode & 6 & 0.25,0.50,0.75,1.00 & 0.07 & 0.07--0.30 & yes \\
+opt-2.7b & fp16 & prefill & 2 & 0.50 & 0.39 & 0.72--0.74 & yes \\
+opt-350m & fp32 & decode & 4 & 0.50 & 0.17 & 0.30--0.50 & yes \\
+opt-350m & fp32 & prefill & 8 & 0.50 & 3.14 & 2.17--15.00 & yes \\
+opt-6.7b & fp16 & prefill & 2 & 0.50 & 0.39 & 0.73--0.76 & yes \\
+Qwen2.5-1.5B & fp16 & decode & 2 & 0.50 & 0.18 & 0.36--0.37 & yes \\
+Qwen2.5-1.5B & fp16 & prefill & 2 & 0.50 & 0.58 & 1.13--1.19 & yes \\
+opt-1.3b & fp16 & decode & 9 & 0.50 & 0.15 & 0.16--0.94 & yes \\
+opt-2.7b & fp16 & decode & 2 & 0.50 & 0.08 & 0.14--0.15 & yes \\
+opt-2.7b & fp16 & prefill & 2 & 0.50 & 0.33 & 0.64--0.65 & yes \\
+opt-6.7b & fp16 & decode & 2 & 0.50 & 0.07 & 0.13--0.13 & yes \\
+opt-6.7b & fp16 & prefill & 2 & 0.50 & 0.34 & 0.64--0.65 & yes \\
+\midrule
+\multicolumn{8}{l}{All points: 59/59 agree (100.0\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+

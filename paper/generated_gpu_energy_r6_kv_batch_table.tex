@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Batched KV-cache decode grid (Z2): OPT-1.3B fp16 on one T4, $B\times S$ from 128 to 32{,}768 tokens.} Mean per-step time, energy per step and per token, isolated compute time $T_{\mathrm{comp}}$, $R_B=T_{\mathrm{comp}}/T_{\mathrm{transfer}}$ (sync $f=0.5$, 12 of 24 layers host-pinned), KV bytes per step and its ratio to decoder weights, achieved bytes per second and logit validity. $n=10$ windows per point. The predicted weight-to-KV transition $(B\cdot S)^*=W_{\mathrm{dec}}/k_{KV}$ is 12{,}294 tokens ($W_{\mathrm{dec}}=2.42$ GB, $k_{KV}=196608$ B/token).}
+\label{tab:gpu_energy_r6_kv_batch}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{ccccccccccc}
+\toprule
+$B$ & $S$ & policy & KV (MB) & KV/$W$ & $T_{\mathrm{step}}$ (ms) & $E$/step (J) & $E$/token (J) & $R_B$ & GB~s$^{-1}$ & logit \\
+\midrule
+1 & 128 & res & 25.2 & 0.01 & 14.2 & 0.94 & 0.94 & -- & 172.4 & 1.00 \\
+1 & 512 & res & 100.7 & 0.04 & 15.3 & 1.03 & 1.03 & -- & 164.7 & 1.00 \\
+4 & 512 & res & 402.7 & 0.17 & 21.1 & 1.41 & 0.35 & -- & 133.5 & 1.00 \\
+4 & 1024 & res & 805.3 & 0.33 & 27.5 & 1.83 & 0.46 & -- & 117.4 & 1.00 \\
+8 & 1024 & res & 1610.6 & 0.67 & 39.6 & 2.65 & 0.33 & -- & 101.7 & 1.00 \\
+16 & 1024 & res & 3221.2 & 1.33 & 64.0 & 4.25 & 0.27 & -- & 88.1 & 1.00 \\
+1 & 2048 & res & 402.7 & 0.17 & 21.3 & 1.41 & 1.41 & -- & 132.3 & 1.00 \\
+4 & 2048 & res & 1610.6 & 0.67 & 40.6 & 2.71 & 0.68 & -- & 99.1 & 1.00 \\
+8 & 2048 & res & 3221.2 & 1.33 & 64.4 & 4.30 & 0.54 & -- & 87.6 & 1.00 \\
+1 & 128 & sync & 25.2 & 0.01 & 111.0 & 6.01 & 6.01 & 0.16 & 22.0 & 1.00 \\
+1 & 512 & sync & 100.7 & 0.04 & 112.2 & 6.01 & 6.01 & 0.16 & 22.4 & 1.00 \\
+4 & 512 & sync & 402.7 & 0.17 & 117.9 & 6.49 & 1.62 & 0.22 & 23.9 & 1.00 \\
+4 & 1024 & sync & 805.3 & 0.33 & 123.9 & 6.94 & 1.73 & 0.31 & 26.0 & 1.00 \\
+8 & 1024 & sync & 1610.6 & 0.67 & 134.7 & 7.81 & 0.98 & 0.50 & 29.9 & 1.00 \\
+16 & 1024 & sync & 3221.2 & 1.33 & 156.7 & 9.55 & 0.60 & 0.94 & 36.0 & 1.00 \\
+1 & 2048 & sync & 402.7 & 0.17 & 117.4 & 6.50 & 6.50 & 0.22 & 24.0 & 1.00 \\
+4 & 2048 & sync & 1610.6 & 0.67 & 135.9 & 7.93 & 1.98 & 0.51 & 29.6 & 1.00 \\
+8 & 2048 & sync & 3221.2 & 1.33 & 157.9 & 9.60 & 1.20 & 0.93 & 35.7 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+

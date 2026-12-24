@@ -908,3 +908,159 @@ circuit, silicon or interposer was fabricated.}
 \setlength{\tabcolsep}{1.2pt}
 \input{generated_gpu_energy_r5_boundary_table}
 \end{table}
+
+\subsection{Round-6 measurements: the cross-architecture design law, batched KV-cache decode, a second model family and a second session}
+
+A sixth preregistered session (\texttt{geunsiklim/orion-r6-t4}, private;
+\path{code/experiments/gpu_energy_r6_probe.py}, SHA-256 recorded in the run
+log; 652 raw per-window records: batched KV-cache decode 180, scale prefill 90,
+scale decode 90, gap decode 70, gap fp16 prefill 10, batch sweep 120, KV sweep
+80 and idle power 12) tested the Round-5 review's remaining significance and clarity gaps
+through the sentence-level audit in
+\path{paper/submission/gpu_energy_r6_audit.md}. The TPU v5e-8 capability kernel
+of Round~5 was still \texttt{QUEUED} without allocation when the Round-6
+kernel was pushed and occupied the account's single batch-TPU session slot
+(pushing \texttt{geunsiklim/orion-r6-tpu-cap} returned ``Maximum batch TPU
+session count of 1 reached''); no TPU data exist. The capability check again
+recorded that the board power limit and clock lock are not modifiable
+(\texttt{nvidia-smi} exit~4, \texttt{NVMLError\_NoPermission}) and that the
+host has no readable RAPL energy file.
+
+\emph{Unified design law (Z1).} Supplementary Table~\ref{tab:gpu_energy_r6_law}
+reports the in-sample, leave-one-model-out (all points of one checkpoint held
+out) and leave-one-regime-out prediction errors of the closed-form law built
+from committed Round-4 and Round-5 records and the Round-6 records. The
+constants are the achieved arithmetic throughput $A_{\mathrm{fp16}}=\GpuRSixLawAFpSixteen$
+and $A_{\mathrm{fp32}}=\GpuRSixLawAFpThreeTwo$~TFLOPS (datasheet 65 and 8.1),
+the streaming fraction $\psi=\GpuRSixLawPsi$ of the measured device bandwidth,
+dynamic energies $e_{\mathrm{flop}}=\GpuRSixLawEFlopFpSixteen$~pJ (fp16) and
+\GpuRSixLawEFlopFpThreeTwo~pJ (fp32) per FLOP and $e_{\mathrm{mem}}=\GpuRSixLawEMemPjBit$~pJ
+per bit moved, and the measured per-session idle power. The additive
+synchronous bound ($T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ against the
+measured step) is conservative by \GpuRSixLawAddMedPct\% in the median
+(range \GpuRSixLawAddMinPct{} to \GpuRSixLawAddMaxPct\%, \GpuRSixLawAddN{}
+points), and the overlap lower bound sits \GpuRSixLawOvlMedPct\% below the
+measured step (\GpuRSixLawOvlN{} points). Across the HELD-OUT folds the
+prefill compute time is predicted with median \GpuRSixLawPreLomoMedPct\% and
+maximum \GpuRSixLawPreLomoMaxPct\% error (regime-out: \GpuRSixLawPreLoroMedPct\%
+and \GpuRSixLawPreLoroMaxPct\%), the full compute-time law with median
+\GpuRSixLawTcompLomoMedPct\% (p90 \GpuRSixLawTcompLomoPninPct\%, maximum
+\GpuRSixLawTcompLomoMaxPct\%), the synchronous step built from the predicted
+compute time and $D/B_{\mathrm{slow}}$ with median \GpuRSixLawStepLomoMedPct\%
+(p90 \GpuRSixLawStepLomoPninPct\%, maximum \GpuRSixLawStepLomoMaxPct\%) and the
+energy law over \GpuRSixLawEnN{} points with median \GpuRSixLawEnLomoMedPct\%
+(p90 \GpuRSixLawEnLomoPninPct\%, maximum \GpuRSixLawEnLomoMaxPct\%; regime-out
+median \GpuRSixLawEnLoroMedPct\%, maximum \GpuRSixLawEnLoroMaxPct\%). The
+largest energy residuals are the single-token resident decode points of the
+larger fp16 checkpoints, where the board runs at 300--600~MHz rather than its
+boosted clock; that clock state is not a term of the law and is reported as
+measured. Supplementary Table~\ref{tab:gpu_energy_r6_boundary} lists the offload
+boundary $f^*=T_{\mathrm{comp}}B_{\mathrm{slow}}/W_{\mathrm{dec}}$ ($R_B\geq1$ iff
+$f\leq f^*$, with $f=D/W_{\mathrm{dec}}$ the measured offloaded fraction): the
+measured side of $R_B=1$ agrees in \GpuRSixLawBoundAgree{} of
+\GpuRSixLawBoundN{} offloaded points (\GpuRSixLawBoundAccPct\%).
+
+\emph{Batched KV-cache decode grid (Z2).} Supplementary
+Table~\ref{tab:gpu_energy_r6_kv_batch} lists the grid measured on
+\texttt{facebook/opt-1.3b} fp16: decoder weights \GpuRSixKvWeightBytesGB~GB,
+KV cache \GpuRSixKvPerTokenB~B per token, predicted weight-to-KV transition
+$(B\cdot S)^*=\GpuRSixKvTransitionTokens$ tokens. Of the 20 planned
+point--policy pairs, \GpuRSixKvFailedN{} point ($B\times S=\GpuRSixKvFailedBS$)
+failed with \GpuRSixKvFailedErr{} on the 14.56~GiB board and is recorded; 19
+were measured (180 windows). The cache-restore self-check passed at every
+point (maximum logit difference 0; the cache length after the reference decode
+was the prompt length plus the decode steps at every point); all window logits
+were exact (\GpuRSixKvLogitValidPct\% valid). Resident decode step time ranged
+\GpuRSixKvResMinMs--\GpuRSixKvResMaxMs~ms and synchronous offloaded step time
+\GpuRSixKvSyncMinMs--\GpuRSixKvSyncMaxMs~ms as $B\cdot S$ grew from 128 to
+16{,}384 tokens; the step-time growth follows the measured bytes ratio
+$(W_{\mathrm{dec}}+\mathrm{KV})$ at fixed batch within median
+\GpuRSixKvPredMedPct\% (maximum \GpuRSixKvPredMaxPct\%), and step time
+depended on $B\cdot S$ alone (for 8{,}192 tokens $B=4,S=2048$ and $B=8,S=1024$
+gave 40.6 and 39.6~ms; for 16{,}384 tokens $B=8,S=2048$ and $B=16,S=1024$ gave
+64.4 and 64.0~ms). KV bytes reached \GpuRSixKvMaxKvOverWeight$\times$ the
+decoder weights at the largest measured points. $R_B$ rose to
+\GpuRSixKvRbSyncMax{} and stayed below 1; reaching $R_B=1$ at the measured
+achieved rate of \GpuRSixKvAchMaxGBs~GB~s$^{-1}$ would need
+\GpuRSixKvRbOneNeedBytesGB~GB per step (KV about
+\GpuRSixKvRbOneKvOverWeight$\times$ the weights) against a transfer of
+\GpuRSixKvRbOneNeedTransferS~s, beyond a 16~GB board. Energy per token fell
+from \GpuRSixKvEtokMax~J ($B=\GpuRSixKvEtokMaxB$, $S=\GpuRSixKvEtokMaxS$) to
+\GpuRSixKvEtokMin~J ($B=\GpuRSixKvEtokMinB$, $S=\GpuRSixKvEtokMinS$).
+
+\emph{Second model family (Z3a).} \GpuRSixQwenName{} (fp16, \GpuRSixQwenParamsB~B
+parameters, \GpuRSixQwenLayers{} layers, \GpuRSixQwenHeads{} query heads and
+\GpuRSixQwenKvHeads{} key--value heads of dimension \GpuRSixQwenHeadDim; GQA,
+SwiGLU, RMSNorm, RoPE) ran resident and host-pinned at $f=0.5$ through the
+Round-5 scale path; Supplementary Table~\ref{tab:gpu_energy_r6_family} lists it beside
+the OPT checkpoints repeated in the same session. Prefill took
+\GpuRSixQwenPrefillMs~ms for 512 tokens, \GpuRSixQwenTflops~TFLOPS
+($\kappa=\GpuRSixQwenKappa$ of the datasheet peak; \GpuRSixQwenPrefillJTok~J per
+token); decode took \GpuRSixQwenDecodeMs~ms and \GpuRSixQwenDecodeJ~J per token.
+The two larger OPT checkpoints repeated in the same session reach
+$\kappa=\GpuRSixKappaOPTMin$--$\GpuRSixKappaOPTMax$ (18.9--19.8~TFLOPS), so the
+datasheet-peak compute projection needs a measured efficiency in the
+0.19--0.31 range across checkpoints and the transfer projection $D/B_{\mathrm{slow}}$
+is the architecture-independent term (held within \GpuRSixQwenTransferErrPre\%).
+The measured transfer time is predicted from $D/B_{\mathrm{slow}}$ within
+\GpuRSixQwenTransferErrPre\% (prefill) and \GpuRSixQwenTransferErrDec\%
+(decode); sync offloading exceeds resident step time by
+\GpuRSixQwenSyncOverResPre$\times$ (prefill) and
+\GpuRSixQwenSyncOverResDec$\times$ (decode); logits were exact
+(\GpuRSixQwenLogitValidPct\%). The KV cache is \GpuRSixQwenKvTokenB~B per token,
+\GpuRSixQwenKvRatio$\times$ smaller than OPT's multi-head cache.
+
+\emph{Corrected re-measurement of the Round-5 decode blocks (Z3C).} With the
+corrected cache call the Round-5 Y4b KV-cache sweep no longer reads flat:
+OPT-350M fp32 decode at batch 1 rose from \GpuRSixCorrKvResFirstMs~ms
+($S=\GpuRSixCorrKvFirstS$, KV \GpuRSixCorrKvFirstKVMb~MB) to
+\GpuRSixCorrKvResLastMs~ms ($S=\GpuRSixCorrKvLastS$, KV
+\GpuRSixCorrKvLastKVMb~MB; $\times$\GpuRSixCorrKvResRatio) resident and from
+\GpuRSixCorrKvSyncFirstMs{} to \GpuRSixCorrKvSyncLastMs~ms
+($\times$\GpuRSixCorrKvSyncRatio) with half the weights host-pinned. The
+Round-5 statement that KV growth left decode time unchanged is therefore
+withdrawn; it was an artefact of the uncached path. The corrected OPT-1.3B
+fp32 decode grid (Z3C Y3b) gives a resident step of
+\GpuRSixCorrGapResMs~ms and offloaded steps
+\GpuRSixCorrGapOffMinRatio--\GpuRSixCorrGapOffMaxRatio$\times$ that
+($R_B=\GpuRSixCorrGapRbMin$--$\GpuRSixCorrGapRbMax$), with overlap recovering
+only \GpuRSixCorrGapOvlSpeedup$\times$ ($f=0.25$) and
+\GpuRSixCorrGapOvlSpeedupHalf$\times$ ($f=0.5$); all logits exact
+(\GpuRSixCorrLogitValidPct\%). The Round-5 decode numbers in the Round-5
+subsection below (Y2 decode, Y3b, Y4b) are the archived uncached records and are
+superseded by these corrected values.
+
+\emph{Second-session reproducibility (Z3b).} The same fresh session re-measured
+the per-board idle power (mean \GpuRSixRepIdleW~W against
+\GpuRSixRepIdleRFiveW~W in Round~5, \GpuRSixRepIdleDiffPct\%) and every
+OPT-2.7B and OPT-6.7B anchor with the identical probe path (Supplementary
+Table~\ref{tab:gpu_energy_r6_repeat}): over the prefill anchors (comparable across
+sessions) step times differed by a median of \GpuRSixRepStepMedPct\%
+(maximum \GpuRSixRepStepMaxPct\%) and step energies by \GpuRSixRepEnMedPct\%
+(maximum \GpuRSixRepEnMaxPct\%); decode anchors differ by up to
+\GpuRSixRepDecStepMaxPct\% because the Round-5 decode steps ran without the
+cache read and at a lower clock state. Logits were exact
+(\GpuRSixRepLogitValidPct\%). Re-evaluating the two-package idle-floor law on
+the Round-4 X2 records with the Round-6 idle power gives $s^*=\GpuRSixCrossSStar$
+against the measured speed-up \GpuRSixCrossMeasSpeedup{} and an energy-ratio
+prediction error of \GpuRSixCrossPredErrPct\% (host-staged reference
+$s^*=\GpuRSixCrossHostSStar$, error \GpuRSixCrossHostPredErrPct\%).
+
+\emph{Energy--bandwidth boundary (Fig.~1d).} Measured links
+(Round-4 X1, 512~MiB: GPU DRAM copy, GPU0$\to$GPU1, pinned host$\leftrightarrow$device),
+literature per-bit energies (HBM2 3.9~pJ/bit, O'Connor 2017; on-die SRAM
+0.16--1.6~pJ/bit and off-chip DRAM I/O 10--20~pJ/bit, Horowitz 2014) and
+datasheet bandwidths (HBM3 3{,}350, HBM3e 4{,}800, PCIe Gen5 $\times$16
+63~GB~s$^{-1}$) are plotted separately; datasheet points carry no measured
+per-bit energy and are drawn at the HBM2 reference only as bandwidth anchors.
+No device, circuit, silicon or interposer was fabricated.
+
+\input{generated_gpu_energy_r6_law_table}
+
+\input{generated_gpu_energy_r6_boundary_table}
+
+\input{generated_gpu_energy_r6_kv_batch_table}
+
+\input{generated_gpu_energy_r6_family_table}
+
+\input{generated_gpu_energy_r6_repeat_table}

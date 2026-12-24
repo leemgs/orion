@@ -784,6 +784,10 @@ def analyze_z2(recs: list[dict], info: dict) -> dict:
     # logit validity
     out["checks"]["logit_valid_frac"] = (sum(1 for r in rows if r.get("logit_valid")) / len(rows)) if rows else None
     out["checks"]["layouts"] = {f"{r['batch']}x{r['prompt_len']}": r["window_mode"] for r in out["rows"]}
+    out["checks"]["failed_points"] = [
+        {"batch": p.get("batch"), "seq_len": p.get("seq_len"),
+         "error": (p.get("error") or "")[:160]}
+        for p in (z2info.get("points") or []) if not p.get("ok")]
     return out
 
 
@@ -831,7 +835,9 @@ def analyze_z3a(recs, info, consts) -> dict:
                                    "n_heads", "n_kv_heads", "head_dim", "placement", "error",
                                    "revision_sha")}
     checks = {}
-    res_pre = next((r for r in z["rows"] if r["phase"] == "prefill" and r["policy"] == "resident"), None)
+    zrows = [r for r in z["rows"] if r["tag"] in set(z3a_info.keys())]
+    z["rows"] = zrows
+    res_pre = next((r for r in zrows if r["phase"] == "prefill" and r["policy"] == "resident"), None)
     if res_pre:
         t = _mean(res_pre["t_comp_ms"]) / 1e3
         fl = 2.0 * (res_pre["decoder_bytes"] // 2) * 512
@@ -845,7 +851,7 @@ def analyze_z3a(recs, info, consts) -> dict:
         # X6-style projection error with the datasheet peak
         t_proj = fl / F_PEAK["fp16"]
         checks["prefill_proj_err_pct"] = (t_proj - t) / t * 100.0
-    for r in z["rows"]:
+    for r in zrows:
         if r["policy"] == "sync_pinned" and r["bytes_transferred"]:
             ttr_meas = _mean(r["t_transfer_ms"]) / 1e3
             ttr_pred = r["bytes_transferred"] / consts["b_slow_bytes_s"]
@@ -854,15 +860,15 @@ def analyze_z3a(recs, info, consts) -> dict:
             checks.setdefault("t_transfer_pred_ms", {})[r["phase"]] = ttr_pred * 1e3
             checks.setdefault("t_transfer_meas_ms", {})[r["phase"]] = ttr_meas * 1e3
     # residency direction
-    t_res_pre = next((_mean(r["t_step_ms"]) for r in z["rows"] if r["phase"] == "prefill" and r["policy"] == "resident"), None)
-    t_sync_pre = next((_mean(r["t_step_ms"]) for r in z["rows"] if r["phase"] == "prefill" and r["policy"] == "sync_pinned"), None)
+    t_res_pre = next((_mean(r["t_step_ms"]) for r in zrows if r["phase"] == "prefill" and r["policy"] == "resident"), None)
+    t_sync_pre = next((_mean(r["t_step_ms"]) for r in zrows if r["phase"] == "prefill" and r["policy"] == "sync_pinned"), None)
     checks["residency_direction_prefill"] = bool(t_sync_pre and t_res_pre and t_sync_pre > t_res_pre)
     checks["sync_over_resident_prefill"] = (t_sync_pre / t_res_pre) if (t_sync_pre and t_res_pre) else None
-    t_res_dec = next((_mean(r["t_step_ms"]) for r in z["rows"] if r["phase"] == "decode" and r["policy"] == "resident"), None)
-    t_sync_dec = next((_mean(r["t_step_ms"]) for r in z["rows"] if r["phase"] == "decode" and r["policy"] == "sync_pinned"), None)
+    t_res_dec = next((_mean(r["t_step_ms"]) for r in zrows if r["phase"] == "decode" and r["policy"] == "resident"), None)
+    t_sync_dec = next((_mean(r["t_step_ms"]) for r in zrows if r["phase"] == "decode" and r["policy"] == "sync_pinned"), None)
     checks["residency_direction_decode"] = bool(t_sync_dec and t_res_dec and t_sync_dec > t_res_dec)
     checks["sync_over_resident_decode"] = (t_sync_dec / t_res_dec) if (t_sync_dec and t_res_dec) else None
-    checks["logit_valid_frac_min"] = min((r["logit_valid_frac"] for r in z["rows"]), default=None)
+    checks["logit_valid_frac_min"] = min((r["logit_valid_frac"] for r in zrows), default=None)
     # KV bytes per token from the model config (GQA)
     mi = next(iter(out["model_info"].values()), {})
     if mi.get("n_kv_heads") and mi.get("head_dim") and mi.get("n_layers"):
@@ -1097,6 +1103,22 @@ def latex_macros(summary: dict) -> str:
     M("GpuRSixQwenSyncOverResPre", _fmt(z3a.get("sync_over_resident_prefill"), 2))
     M("GpuRSixQwenSyncOverResDec", _fmt(z3a.get("sync_over_resident_decode"), 2))
     M("GpuRSixQwenLogitValidPct", _fmt((z3a.get("logit_valid_frac_min") or 0) * 100, 0))
+    # prefill compute efficiency of the OPT checkpoints in the same session (kappa)
+    _kp = []
+    for r in summary["z3b"]["rows"]:
+        if r["tag"].startswith("opt") and r["phase"] == "prefill" and r["policy"] == "resident":
+            tc = _mean(r["t_comp_ms"])
+            if tc and r.get("decoder_bytes"):
+                ndec = r["decoder_bytes"] / 2.0
+                _kp.append(2.0 * ndec * 512.0 / (tc / 1e3) / 65.0e12)
+    if _kp:
+        M("GpuRSixKappaOPTMin", _fmt(min(_kp), 3))
+        M("GpuRSixKappaOPTMax", _fmt(max(_kp), 3))
+    fp = z2c.get("failed_points") or []
+    M("GpuRSixKvFailedN", len(fp))
+    if fp:
+        M("GpuRSixKvFailedBS", ", ".join(f"{p['batch']}\\times{p['seq_len']}" for p in fp))
+        M("GpuRSixKvFailedErr", "CUDA out of memory" if any("OutOfMemory" in (p.get("error") or "") for p in fp) else "failed")
     # ---- Z3b ----
     M("GpuRSixRepIdleW", _fmt(z3b["idle"].get("mean_w"), 1))
     M("GpuRSixRepIdleRFiveW", _fmt(z3b["idle"].get("r5_idle_w"), 1))
@@ -1196,12 +1218,12 @@ def table_law(summary: dict) -> str:
          f"{_fmt(law['energy_loro']['median_abs_pct'],1)}\\% / max {_fmt(law['energy_loro']['max_abs_pct'],1)}\\%"),
     ]
     lines = _header("tab:gpu_energy_r6_law",
-                    ">{\\raggedright\\arraybackslash}p{4.7cm}cccc",
+                    ">{\\raggedright\\arraybackslash}p{3.55cm}cccc",
                     "\\textbf{Unified cross-architecture design law (Z1): in-sample, leave-one-model-out (LOMO) and leave-one-regime-out (LORO) prediction errors.} Median / maximum absolute relative error over all measured operating points of Rounds~4--6 (OPT-350M/1.3B/2.7B/6.7B, Qwen2.5-1.5B, T4 boards, fp32/fp16, resident/offloaded, prefill/decode, batch and context grids). Constants fitted on training folds only: achieved arithmetic throughput $A_{\\mathrm{fp16}}=" +
                     _fmt(law["fitted_all"]["a_dtype_flops"].get("fp16", 0) / 1e12, 1) + "$ TFLOPS, $A_{\\mathrm{fp32}}=" +
                     _fmt(law["fitted_all"]["a_dtype_flops"].get("fp32", 0) / 1e12, 1) + "$ TFLOPS (datasheet peak 65 and 8.1 TFLOPS), streaming fraction $\\psi=" +
                     _fmt(law["fitted_all"].get("psi"), 2) + "$ of the measured device bandwidth; $e_{\\mathrm{flop}}=" +
-                    _fmt(law["energy_fit"]["e_flop_fp16_pj"], 2) + "$ pJ (fp16) / " +
+                    _fmt(law["energy_fit"]["e_flop_fp16_pj"], 2) + "$ pJ (fp16) and $" +
                     _fmt(law["energy_fit"]["e_flop_fp32_pj"], 1) + "$ pJ (fp32) per FLOP and $e_{\\mathrm{mem}}=" +
                     _fmt(law["energy_fit"]["e_mem_pj_per_bit"], 1) + "$ pJ/bit; measured per-session idle power. $D/B_{\\mathrm{slow}}$ uses the measured pinned host link (" +
                     _fmt(summary["z1"]["constants"]["b_slow_bytes_s"] / 1e9, 2) + " GB~s$^{-1}$).")
@@ -1215,7 +1237,7 @@ def table_law(summary: dict) -> str:
 def table_kv_batch(summary: dict) -> str:
     z2 = summary["z2"]
     lines = _header("tab:gpu_energy_r6_kv_batch",
-                    "cccccccccc",
+                    "ccccccccccc",
                     "\\textbf{Batched KV-cache decode grid (Z2): OPT-1.3B fp16 on one T4, $B\\times S$ from 128 to 32{,}768 tokens.} Mean per-step time, energy per step and per token, isolated compute time $T_{\\mathrm{comp}}$, $R_B=T_{\\mathrm{comp}}/T_{\\mathrm{transfer}}$ (sync $f=0.5$, 12 of 24 layers host-pinned), KV bytes per step and its ratio to decoder weights, achieved bytes per second and logit validity. $n=10$ windows per point. The predicted weight-to-KV transition $(B\\cdot S)^*=W_{\\mathrm{dec}}/k_{KV}$ is " +
                     f"{int(round(summary['z2']['transition_tokens'])):,}".replace(",", "{,}") +
                     " tokens ($W_{\\mathrm{dec}}=" + _fmt((summary["z2"].get("weight_bytes") or 0) / 1e9, 2) +
@@ -1256,17 +1278,17 @@ def table_family(summary: dict) -> str:
 def table_repeat(summary: dict) -> str:
     z3b = summary["z3b"]
     lines = _header("tab:gpu_energy_r6_repeat",
-                    "lccccc",
+                    "lccc",
                     "\\textbf{Second-session reproducibility (Z3b): Round-5 session vs Round-6 session.} Same tensor grids, same probe code path, fresh Kaggle Tesla T4 $\\times$2 runtime. Per-board idle power (3 blocks of 10 s after a 20 s settle) and every OPT-2.7B/OPT-6.7B anchor (resident and sync $f=0.5$, prefill and decode) with its relative difference $(R6-R5)/R5$.")
-    lines += ["Anchor & R6 & R5 & diff (\\%) & & \\\\", "\\midrule"]
+    lines += ["Anchor & R6 & R5 & diff (\\%) \\\\", "\\midrule"]
     lines.append(f"Idle power (W, board mean) & {_fmt(z3b['idle'].get('mean_w'), 1)} & {_fmt(z3b['idle'].get('r5_idle_w'), 1)} & "
-                 f"{_fmt_signed(_pct(z3b['idle'].get('mean_w'), z3b['idle'].get('r5_idle_w')), 1)} & & \\\\")
+                 f"{_fmt_signed(_pct(z3b['idle'].get('mean_w'), z3b['idle'].get('r5_idle_w')), 1)} \\\\")
     for p in z3b["pairs"]:
         if p["field"] not in ("t_step_ms", "energy_per_step_j"):
             continue
         unit = "ms" if p["field"] == "t_step_ms" else "J"
         lines.append(f"{p['model_id'].split('/')[-1]} {p['phase']} {p['policy'].replace('_','\\_')} ({unit}) & "
-                     f"{_fmt(p['r6'], 2)} & {_fmt(p['r5'], 2)} & {_fmt_signed(p['rel_diff_pct'], 1)} & & \\\\")
+                     f"{_fmt(p['r6'], 2)} & {_fmt(p['r5'], 2)} & {_fmt_signed(p['rel_diff_pct'], 1)} \\\\")
     lines += _footer()
     return "\n".join(lines) + "\n"
 
@@ -1310,7 +1332,8 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
     ax.set_xlabel("Predicted step energy $E_{\\mathrm{pred}}$ (J)")
     ax.set_ylabel("Measured step energy $E$ (J)")
-    ax.set_title("a  Energy law across 6 checkpoints", loc="left", fontsize=7.5, fontweight="bold")
+    _n_models = len({_model_group(p) for p in points if p.get("e_step")})
+    ax.set_title(f"a  Energy law across {_n_models} checkpoints", loc="left", fontsize=7.5, fontweight="bold")
     ef = summary["z1"]["energy_fit"]
     el = summary["z1"]["energy_lomo"]
     ax.text(0.03, 0.97,
@@ -1388,7 +1411,7 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     ax.text(0.03, 0.97,
             f"OPT-1.3B fp16, $B\\leq16$, $S\\leq2048$\n"
             f"KV/$W$ up to {_fmt(zc.get('max_kv_over_weight'), 1)}; $(BS)^*$={int(round(tr)) if tr else '--'}\n"
-            f"step-law median {_fmt(zc.get('z2_h1_pred_err_pct', {}).get('median_abs_pct'), 1)}%\n"
+            f"bytes-ratio check median {_fmt(zc.get('z2_h1_pred_err_pct', {}).get('median_abs_pct'), 1)}%\n"
             f"$R_B$ {_fmt(zc.get('rb_sync_min'), 2)}--{_fmt(zc.get('rb_sync_max'), 2)} (does not reach 1)",
             transform=ax.transAxes, va="top", ha="left", fontsize=5.6)
     ax.legend(loc="lower right", fontsize=5.2, frameon=False)
@@ -1405,9 +1428,9 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
             if r.get("short") == "GPU→host":
                 off = (4, -8)
             elif r.get("short") == "Host pinned":
-                off = (-30, 4)
+                off = (-10, 8)
             elif r.get("short") == "PCIe P2P":
-                off = (4, 4)
+                off = (5, 2)
             ax.annotate(r.get("short", ""), (r["bandwidth_gbs"], r["pj_per_bit"]),
                         textcoords="offset points", xytext=off, fontsize=4.8)
         elif r.get("class") == "literature":
@@ -1422,16 +1445,16 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     ax.set_title("d  Energy--bandwidth boundary and $s^*$", loc="left", fontsize=7.5, fontweight="bold")
     d1 = summary.get("crossover_r6", {}).get("checks", {}).get("dual_vs_resident", {})
     if d1:
-        ax.text(0.03, 0.97,
+        ax.text(0.03, 0.03,
                 "two-package idle-floor law\n"
                 f"$s^*$={_fmt(d1.get('crossover_speedup_s_star'), 2)} vs measured {_fmt(d1.get('measured_speedup'), 2)}\n"
                 f"energy-ratio error {_fmt_signed(d1.get('pred_err_pct'), 1)}%\n"
                 f"$P_{{\\mathrm{{idle}}}}$ {_fmt(summary['z3b']['idle'].get('mean_w'), 1)} W (R6)",
-                transform=ax.transAxes, va="top", ha="left", fontsize=5.6)
+                transform=ax.transAxes, va="bottom", ha="left", fontsize=5.6)
     from matplotlib.lines import Line2D as L2
     h2 = [L2([0], [0], marker="o", color="none", markerfacecolor="#1f77b4", markersize=3.5, label="measured link"),
           L2([0], [0], marker="D", color="none", markerfacecolor="#d62728", markersize=3.5, label="literature per-bit energy")]
-    ax.legend(handles=h2, loc="lower left", fontsize=5.2, frameon=False)
+    ax.legend(handles=h2, loc="upper left", bbox_to_anchor=(0.0, 0.72), fontsize=5.0, frameon=False)
 
     for a in axes.flat:
         a.tick_params(labelsize=6)
@@ -1520,7 +1543,7 @@ def analyze_z3c(recs: list[dict], info: dict) -> dict:
                     sp[k[1]] = sv / _mean(_stats([x.get("t_step_s") for x in v]))
         rbs = [r.get("r_b") for r in off if r.get("r_b") not in (None, 0)]
         out["gap_decode"] = {
-            "n": len(gap), "n_resident": len(res), "resident_ms": res_t,
+            "n": len(gap), "n_resident": len(res), "resident_ms": (res_t * 1e3 if res_t else None),
             "off_ratio_min": (min(off_t) / res_t) if (off_t and res_t) else None,
             "off_ratio_max": (max(off_t) / res_t) if (off_t and res_t) else None,
             "overlap_speedup": sp,
@@ -1572,6 +1595,9 @@ def analyze(r6_recs, r6_info, r5_recs, r5_info, r4_recs, r4_info, r4_summary,
     z2 = analyze_z2(r6_recs, r6_info)
     z3a = analyze_z3a(r6_recs, r6_info, consts)
     z3b = analyze_z3b(r6_recs, r6_info, r5_recs, r5_info)
+    if r5_idle is not None:
+        z3b["idle"]["r5_idle_w"] = r5_idle
+        z3b["idle"]["r5_idle_source"] = "Round-5 summary p_idle_mean_w (post-settle idle blocks)"
     z3c = analyze_z3c(r6_recs, r6_info)
     if idle_by_session.get(R6_SESSION) is None and z3b["idle"].get("mean_w"):
         idle_by_session[R6_SESSION] = z3b["idle"]["mean_w"]
@@ -1687,8 +1713,8 @@ def main() -> int:
 def table_boundary_only(summary: dict) -> str:
     law = summary["z1"]
     lines = _header("tab:gpu_energy_r6_boundary",
-                    "lllcccc",
-                    "\\textbf{Offload boundary $f^*=1-T_{\\mathrm{comp}}B_{\\mathrm{slow}}/W_{\\mathrm{dec}}$ (Z1): predicted and measured side of $R_B=1$.} Each row groups the measured offloaded points of one checkpoint, precision and phase (Rounds~4--6). $f^*$ is computed per point from its measured isolated compute time, the measured pinned link bandwidth and the decoder weight bytes; the median is listed. Agreement: measured $R_B\\geq1$ iff $f\\geq f^*$.")
+                    "lllccccc",
+                    "\\textbf{Offload boundary $f^*=T_{\\mathrm{comp}}B_{\\mathrm{slow}}/W_{\\mathrm{dec}}$ (Z1): predicted and measured side of $R_B=1$.} Each row groups the measured offloaded points of one checkpoint, precision and phase (Rounds~4--6) with the measured offloaded fraction $f=D/W_{\\mathrm{dec}}$. $f^*$ is computed per point from its measured isolated compute time, the measured pinned link bandwidth and the decoder weight bytes (median listed). Agreement: measured $R_B\\geq1$ iff $f\\leq f^*$.")
     lines += ["Checkpoint & dtype & phase & $n$ & $f$ tested & $f^*$ & measured $R_B$ range & agree \\\\", "\\midrule"]
     for r in law["offload_boundary"]["rows"]:
         fvals = ",".join(f"{v:.2f}" for v in sorted(set(r["f_values"])))

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Unified cross-architecture design law (Z1): in-sample, leave-one-model-out (LOMO) and leave-one-regime-out (LORO) prediction errors.} Median / maximum absolute relative error over all measured operating points of Rounds~4--6 (OPT-350M/1.3B/2.7B/6.7B, Qwen2.5-1.5B, T4 boards, fp32/fp16, resident/offloaded, prefill/decode, batch and context grids). Constants fitted on training folds only: achieved arithmetic throughput $A_{\mathrm{fp16}}=12.7$ TFLOPS, $A_{\mathrm{fp32}}=2.9$ TFLOPS (datasheet peak 65 and 8.1 TFLOPS), streaming fraction $\psi=0.40$ of the measured device bandwidth; $e_{\mathrm{flop}}=1.50$ pJ (fp16) and $10.1$ pJ (fp32) per FLOP and $e_{\mathrm{mem}}=80.1$ pJ/bit; measured per-session idle power. $D/B_{\mathrm{slow}}$ uses the measured pinned host link (12.34 GB~s$^{-1}$).}
+\label{tab:gpu_energy_r6_law}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.55cm}cccc}
+\toprule
+Prediction & $n$ & In-sample & LOMO & LORO \\
+\midrule
+Additive sync bound $T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ vs $T_{\mathrm{step}}$ (exposure, measured $T_{\mathrm{comp}}$) & 37 & measured inputs & -9.7\% (range -24.9 to -0.7\%) & -- \\
+Overlap lower bound $\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$ vs $T_{\mathrm{step}}$ & 22 & measured inputs & +5.5\% (range +0.3 to +23.9\%) & -- \\
+Prefill $T_{\mathrm{comp}}=2N_{\mathrm{dec}}n_{\mathrm{tok}}/A_{\mathrm{dtype}}$ & 48 & 7.9\% / 54.5\% & 7.6\% / 93.9\% & 7.9\% / 72.9\% \\
+$T_{\mathrm{comp}}=\max(\mathrm{arith},\,\mathrm{stream})$ all phases & 90 & -- & 27.3\% / p90 60.0\% / max 93.9\% & 32.0\% / max 79.2\% \\
+Sync step $T_{\mathrm{step}}=T_{\mathrm{comp}}+D/B_{\mathrm{slow}}$ (predicted $T_{\mathrm{comp}}$) & 37 & -- & 8.4\% / p90 30.0\% / max 50.6\% & -- \\
+$R_B=T_{\mathrm{comp}}/(D/B_{\mathrm{slow}})$ (predicted $T_{\mathrm{comp}}$) & 59 & -- & 26.3\% / max 102.4\% & -- \\
+Energy $E=P_{\mathrm{idle}}T+e_{\mathrm{flop}}2Nn_{\mathrm{tok}}+e_{\mathrm{mem}}B$ & 90 & 6.5\% / 120.1\% & 5.8\% / p90 46.4\% / max 131.0\% & 7.7\% / max 131.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+

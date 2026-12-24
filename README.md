@@ -142,7 +142,7 @@ decoding harness needs the GPT-2 medium weights (see
 
 - **Licence**: MIT (`LICENSE`), an OSI-approved licence.
 - **Repository and version**: https://github.com/leemgs/orion, tag
-  `ne-review-2026-12-24-r5` for the version accompanying the manuscript. No
+  `ne-review-2026-12-24-r6` for the version accompanying the manuscript. No
   archive DOI is claimed at submission.
 - **Description of the code's functionality**: the Online Methods and
   `code/README.md` give the algorithm; the ratio and labelling definitions in
@@ -165,8 +165,14 @@ weight-only int8), the released OPT-1.3B checkpoint in prefill and decode and
 a board DVFS/thermal sweep, and a Round-5 session (516 raw per-window records)
 with the host x86 CPU as a second architecture, the released OPT-2.7B and
 OPT-6.7B-class checkpoints resident and host-pinned, the two Round-4 protocol
-gaps closed, batch and KV-cache sweeps and the idle-power crossover law, while
-the regime map and the interconnect design map are explicitly analytical. Reported values are exported from committed JSON/JSONL
+gaps closed, batch and KV-cache sweeps and the idle-power crossover law, and a
+Round-6 session pair (a first session whose decode steps ran without a KV cache
+— a renamed keyword silently ignored by the runtime — is archived and labelled;
+a corrected session on an auto-detected cache path holds the unified design-law
+analysis, the batched KV-cache decode grid on OPT-1.3B fp16, Qwen2.5-1.5B as a
+second model family, a second-session repeat and the corrected re-measurement
+of the Round-5 decode blocks), while the hardware-context map and the
+interconnect design map are explicitly analytical. Reported values are exported from committed JSON/JSONL
 records; the simulated path is used only for software testing. The legacy
 accelerator summaries are not raw event traces or independent hardware
 replicates; the T4 energy probe is board-level telemetry (not a chip-only or
@@ -177,11 +183,12 @@ power limit could not be changed in the container.
 
 The target is *Nature Electronics* (Article, traditional subscription route).
 The verified format is within the journal limits (checked against
-nature.com/natelectron on 2026-12-24): 3,498 body words (≤ 3,500, excluding
+nature.com/natelectron on 2026-12-24): 3,417 body words (≤ 3,500, excluding
 abstract, Methods, references and legends), a 150-word unreferenced abstract
-(≤ 150), 6 display items (≤ 6: Fig. 1, Table 1, Fig. 2, Table 2, Fig. 3,
-Table 3) and 50 references (guideline ≤ 50). The built review package is the
-40-page `paper/main.pdf` and the 19-page `paper/supplementary.pdf`. Figure
+(≤ 150), 6 display items (≤ 6: Fig. 1 design law, Table 1 hardware context, Fig. 2
+hardware context, Table 2 accelerators, Fig. 3 disk tier, Table 3 reporting
+contract) and 50 references (guideline ≤ 50). The built review package is the
+46-page `paper/main.pdf` and the 29-page `paper/supplementary.pdf`. Figure
 lettering is 5.7-6.5 pt at the printed size (NE asks for 5-7 pt).
 
 The electronics context added for NE is explicitly analytical, not measured:
@@ -203,7 +210,12 @@ measurements (`code/results/gpu_energy_r4/`; protocol
 host x86 CPU, OPT-2.7B/OPT-6.7B-class checkpoints, decode gap fill, batch,
 KV-cache and idle-power measurements (`code/results/gpu_energy_r5/`; protocol
 `paper/submission/gpu_energy_r5_protocol.md`; the TPU v5e-8 capability kernel
-stayed queued without allocation, recorded).
+stayed queued without allocation, recorded), and the Round-6 sessions
+(`code/results/gpu_energy_r6/`; protocol
+`paper/submission/gpu_energy_r6_protocol.md` with its post-session correction
+and amendment: the first session's decode records are archived and excluded
+because `transformers` 5.20.2 accepts and ignores `cache=`; the corrected
+session records are `records_r6b_t4.jsonl`).
 
 Run the release checks from the repository root:
 

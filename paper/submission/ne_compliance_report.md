@@ -28,10 +28,12 @@ in `cover_letter_NE.md`.
 
 `python paper/check_build.py --references` reports 0 overfull boxes, 0 undefined
 references or citations, 50 references cited and printed, 43/43 DOI/arXiv
-identifiers registered. Built PDFs: `paper/main.pdf` (42 pp.) and
-`paper/supplementary.pdf` (23 pp., including the Round-2 Supplementary Note and
-Supplementary Tables 4–5, the Round-3 note and Supplementary Tables 6–8, and
-the Round-4 note and Supplementary Tables 9–15, and the Round-5 note and Supplementary Tables 16–22). `paper/check_aip.py --compile` verifies a
+identifiers registered. Built PDFs: `paper/main.pdf` (46 pp.) and
+`paper/supplementary.pdf` (29 pp., including the Round-2 Supplementary Note and
+Supplementary Tables 4–5, the Round-3 note and Supplementary Tables 6–8, the
+Round-4 note and Supplementary Tables 9–15, the Round-5 note and
+Supplementary Tables 16–22, and the Round-6 note and Supplementary
+Tables 23–27). `paper/check_aip.py --compile` verifies a
 single-file TeX dry run with the 50 `.bbl` entries inlined.
 
 Figure lettering is inside the 5–7 pt range NE asks for (all figures drawn at
@@ -135,10 +137,10 @@ measured.
   transfer −5%, $R_B$ −74%; corrected 70B H100 thresholds 209 GB/s prefill and
   106,758 GB/s decode), the two Round-4 protocol gaps (OPT-1.3B fp16 prefill
   point; decode $f=0$–0.75 grid with capacity-limited points 16.1× resident),
-  batch (B=1→8 lifts $R_B$ 2.63→16.91) and KV-cache sweeps (S=128→2048 leaves
-  step time within 1.004×), per-board idle power (32.4 W) with the
-  idle-floor crossover law ($s^*=2.34$ vs measured 1.30; energy ratio
-  predicted within −5.3%), and an energy-versus-bandwidth-density boundary
+  batch (B=1→8 lifts $R_B$ 2.63→16.91) and KV-cache sweeps, per-board idle power
+  (32.4 W) with the idle-floor crossover law (re-evaluated in Round 6 with the
+  Round-6 idle power: $s^*=2.63$ vs measured 1.30; energy ratio predicted
+  within −7.6%), and an energy-versus-bandwidth-density boundary
   (measured host pinned 71.1/410 pJ/bit vs literature HBM2 3.9 pJ/bit; one
   14 GB fp16 pass: 0.44 J HBM2, 8.0–46 J host pinned). A TPU v5e-8 capability
   kernel remained queued without allocation and returned no data (recorded).
@@ -147,11 +149,40 @@ measured.
   fabricated; the boundary table labels measured, literature and datasheet rows
   separately.
 
+- **Round-6 additions (and correction)**: a sixth preregistered protocol and
+  session pair. The first session's decode steps ran without an effective KV
+  cache — `transformers` 5.20.2 accepts and ignores `cache=` (the argument is
+  `past_key_values`) — which was found in re-analysis (the nominal bytes at the
+  largest point implied 574 GB/s, above the 320 GB/s device specification) and
+  is recorded in the protocol amendment; its decode records (and the affected
+  Round-4/Round-5 decode records) are archived, labelled and excluded from the
+  decode evidence, while their prefill records remain valid. The corrected
+  session (`r6b_t4`, 652 per-window records; cache call accepted only if the
+  cache length grew; position ids clamped past OPT `max_position_embeddings`)
+  provides: a unified cross-architecture design law (achieved throughput
+  12.7/2.9 TFLOPS fp16/fp32, streaming fraction 0.40, dynamic energy 1.50/10.1
+  pJ per FLOP and 80.1 pJ/bit; energy LOMO median 5.8%, prefill T_comp 7.6%,
+  synchronous step 8.4%, all-phase T_comp 27.3%; offload boundary
+  `f* = T_comp·B_slow/W_dec` agreeing 59/59; per-session idle power in the
+  energy law), a batched KV-cache decode grid on OPT-1.3B fp16 ($B\cdot S$ to
+  16,384 tokens; resident 14.2→64.4 ms, sync 111.0→157.9 ms, $R_B$ 0.16→0.94,
+  energy per token 1.41→0.27 J, logits exact; `(16,2048)` OOM recorded), a
+  second model family Qwen2.5-1.5B (GQA; 12.5 TFLOPS prefill, κ 0.193, KV
+  28,672 B/token, transfer predicted within 0.45%), a second-session repeat
+  (idle 28.5 W vs 32.4 W; prefill step spread median 3.7%), and the corrected
+  re-measurement of the Round-5 decode blocks (OPT-1.3B fp32 decode grid;
+  OPT-350M KV sweep 14.9→19.6 ms ×1.32, withdrawing the Round-5 flat KV
+  statement). The TPU v5e-8 slot is still held by the queued Round-5 TPU
+  kernel (push refused: "Maximum batch TPU session count of 1 reached"); no
+  TPU data exist. New measured Fig. 1 (design law, four panels); main text
+  3,417 words; abstract 150 words; 107 tests passed (2 skipped). No device,
+  circuit, silicon or interposer was fabricated.
+
 ## Availability statements
 
-- **Data availability** names the repository tag `ne-review-2026-12-24-r5`, the
+- **Data availability** names the repository tag `ne-review-2026-12-24-r6`, the
   seven result directories (`cpu_probe`, `colab_probe`, `disk_tier`,
-  `gpu_energy`, `gpu_energy_r3`, `gpu_energy_r4`, `gpu_energy_r5`, `hardware_context`), what each contains
+  `gpu_energy`, `gpu_energy_r3`, `gpu_energy_r4`, `gpu_energy_r5`, `gpu_energy_r6`, `hardware_context`), what each contains
   (including raw per-window T4 NVML records and the Round-3/Round-4 capability/clock/
   throttle/PCIe fields), the missing raw traces of the legacy accelerator
   sweeps, and the threshold-sensitivity / R_B-bootstrap summaries. Archive

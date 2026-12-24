@@ -470,6 +470,132 @@ move one 14~GB fp16 7~B weight pass. Measured, literature and datasheet rows
 are labelled separately; no device, circuit, silicon or interposer was
 fabricated.
 
+\subsection*{Round-6 measurements: a cross-architecture design law, batched KV-cache decode, a second model family and a second session}
+
+A sixth preregistered protocol (\path{paper/submission/gpu_energy_r6_protocol.md}; the
+sentence-by-sentence classification of the Round-5 review is in
+\path{paper/submission/gpu_energy_r6_audit.md}) fixed every grid, criterion
+and failure rule before measurement on the same Kaggle Tesla T4 $\times$2
+runtime. One fresh session (\texttt{geunsiklim/orion-r6-t4}, private;
+raw per-window records archived in \path{code/results/gpu_energy_r6/records_r6_t4.jsonl})
+ran the blocks below; every GPU window used NVML cumulative board energy with
+sampled power, clock, temperature and throttle fields, warm-up steps discarded
+and ten windows per point.
+
+\emph{Cache-path correction (Round-6 audit).} Re-analysis of the first session
+found that its decode steps did not use the KV cache: the runtime ships
+transformers 5.20, in which the cache argument of the causal-LM forward is
+\texttt{past\_key\_values}; a \texttt{cache=} keyword is accepted through
+\texttt{**kwargs} and ignored. The same helper had been used for the Round-5
+decode blocks (Y2 decode, Y3b, Y4b) and the Round-4 decode rows, so those
+decode steps were single-token forwards without cache as well. The defect was
+invisible to logit self-checks because the reference logits came from the same
+path; it showed up as a resident decode step time that was flat at
+15.0--15.9~ms across the whole Z2 grid and as an implied per-step traffic
+(574~GB~s$^{-1}$ at $B=16,S=2048$) above the device's measured streaming
+bandwidth (277~GB~s$^{-1}$). The protocol amendment records the defect and
+re-registers the same grids. The corrected probe
+(\path{code/experiments/gpu_energy_r6_probe.py}, SHA-256 recorded in the run
+log) tries \texttt{past\_key\_values} first and accepts a cached call only if
+the cache length grew by the number of input tokens, failing loudly otherwise;
+the Z2 point record stores the cache length after restore and the restore
+self-check difference (0 at every point). A second session (\texttt{geunsiklim/orion-r6b-t4}, tagged
+\texttt{r6b\_t4}, \path{code/results/gpu_energy_r6/records_r6b_t4.jsonl}) then ran
+the blocks below plus Z3C, which re-measures the Round-5 decode blocks
+(OPT-1.3B fp32 decode grid, OPT-350M fp32 batch and KV-cache sweeps) on the
+corrected path. The first session's decode records and the Round-5/Round-4
+decode records are kept in the archive, labelled, and excluded from the
+design-law evidence; their prefill records do not use a cache and remain valid.
+All decode numbers quoted in the main text are from the corrected session. The TPU v5e-8 capability kernel pushed for Round~5
+(\texttt{geunsiklim/orion-r5-tpu-cap}) was still \texttt{QUEUED} without
+allocation when the Round-6 kernel was pushed, and the account's single
+batch-TPU session slot was occupied by it (the push of
+\texttt{geunsiklim/orion-r6-tpu-cap} was refused with ``Maximum batch TPU
+session count of 1 reached''); no TPU measurement exists and none is reported.
+The same session's capability check recorded again that the board power limit
+cannot be changed (\texttt{nvidia-smi -pl} exit~4,
+\texttt{NVMLError\_NoPermission}) and that the host has no readable RAPL
+energy file.
+
+\emph{Unified design law (Z1).} The analysis script
+\path{code/experiments/analyze_gpu_energy_r6.py} builds one operating-point
+table from the committed Round-4, Round-5 and Round-6 raw records (OPT-350M,
+OPT-1.3B, OPT-2.7B, OPT-6.7B, Qwen2.5-1.5B; fp32 and fp16; resident,
+\texttt{sync\_pinned}, \texttt{overlap\_pinned}; prefill, decode and the
+batched decode grid). Machine constants are never fitted to the point being
+predicted: the pinned host-to-device bandwidth $B_{\mathrm{slow}}=12.34$~GB~s$^{-1}$
+(Round-4 X1, 512~MiB), the device streaming bandwidth $B_{\mathrm{fast}}$
+(Round-2, 512~MiB), the datasheet peak (65~TFLOPS fp16, 8.1~TFLOPS fp32) and
+the measured per-session idle power. Three global constants are fitted:
+achieved arithmetic throughput $A_{\mathrm{dtype}}=2N_{\mathrm{dec}}n_{\mathrm{tok}}/T_{\mathrm{comp}}$
+(total FLOPs over total time), the streaming fraction $\psi$ of $B_{\mathrm{fast}}$
+(total bytes over $B_{\mathrm{fast}}$ and total compute time of decode points)
+and the dynamic energy coefficients $e_{\mathrm{flop}}$ (per precision) and
+$e_{\mathrm{mem}}$ of $E_{\mathrm{step}}=P_{\mathrm{idle}}T_{\mathrm{step}}+e_{\mathrm{flop}}2N_{\mathrm{dec}}n_{\mathrm{tok}}+e_{\mathrm{mem}}(W_{\mathrm{dec}}+\mathrm{KV}+D)$,
+fitted by least squares on the idle-subtracted measured energy. The law is
+evaluated in sample, leave-one-model-out (LOMO: all points of one checkpoint
+held out) and leave-one-regime-out (LORO: one of resident prefill, offloaded
+prefill, resident decode, offloaded decode, batched decode held out), with
+median / maximum absolute relative error. The offloaded fraction is the measured
+$f=D/W_{\mathrm{dec}}$, and the offload boundary
+$f^*=T_{\mathrm{comp}}B_{\mathrm{slow}}/W_{\mathrm{dec}}$ is checked on every
+measured offloaded point: agreement means measured $R_B\geq1$ if and only if
+$f\leq f^*$.
+
+\emph{Batched KV-cache decode grid (Z2).} \texttt{facebook/opt-1.3b} in fp16
+(24 layers, $d=2048$, multi-head attention, $2\cdot24\cdot2048\cdot2=196{,}608$~B
+KV cache per token; learned positions cap $S\leq2048$) ran on one T4 at the nine measured pairs
+$(1,128)$, $(1,512)$, $(1,2048)$, $(4,512)$, $(4,1024)$, $(4,2048)$,
+$(8,1024)$, $(8,2048)$ and $(16,1024)$ under \texttt{resident} and
+\texttt{sync\_pinned} at $f=0.5$ (12 of 24 layers host-pinned fp16); the tenth
+pair $(16,2048)$ could not be allocated on the 14.56~GiB board (CUDA out of
+memory) and is recorded. One prefill of $S$ tokens at batch $B$ built the KV cache;
+each window then ran $D=\mathrm{clamp}(\lceil2.0\,\mathrm{s}/t_{\mathrm{token}}\rceil,16,128)$
+consecutive single-token steps over a greedy reference sequence, and the
+cache was cropped back to length $S$ between windows (a restore self-check
+compared two repeated steps with the reference logits before any window; if
+it failed the window rebuilt the cache and the method is recorded). Isolated
+$T_{\mathrm{comp}}$ is one full-model resident decode step at the same
+$(B,S)$; $T_{\mathrm{transfer}}$ is the isolated copy of the 12 host-pinned
+layers; $R_B=T_{\mathrm{comp}}/T_{\mathrm{transfer}}$. Logits at step $D$
+were checked against the resident reference. A CUDA out-of-memory failure was
+recorded per point rather than replaced. The predicted weight-to-KV transition
+is $(B\cdot S)^*=W_{\mathrm{dec}}/k_{\mathrm{KV}}$, where $k_{\mathrm{KV}}$ is
+the KV bytes per token and $W_{\mathrm{dec}}$ the decoder weight bytes.
+
+\emph{Second model family (Z3a).} \texttt{Qwen/Qwen2.5-1.5B} in fp16 (grouped-query
+attention with two key--value heads, SwiGLU, RMSNorm, rotary positions) ran
+through the Round-5 scale probe path: resident prefill ($T=512$) and decode,
+\texttt{sync\_pinned} $f=0.5$ prefill and decode, and \texttt{overlap\_pinned}
+$f=0.5$ prefill, with logits checked against the fp16 resident reference. The
+prefill compute efficiency $\kappa=2N_{\mathrm{dec}}T/(T_{\mathrm{comp}}F_{\mathrm{peak}})$
+and the transfer error against $D/B_{\mathrm{slow}}$ were compared with the OPT
+checkpoints.
+
+\emph{Second-session reproducibility (Z3b).} In the same fresh session, after
+a 20~s settle, each board was sampled idle for three 10~s blocks, and the
+Round-5 checkpoints \texttt{facebook/opt-2.7b} and \texttt{facebook/opt-6.7b}
+were re-measured with the identical Round-5 probe path and grids (resident and
+\texttt{sync\_pinned} $f=0.5$, prefill and decode). The per-anchor relative
+difference $(R6-R5)/R5$ is the session-spread statement, and the two-package
+crossover $s^*$ was recomputed on the Round-4 X2 records with the Round-6
+idle power.
+
+\emph{Corrected re-measurement of the Round-5 decode blocks (Z3C).} In the same
+corrected session, the Round-5 probe blocks Y3 (OPT-1.3B fp32 decode grid
+$f\in\{0,0.25,0.5,0.75\}$ synchronous and $f\in\{0.25,0.5\}$ overlapped, with
+the timed resident prefill point) and Y4 (OPT-350M fp32 prefill batch sweep
+$B\in\{1,2,4,8\}$, decode KV-cache sweep $S\in\{128,512,1024,2048\}$ at batch
+1, and the per-board idle blocks) were re-run with the corrected cache call,
+identical grids and ten windows per point.
+
+\emph{Figure~1.} The integrated design-law figure is generated by the analysis
+script from the committed measured records and the labelled literature and
+datasheet constants; no point is modelled. Panel~a plots the LOMO energy law,
+panel~b the offload boundary, panel~c the batched decode grid against the
+predicted weight-to-KV transition, and panel~d the energy--bandwidth boundary
+with the measured two-package crossover.
+
 \subsection*{Use of AI tools and data provenance}
 
 AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
@@ -495,7 +621,7 @@ per-window records, clock and throttle fields are retained in
 (including the OPT-1.3B checkpoint download) were run the same way with the
 released \path{gpu_energy_r4_probe.py}; the script SHA-256, checkpoint
 revisions, raw per-window records, clocks, temperature, throttle reasons and
-the power-limit attempts are retained in \path{code/results/gpu_energy_r4/}. The Round-5 smoke and measurement kernels (including the OPT-2.7B and OPT-6.7B checkpoint downloads and the CPU block) were run the same way with the released \path{gpu_energy_r5_probe.py}; its SHA-256, checkpoint revisions, raw per-window records, idle blocks and the queued TPU capability kernel are retained in \path{code/results/gpu_energy_r5/}. Reported values are outputs of the released code
+the power-limit attempts are retained in \path{code/results/gpu_energy_r4/}. The Round-6 smoke and measurement kernels (including the corrected cache path, the batched KV-cache decode grid on OPT-1.3B fp16, Qwen2.5-1.5B, the OPT-2.7B/OPT-6.7B repeat and the corrected re-measurement of the Round-5 decode blocks) were run the same way with the released \path{gpu_energy_r6_probe.py}; its SHA-256, checkpoint revisions, raw per-window records, cache-length verification fields, position-id clamp flag and the archived first-session records (uncached decode path) are retained in \path{code/results/gpu_energy_r6/}. The Round-5 smoke and measurement kernels (including the OPT-2.7B and OPT-6.7B checkpoint downloads and the CPU block) were run the same way with the released \path{gpu_energy_r5_probe.py}; its SHA-256, checkpoint revisions, raw per-window records, idle blocks and the queued TPU capability kernel are retained in \path{code/results/gpu_energy_r5/}. Reported values are outputs of the released code
 run on real hardware, and the numerical macros and tables in the text are
 regenerated from the committed records by script. Reference existence and
 metadata were checked against the DOI registry, Crossref and arXiv. AI tools

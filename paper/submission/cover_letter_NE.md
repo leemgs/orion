@@ -25,8 +25,16 @@ OPT-1.3B checkpoint in prefill and decode, and a board DVFS/thermal sweep, plus
 a Round-5 session with 516 raw per-window records that adds the host x86 CPU as
 a second architecture, the released OPT-2.7B and OPT-6.7-billion-parameter
 checkpoints resident and host-pinned, the remaining prefill/decode grid points,
-batch and KV-cache sweeps, and an idle-power crossover law; a TPU v5e-8
-allocation stayed queued and is recorded, and no host CPU energy is claimed). The
+batch and KV-cache sweeps, and an idle-power crossover law; and a Round-6
+session pair (an earlier session whose decode steps ran without an effective
+KV cache is archived and labelled after re-analysis found the runtime ignores
+the `cache=` keyword; the corrected session on a verified cache path adds the
+unified cross-architecture design law with leave-one-model-out errors, a
+batched KV-cache decode grid that shows the weight-to-KV- dominated
+step-time transition and the energy-per-token gain of batching, a second model
+family, Qwen2.5-1.5B, a second-session repeat and the corrected re-measurement
+of the Round-5 decode blocks; a TPU v5e-8 allocation stayed queued and is
+recorded, and no host CPU energy is claimed). The
 new energy measurement is board-level telemetry, not a chip-only or
 HBM-interface measurement, and the manuscript states this evidence boundary
 plainly. A Tesla P100 (HBM2) was requested for the second architecture; Kaggle
@@ -137,7 +145,7 @@ models above 6.7 billion parameters, chip-level energy sensors, policy rankings
 across production stacks, per-device boundary values or hardware-population
 generalisation. A persistent archive DOI
 is not yet assigned; the reviewed version is identified by the repository tag
-`ne-review-2026-12-24-r5` and the exact commit, and all data and analysis code
+`ne-review-2026-12-24-r6` and the exact commit, and all data and analysis code
 are available during review at https://github.com/leemgs/orion (MIT licence).
 
 **Why *Nature Electronics*.** The journal spans memory, digital circuits,

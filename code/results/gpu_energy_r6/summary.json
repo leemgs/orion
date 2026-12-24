@@ -1,0 +1,5817 @@
+{
+  "provenance": {
+    "source": "code/results/gpu_energy_r6/records_r6b_t4.jsonl (corrected cache path); records_r6_t4.jsonl archived (uncached decode path)",
+    "session": "r6b_t4",
+    "started_utc": "2026-12-24T07:08:31Z",
+    "finished_utc": "2026-12-24T07:53:36Z",
+    "script_sha256": "57ff50ee4a39e4d539395f9a0bcc5a39c0e9ee2f20bf73754c19ddd81fd474c6",
+    "protocol": "paper/submission/gpu_energy_r6_protocol.md (with post-session correction/amendment)",
+    "device": "Tesla T4",
+    "driver": "580.178.04",
+    "gpu_count": 2,
+    "power_limit_w": 70.0,
+    "n_records": 652,
+    "records_by_experiment": {
+      "idle_power": 12,
+      "scale_prefill": 90,
+      "scale_decode": 90,
+      "kv_batch_decode": 180,
+      "gap_fp16_prefill": 10,
+      "gap_decode": 70,
+      "batch_sweep": 120,
+      "kv_sweep": 80
+    },
+    "bootstrap_seed": 20261224,
+    "bootstrap_resamples": 10000,
+    "first_uncached_session": {
+      "session": "r6_t4",
+      "started_utc": "2026-12-24T06:14:21Z",
+      "finished_utc": "2026-12-24T06:42:51Z",
+      "n_records": 386,
+      "records_by_experiment": {
+        "idle_power": 6,
+        "scale_prefill": 90,
+        "scale_decode": 90,
+        "kv_batch_decode": 200
+      },
+      "script_sha256": "34f4b7a26da6e6e64f70bfeff13c158717a1b86504dba50c6f33da44ca9dddca",
+      "decode_path": "uncached (cache kwarg ignored by transformers 5.20.2)"
+    }
+  },
+  "constants": {
+    "b_slow_bytes_s": 12338628618.340723,
+    "b_slow_gbs": 12.338628618340723,
+    "b_slow_source": "R4 X1 h2d_pinned 512 MiB (measured)",
+    "b_fast_bytes_s": 277200000000.0,
+    "b_fast_gbs": 277.2,
+    "b_fast_source": "R2 p1_stream 512 MiB (measured)",
+    "e_link_inc_pj_per_bit": 71.132546511489,
+    "e_link_gross_pj_per_bit": 410.40450172579807,
+    "f_peak": {
+      "fp16": 65000000000000.0,
+      "fp32": 8100000000000.0
+    },
+    "f_peak_source": "datasheet Tesla T4 (65 TFLOPS fp16, 8.1 TFLOPS fp32)"
+  },
+  "idle_by_session_w": {
+    "r5_t4": 32.38222333600641,
+    "r4_t4": 31.254746082621086,
+    "r6_t4": 28.5378122605364
+  },
+  "z1": {
+    "constants": {
+      "b_fast_bytes_s": 277200000000.0,
+      "b_slow_bytes_s": 12338628618.340723,
+      "f_peak": {
+        "fp16": 65000000000000.0,
+        "fp32": 8100000000000.0
+      }
+    },
+    "additive_sync": {
+      "n": 37,
+      "median_pct": -9.721593115351398,
+      "min_pct": -24.91019825925514,
+      "max_pct": -0.7328520930092273
+    },
+    "overlap_bound": {
+      "n": 22,
+      "median_pct": 5.461839062869233,
+      "min_pct": 0.2791748438213495,
+      "max_pct": 23.86013893635727
+    },
+    "fitted_all": {
+      "a_dtype_flops": {
+        "fp16": 12741769844970.37,
+        "fp32": 2929691727690.008
+      },
+      "psi": 0.40224344804988416
+    },
+    "prefill_tcomp_insample": {
+      "n": 48,
+      "median_abs_pct": 7.927600272331721,
+      "max_abs_pct": 54.5101179603079
+    },
+    "tcomp_lomo": {
+      "n": 90,
+      "median_abs_pct": 27.29545780489002,
+      "p90_abs_pct": 60.01401360968488,
+      "max_abs_pct": 93.90802895545063,
+      "worst_pct": 93.90802895545063
+    },
+    "tcomp_prefill_lomo": {
+      "n": 48,
+      "median_abs_pct": 7.6009869321768,
+      "max_abs_pct": 93.90802895545063
+    },
+    "loro_by_regime": {
+      "batched_decode_offload": {
+        "n": 9,
+        "median_abs_pct": 32.55472647213471
+      },
+      "batched_decode_resident": {
+        "n": 9,
+        "median_abs_pct": 33.02231508374678
+      },
+      "decode_offload_overlap": {
+        "n": 5,
+        "median_abs_pct": 58.097653508335426
+      },
+      "decode_offload_sync": {
+        "n": 11,
+        "median_abs_pct": 55.91029228144677
+      },
+      "decode_resident": {
+        "n": 8,
+        "median_abs_pct": 39.80466827997685
+      },
+      "prefill_offload_overlap": {
+        "n": 17,
+        "median_abs_pct": 7.18890973638089
+      },
+      "prefill_offload_sync": {
+        "n": 17,
+        "median_abs_pct": 6.816214561124458
+      },
+      "prefill_resident": {
+        "n": 14,
+        "median_abs_pct": 11.334483329023051
+      }
+    },
+    "tcomp_loro": {
+      "n": 90,
+      "median_abs_pct": 31.987531258121205,
+      "p90_abs_pct": 64.3143964984087,
+      "max_abs_pct": 79.15029485540924
+    },
+    "tcomp_prefill_loro": {
+      "n": 48,
+      "median_abs_pct": 7.884881121418916,
+      "max_abs_pct": 72.88690338357921
+    },
+    "sync_step_lomo": {
+      "n": 37,
+      "median_abs_pct": 8.398224102362562,
+      "p90_abs_pct": 30.045880131962978,
+      "max_abs_pct": 50.554763845898776,
+      "median_signed_pct": 6.060982713374767
+    },
+    "rb_lomo": {
+      "n": 59,
+      "median_abs_pct": 26.32795063174437,
+      "p90_abs_pct": 66.28586998806787,
+      "max_abs_pct": 102.41451464617487
+    },
+    "energy_fit": {
+      "n": 90,
+      "e_flop_fp16_pj": 1.498375499209333,
+      "e_flop_fp32_pj": 10.108333453387225,
+      "e_mem_pj_per_bit": 80.1018824797141,
+      "insample_median_abs_pct": 6.461430143901088,
+      "insample_max_abs_pct": 120.06098995027929
+    },
+    "energy_lomo": {
+      "n": 90,
+      "median_abs_pct": 5.835841188631477,
+      "p90_abs_pct": 46.43314328152113,
+      "max_abs_pct": 130.98951302655294,
+      "worst": [
+        [
+          130.98951302655294,
+          130.98951302655294,
+          "facebook/opt-1.3b",
+          "decode",
+          "resident",
+          1,
+          512
+        ],
+        [
+          119.99159537089959,
+          119.99159537089959,
+          "facebook/opt-1.3b",
+          "decode",
+          "resident",
+          1,
+          128
+        ],
+        [
+          109.03536288336248,
+          109.03536288336248,
+          "facebook/opt-1.3b",
+          "decode",
+          "resident",
+          1,
+          512
+        ],
+        [
+          80.31172923113718,
+          80.31172923113718,
+          "facebook/opt-1.3b",
+          "decode",
+          "resident",
+          4,
+          512
+        ],
+        [
+          79.72743653604954,
+          79.72743653604954,
+          "facebook/opt-1.3b",
+          "decode",
+          "resident",
+          1,
+          2048
+        ]
+      ]
+    },
+    "energy_loro_by_regime": {
+      "batched_decode_offload": {
+        "n": 9,
+        "median_abs_pct": 8.740675038268739
+      },
+      "batched_decode_resident": {
+        "n": 9,
+        "median_abs_pct": 59.48999047504101
+      },
+      "decode_offload_overlap": {
+        "n": 5,
+        "median_abs_pct": 4.043449595878874
+      },
+      "decode_offload_sync": {
+        "n": 11,
+        "median_abs_pct": 7.615714748100942
+      },
+      "decode_resident": {
+        "n": 8,
+        "median_abs_pct": 46.384114374855805
+      },
+      "prefill_offload_overlap": {
+        "n": 17,
+        "median_abs_pct": 3.809074118450958
+      },
+      "prefill_offload_sync": {
+        "n": 17,
+        "median_abs_pct": 6.188820976466094
+      },
+      "prefill_resident": {
+        "n": 14,
+        "median_abs_pct": 4.8788437354525
+      }
+    },
+    "energy_loro": {
+      "n": 90,
+      "median_abs_pct": 7.690195161008717,
+      "p90_abs_pct": 44.37408667036013,
+      "max_abs_pct": 131.3702712985632
+    },
+    "offload_boundary": {
+      "n": 59,
+      "agree": 59,
+      "agree_pct": 100.0,
+      "rows": [
+        {
+          "src": "r4",
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp16",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.3764966358296534,
+          "rb_min": 0.7173921337779522,
+          "rb_max": 0.7551967484923945,
+          "all_agree": true
+        },
+        {
+          "src": "r4",
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp32",
+          "phase": "prefill",
+          "f_values": [
+            1.0,
+            1.0,
+            0.75,
+            0.75,
+            0.5,
+            0.5,
+            0.25,
+            0.25
+          ],
+          "f_star": 1.051428660256359,
+          "rb_min": 1.0039392495841999,
+          "rb_max": 4.178134676099035,
+          "all_agree": true
+        },
+        {
+          "src": "r4",
+          "model": "facebook/opt-350m",
+          "dtype": "fp16",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.3259047395240391,
+          "rb_min": 0.6234464874706066,
+          "rb_max": 0.6429210526829884,
+          "all_agree": true
+        },
+        {
+          "src": "r4",
+          "model": "facebook/opt-350m",
+          "dtype": "fp32",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          "f_star": 1.1172186556305972,
+          "rb_min": 2.153249740819983,
+          "rb_max": 2.3901503239110693,
+          "all_agree": true
+        },
+        {
+          "src": "r5",
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp32",
+          "phase": "decode",
+          "f_values": [
+            1.0,
+            0.75,
+            0.5,
+            0.25,
+            0.75,
+            0.5
+          ],
+          "f_star": 0.07445867112990534,
+          "rb_min": 0.07300066378777632,
+          "rb_max": 0.2954630517308177,
+          "all_agree": true
+        },
+        {
+          "src": "r5",
+          "model": "facebook/opt-2.7b",
+          "dtype": "fp16",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.38539642213360853,
+          "rb_min": 0.7241687044099586,
+          "rb_max": 0.7363736679456604,
+          "all_agree": true
+        },
+        {
+          "src": "r5",
+          "model": "facebook/opt-350m",
+          "dtype": "fp32",
+          "phase": "decode",
+          "f_values": [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          "f_star": 0.17047252939995464,
+          "rb_min": 0.2973279059474962,
+          "rb_max": 0.4973259129796713,
+          "all_agree": true
+        },
+        {
+          "src": "r5",
+          "model": "facebook/opt-350m",
+          "dtype": "fp32",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          "f_star": 3.143766412706621,
+          "rb_min": 2.1733902674399372,
+          "rb_max": 14.998649324310922,
+          "all_agree": true
+        },
+        {
+          "src": "r5",
+          "model": "facebook/opt-6.7b",
+          "dtype": "fp16",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.39124466560264787,
+          "rb_min": 0.7314878798029588,
+          "rb_max": 0.7598528127208519,
+          "all_agree": true
+        },
+        {
+          "src": "r6",
+          "model": "Qwen/Qwen2.5-1.5B",
+          "dtype": "fp16",
+          "phase": "decode",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.18291340476314605,
+          "rb_min": 0.3630113173404943,
+          "rb_max": 0.3656973791577822,
+          "all_agree": true
+        },
+        {
+          "src": "r6",
+          "model": "Qwen/Qwen2.5-1.5B",
+          "dtype": "fp16",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.581552291834734,
+          "rb_min": 1.1300158076169307,
+          "rb_max": 1.1859473622028978,
+          "all_agree": true
+        },
+        {
+          "src": "r6",
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp16",
+          "phase": "decode",
+          "f_values": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          "f_star": 0.15451063320638422,
+          "rb_min": 0.15858521723573768,
+          "rb_max": 0.9376881556248721,
+          "all_agree": true
+        },
+        {
+          "src": "r6",
+          "model": "facebook/opt-2.7b",
+          "dtype": "fp16",
+          "phase": "decode",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.07522836774867614,
+          "rb_min": 0.14439371037583498,
+          "rb_max": 0.14686023355841493,
+          "all_agree": true
+        },
+        {
+          "src": "r6",
+          "model": "facebook/opt-2.7b",
+          "dtype": "fp16",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.33310392735909056,
+          "rb_min": 0.6387584163805712,
+          "rb_max": 0.6508170278963776,
+          "all_agree": true
+        },
+        {
+          "src": "r6",
+          "model": "facebook/opt-6.7b",
+          "dtype": "fp16",
+          "phase": "decode",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.06598891316468289,
+          "rb_min": 0.12635882704452406,
+          "rb_max": 0.1264955445446153,
+          "all_agree": true
+        },
+        {
+          "src": "r6",
+          "model": "facebook/opt-6.7b",
+          "dtype": "fp16",
+          "phase": "prefill",
+          "f_values": [
+            0.5,
+            0.5
+          ],
+          "f_star": 0.33710662414928577,
+          "rb_min": 0.6448747557804724,
+          "rb_max": 0.6468251039088033,
+          "all_agree": true
+        }
+      ]
+    },
+    "rb_from_f_median_abs_pct": 2.798167645164212,
+    "rb_from_f_max_abs_pct": 5.550959739266484
+  },
+  "z2": {
+    "rows": [
+      {
+        "batch": 1,
+        "prompt_len": 128,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 128,
+        "kv_bytes_per_step": 25165824,
+        "kv_over_weight": 0.010411159461547847,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 14.175249576568604,
+          "sd": 0.3842644404324514,
+          "ci_lo": 13.999966521263122,
+          "ci_hi": 14.432164845466612,
+          "min": 13.879443168640137,
+          "max": 15.201289176940918
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 0.9424179687500001,
+          "sd": 0.02436582477609395,
+          "ci_lo": 0.9268053906250001,
+          "ci_hi": 0.9560762109375001,
+          "min": 0.884984375,
+          "max": 0.98565625
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.9424179687500001,
+          "sd": 0.02436582477609395,
+          "ci_lo": 0.9268053906250001,
+          "ci_hi": 0.9560762109375001,
+          "min": 0.884984375,
+          "max": 0.98565625
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 15.280406475067139,
+          "sd": 0.4186205427915896,
+          "ci_lo": 15.037664133310319,
+          "ci_hi": 15.531052460670471,
+          "min": 14.715760231018066,
+          "max": 15.877248287200926
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 172.40593894309666,
+          "sd": 4.437960923522085,
+          "ci_lo": 169.4392074111835,
+          "ci_hi": 174.46703916507286,
+          "min": 160.6681414695314,
+          "max": 175.96980299025174
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1173.0
+      },
+      {
+        "batch": 1,
+        "prompt_len": 512,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 128,
+        "kv_bytes_per_step": 100663296,
+        "kv_over_weight": 0.041644637846191386,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 15.291259002685546,
+          "sd": 0.041437036440235005,
+          "ci_lo": 15.269304416179658,
+          "ci_hi": 15.317207796573639,
+          "min": 15.247909545898438,
+          "max": 15.377968788146973
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 1.03167578125,
+          "sd": 0.023601494615716666,
+          "ci_lo": 1.016946484375,
+          "ci_hi": 1.0442883203125,
+          "min": 0.9956484375,
+          "max": 1.052515625
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 1.03167578125,
+          "sd": 0.023601494615716666,
+          "ci_lo": 1.016946484375,
+          "ci_hi": 1.0442883203125,
+          "min": 0.9956484375,
+          "max": 1.052515625
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 15.533593606948852,
+          "sd": 0.6222605684532503,
+          "ci_lo": 15.260335345268249,
+          "ci_hi": 15.940896232128143,
+          "min": 15.096239566802977,
+          "max": 17.22264003753662
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 164.6611928904415,
+          "sd": 0.44501837528557325,
+          "ci_lo": 164.38230492342876,
+          "ci_hi": 164.8970468225247,
+          "min": 163.7316596676094,
+          "max": 165.12823245841486
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1482.0
+      },
+      {
+        "batch": 4,
+        "prompt_len": 512,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 94,
+        "kv_bytes_per_step": 402653184,
+        "kv_over_weight": 0.16657855138476554,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 21.118206527385304,
+          "sd": 0.03283655227724065,
+          "ci_lo": 21.098788293067443,
+          "ci_hi": 21.136884944185297,
+          "min": 21.065119317237368,
+          "max": 21.156266882064493
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 1.4080489361702127,
+          "sd": 0.03417710046901275,
+          "ci_lo": 1.3866988031914895,
+          "ci_hi": 1.427287765957447,
+          "min": 1.3573191489361702,
+          "max": 1.4353936170212764
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.35201223404255316,
+          "sd": 0.008544275117253187,
+          "ci_lo": 0.3466747007978724,
+          "ci_hi": 0.35682194148936175,
+          "min": 0.33932978723404256,
+          "max": 0.3588484042553191
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 21.999991989135744,
+          "sd": 0.6668305195131636,
+          "ci_lo": 21.73534082889557,
+          "ci_hi": 22.439178779125214,
+          "min": 21.61972713470459,
+          "max": 23.864239692687985
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 133.52726596848095,
+          "sd": 0.2077550342911672,
+          "ci_lo": 133.40907794385933,
+          "ci_hi": 133.65018620937562,
+          "min": 133.2867587518744,
+          "max": 133.86348292328663
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1200.0
+      },
+      {
+        "batch": 4,
+        "prompt_len": 1024,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 70,
+        "kv_bytes_per_step": 805306368,
+        "kv_over_weight": 0.3331571027695311,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 27.453803013392857,
+          "sd": 0.019936783559843452,
+          "ci_lo": 27.44162418910435,
+          "ci_hi": 27.464989384242465,
+          "min": 27.411926269531246,
+          "max": 27.48205392020089
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 1.8299542857142856,
+          "sd": 0.032229805363071934,
+          "ci_lo": 1.8166999285714283,
+          "ci_hi": 1.8514603571428572,
+          "min": 1.8111714285714284,
+          "max": 1.919257142857143
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.4574885714285714,
+          "sd": 0.008057451340767983,
+          "ci_lo": 0.45417498214285706,
+          "ci_hi": 0.4628650892857143,
+          "min": 0.4527928571428571,
+          "max": 0.47981428571428575
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 30.634271907806397,
+          "sd": 0.891144294664844,
+          "ci_lo": 30.241523044109343,
+          "ci_hi": 31.21917414665222,
+          "min": 30.02507209777832,
+          "max": 33.05379295349122
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 117.37918249747462,
+          "sd": 0.08527840291531917,
+          "ci_lo": 117.33134552830592,
+          "ci_hi": 117.4312697953757,
+          "min": 117.25846377265401,
+          "max": 117.55844490147557
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1530.0
+      },
+      {
+        "batch": 8,
+        "prompt_len": 1024,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 48,
+        "kv_bytes_per_step": 1610612736,
+        "kv_over_weight": 0.6663142055390622,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 39.61678771972656,
+          "sd": 0.09260292213965417,
+          "ci_lo": 39.562020193735755,
+          "ci_hi": 39.67098086039226,
+          "min": 39.46130116780599,
+          "max": 39.71776580810547
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 2.649579166666667,
+          "sd": 0.010376514280388677,
+          "ci_lo": 2.64377703125,
+          "ci_hi": 2.655783333333333,
+          "min": 2.636625,
+          "max": 2.6654375
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.33119739583333335,
+          "sd": 0.0012970642850485847,
+          "ci_lo": 0.33047212890625,
+          "ci_hi": 0.3319729166666666,
+          "min": 0.329578125,
+          "max": 0.3331796875
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 49.9276704788208,
+          "sd": 1.0380724476526557,
+          "ci_lo": 49.50167805194855,
+          "ci_hi": 50.60980277061463,
+          "min": 49.26438331604004,
+          "max": 52.799007415771484
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 101.66976789115719,
+          "sd": 0.23781446640206072,
+          "ci_lo": 101.53070455135257,
+          "ci_hi": 101.81058839420089,
+          "min": 101.4107845708184,
+          "max": 102.06986776416888
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1207.5
+      },
+      {
+        "batch": 16,
+        "prompt_len": 1024,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 29,
+        "kv_bytes_per_step": 3221225472,
+        "kv_over_weight": 1.3326284110781244,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 64.02883679620152,
+          "sd": 0.05998153004452485,
+          "ci_lo": 63.99438597580482,
+          "ci_hi": 64.06476208917027,
+          "min": 63.95067517510776,
+          "max": 64.11962469692888
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 4.251944827586207,
+          "sd": 0.12199265337662861,
+          "ci_lo": 4.181951034482758,
+          "ci_hi": 4.32253448275862,
+          "min": 4.130310344827586,
+          "max": 4.377965517241379
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.2657465517241379,
+          "sd": 0.007624540836039288,
+          "ci_lo": 0.26137193965517236,
+          "ci_hi": 0.27015840517241374,
+          "min": 0.2581443965517241,
+          "max": 0.2736228448275862
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 92.63130035400391,
+          "sd": 0.8056189817506143,
+          "ci_lo": 92.1852046775818,
+          "ci_hi": 93.1324443435669,
+          "min": 91.5647201538086,
+          "max": 94.47937393188477
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 88.06074360939637,
+          "sd": 0.08248315768758542,
+          "ci_lo": 88.01132837884212,
+          "ci_hi": 88.10814025289223,
+          "min": 87.93598768942985,
+          "max": 88.1683033456808
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1351.5
+      },
+      {
+        "batch": 1,
+        "prompt_len": 2048,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 91,
+        "kv_bytes_per_step": 402653184,
+        "kv_over_weight": 0.16657855138476554,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 21.31509271978022,
+          "sd": 0.047071994769474025,
+          "ci_lo": 21.28505791968042,
+          "ci_hi": 21.341267760559756,
+          "min": 21.234247563959478,
+          "max": 21.37920404790522
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 1.4101285714285714,
+          "sd": 0.02819199734783164,
+          "ci_lo": 1.3959285164835165,
+          "ci_hi": 1.4292573626373628,
+          "min": 1.3893296703296703,
+          "max": 1.466736263736264
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 1.4101285714285714,
+          "sd": 0.02819199734783164,
+          "ci_lo": 1.3959285164835165,
+          "ci_hi": 1.4292573626373628,
+          "min": 1.3893296703296703,
+          "max": 1.466736263736264
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 21.73112964630127,
+          "sd": 1.1760797267580596,
+          "ci_lo": 21.244128460884095,
+          "ci_hi": 22.511012244224545,
+          "min": 21.09455966949463,
+          "max": 24.962047576904297
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 132.29417645510995,
+          "sd": 0.2926357013932447,
+          "ci_lo": 132.1314869738566,
+          "ci_hi": 132.4810922706512,
+          "min": 131.89687668827386,
+          "max": 132.79727626356222
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1506.0
+      },
+      {
+        "batch": 4,
+        "prompt_len": 2048,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 46,
+        "kv_bytes_per_step": 1610612736,
+        "kv_over_weight": 0.6663142055390622,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 40.64621210512908,
+          "sd": 0.05814089502895562,
+          "ci_lo": 40.6100772492782,
+          "ci_hi": 40.67776038128396,
+          "min": 40.52801513671876,
+          "max": 40.71522057574729
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 2.707130434782609,
+          "sd": 0.07639774346726015,
+          "ci_lo": 2.662104293478261,
+          "ci_hi": 2.751281413043478,
+          "min": 2.6146521739130435,
+          "max": 2.784760869565217
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.6767826086956522,
+          "sd": 0.019099435866815038,
+          "ci_lo": 0.6655260733695653,
+          "ci_hi": 0.6878203532608695,
+          "min": 0.6536630434782609,
+          "max": 0.6961902173913043
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 51.002916526794436,
+          "sd": 0.9200835945456955,
+          "ci_lo": 50.59144849777222,
+          "ci_hi": 51.60312769889832,
+          "min": 50.3319034576416,
+          "max": 53.489776611328125
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 99.09452837446841,
+          "sd": 0.1419305547204204,
+          "ci_lo": 99.01753984903358,
+          "ci_hi": 99.18274731725897,
+          "min": 98.92639005864145,
+          "max": 99.38334701101034
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1359.0
+      },
+      {
+        "batch": 8,
+        "prompt_len": 2048,
+        "policy": "resident",
+        "n": 10,
+        "decode_steps": 29,
+        "kv_bytes_per_step": 3221225472,
+        "kv_over_weight": 1.3326284110781244,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 64.37510186557111,
+          "sd": 0.09935253506238617,
+          "ci_lo": 64.3169809591359,
+          "ci_hi": 64.43251820531384,
+          "min": 64.20578950026939,
+          "max": 64.54006010910561
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 4.30181724137931,
+          "sd": 0.10765656905586354,
+          "ci_lo": 4.234786034482758,
+          "ci_hi": 4.3657759482758625,
+          "min": 4.1434827586206895,
+          "max": 4.379206896551724
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.5377271551724138,
+          "sd": 0.013457071131982943,
+          "ci_lo": 0.5293482543103447,
+          "ci_hi": 0.5457219935344828,
+          "min": 0.5179353448275862,
+          "max": 0.5474008620689655
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 91.69977149963378,
+          "sd": 0.7834413555516324,
+          "ci_lo": 91.25534032821655,
+          "ci_hi": 92.18188948631287,
+          "min": 90.92153549194336,
+          "max": 92.83276748657227
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 87.58719524809395,
+          "sd": 0.13518900971224906,
+          "ci_lo": 87.50916196615047,
+          "ci_hi": 87.66631823862063,
+          "min": 87.36314342546616,
+          "max": 87.81797672585806
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1246.5
+      },
+      {
+        "batch": 1,
+        "prompt_len": 128,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 18,
+        "kv_bytes_per_step": 25165824,
+        "kv_over_weight": 0.010411159461547847,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 111.00076226128472,
+          "sd": 0.008669885623975407,
+          "ci_lo": 110.99538560655381,
+          "ci_hi": 111.00540239122179,
+          "min": 110.98186577690971,
+          "max": 111.01365152994792
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.010416666666667,
+          "sd": 0.1261431357880687,
+          "ci_lo": 5.934471666666667,
+          "ci_hi": 6.082135,
+          "min": 5.809388888888889,
+          "max": 6.226611111111111
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 6.010416666666667,
+          "sd": 0.1261431357880687,
+          "ci_lo": 5.934471666666667,
+          "ci_hi": 6.082135,
+          "min": 5.809388888888889,
+          "max": 6.226611111111111
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 15.798590230941773,
+          "sd": 0.42785985091041356,
+          "ci_lo": 15.575698469877244,
+          "ci_hi": 16.0682541847229,
+          "min": 15.171328067779541,
+          "max": 16.807711601257324
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.59279251098633,
+          "sd": 0.024046732932450687,
+          "ci_lo": 98.57861319541931,
+          "ci_hi": 98.60670928955078,
+          "min": 98.55129623413086,
+          "max": 98.63027191162111
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.16024059391754708,
+          "sd": 0.004329320622444244,
+          "ci_lo": 0.15798366234829014,
+          "ci_hi": 0.1629648066129871,
+          "min": 0.15386133145768047,
+          "max": 0.17042820793611763
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 22.003118209780865,
+          "sd": 0.0017186989187425322,
+          "ci_lo": 22.002198455014863,
+          "ci_hi": 22.00418405604267,
+          "min": 22.00056341125874,
+          "max": 22.006864480991133
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1575.0
+      },
+      {
+        "batch": 1,
+        "prompt_len": 512,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 18,
+        "kv_bytes_per_step": 100663296,
+        "kv_over_weight": 0.041644637846191386,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 112.15927802191841,
+          "sd": 0.018925620517405508,
+          "ci_lo": 112.15032402886285,
+          "ci_hi": 112.17167870415582,
+          "min": 112.14531792534723,
+          "max": 112.20804850260417
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.00885,
+          "sd": 0.019399207519910443,
+          "ci_lo": 5.996988750000001,
+          "ci_hi": 6.019628055555557,
+          "min": 5.968166666666667,
+          "max": 6.033111111111111
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 6.00885,
+          "sd": 0.019399207519910443,
+          "ci_lo": 5.996988750000001,
+          "ci_hi": 6.019628055555557,
+          "min": 5.968166666666667,
+          "max": 6.033111111111111
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 15.635683250427245,
+          "sd": 0.3773469569255282,
+          "ci_lo": 15.44243658065796,
+          "ci_hi": 15.885323755741119,
+          "min": 15.238751888275146,
+          "max": 16.549599647521973
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.59483451843262,
+          "sd": 0.009321247101030997,
+          "ci_lo": 98.58967168807983,
+          "ci_hi": 98.60053601264953,
+          "min": 98.58123016357422,
+          "max": 98.61500549316408
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.15858521680342563,
+          "sd": 0.0038272358068419626,
+          "ci_lo": 0.1566227399346347,
+          "ci_hi": 0.1611210751396963,
+          "min": 0.15455203982131338,
+          "max": 0.16785812133613784
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 22.448971328169538,
+          "sd": 0.0037868855569307444,
+          "ci_lo": 22.4464901217305,
+          "ci_hi": 22.450763135976164,
+          "min": 22.439213457504916,
+          "max": 22.451765250476942
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1584.0
+      },
+      {
+        "batch": 4,
+        "prompt_len": 512,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 17,
+        "kv_bytes_per_step": 402653184,
+        "kv_over_weight": 0.16657855138476554,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 117.8799093807445,
+          "sd": 0.012017175638603373,
+          "ci_lo": 117.87367982752183,
+          "ci_hi": 117.88744932286878,
+          "min": 117.8653133616728,
+          "max": 117.9072624655331
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.486676470588235,
+          "sd": 0.02596528972811864,
+          "ci_lo": 6.471446764705882,
+          "ci_hi": 6.50254205882353,
+          "min": 6.440941176470588,
+          "max": 6.539470588235295
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 1.6216691176470588,
+          "sd": 0.00649132243202966,
+          "ci_lo": 1.6178616911764705,
+          "ci_hi": 1.6256355147058825,
+          "min": 1.610235294117647,
+          "max": 1.6348676470588237
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 21.82945442199707,
+          "sd": 0.1968733859547355,
+          "ci_lo": 21.728442862033845,
+          "ci_hi": 21.95409214735031,
+          "min": 21.655104637145996,
+          "max": 22.291152000427246
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.60246353149414,
+          "sd": 0.016556595813269938,
+          "ci_lo": 98.59201050758362,
+          "ci_hi": 98.61166927337646,
+          "min": 98.56553649902344,
+          "max": 98.6231002807617
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.22138846728700676,
+          "sd": 0.001988496254494364,
+          "ci_lo": 0.22036884816731644,
+          "ci_hi": 0.22264840534237734,
+          "min": 0.21959505617921896,
+          "max": 0.22605146088985062
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 23.92138135485117,
+          "sd": 0.0024383698397669024,
+          "ci_lo": 23.91985149607668,
+          "ci_hi": 23.92264542188311,
+          "min": 23.915831654766002,
+          "max": 23.924343469458364
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1573.5
+      },
+      {
+        "batch": 4,
+        "prompt_len": 1024,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 17,
+        "kv_bytes_per_step": 805306368,
+        "kv_over_weight": 0.3331571027695311,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 123.85468462775735,
+          "sd": 0.009364123343331962,
+          "ci_lo": 123.84891705681298,
+          "ci_hi": 123.85978727452894,
+          "min": 123.83605238970587,
+          "max": 123.86566521139706
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.938076470588236,
+          "sd": 0.03101492304922469,
+          "ci_lo": 6.9190176470588245,
+          "ci_hi": 6.955700147058824,
+          "min": 6.889882352941177,
+          "max": 6.976058823529412
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 1.734519117647059,
+          "sd": 0.0077537307623061725,
+          "ci_lo": 1.7297544117647061,
+          "ci_hi": 1.738925036764706,
+          "min": 1.7224705882352942,
+          "max": 1.744014705882353
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 30.26938076019287,
+          "sd": 0.41829888526187003,
+          "ci_lo": 30.08170904636383,
+          "ci_hi": 30.54338266134262,
+          "min": 29.970800399780273,
+          "max": 31.38444900512695
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.59849014282227,
+          "sd": 0.012189037412480548,
+          "ci_lo": 98.59126822471619,
+          "ci_hi": 98.6053431224823,
+          "min": 98.57718658447266,
+          "max": 98.61492919921874
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.3069964044858777,
+          "sd": 0.004243582751147516,
+          "ci_lo": 0.3051036200002012,
+          "ci_hi": 0.30978017870118446,
+          "min": 0.3040106975150507,
+          "max": 0.318334684419465
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 26.018421913265925,
+          "sd": 0.0019672580349705767,
+          "ci_lo": 26.017349980463592,
+          "ci_hi": 26.019633590932152,
+          "min": 26.016115268910635,
+          "max": 26.022336482908408
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1558.5
+      },
+      {
+        "batch": 8,
+        "prompt_len": 1024,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 16,
+        "kv_bytes_per_step": 1610612736,
+        "kv_over_weight": 0.6663142055390622,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 134.7155014038086,
+          "sd": 0.011956252961936082,
+          "ci_lo": 134.70860126495361,
+          "ci_hi": 134.7228413772583,
+          "min": 134.70065307617188,
+          "max": 134.7328643798828
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 7.81195625,
+          "sd": 0.14341275370533527,
+          "ci_lo": 7.7338168750000005,
+          "ci_hi": 7.901437499999998,
+          "min": 7.6705625,
+          "max": 8.0314375
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.97649453125,
+          "sd": 0.01792659421316691,
+          "ci_lo": 0.9667271093750001,
+          "ci_hi": 0.9876796874999998,
+          "min": 0.9588203125,
+          "max": 1.0039296875
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 49.63677768707275,
+          "sd": 0.9296954746111971,
+          "ci_lo": 49.26835536956787,
+          "ci_hi": 50.24719257831573,
+          "min": 48.987247467041016,
+          "max": 52.23889541625977
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.60611457824707,
+          "sd": 0.01712391131917613,
+          "ci_lo": 98.59694173812866,
+          "ci_hi": 98.61708457946777,
+          "min": 98.58910369873047,
+          "max": 98.64096069335938
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.5033843264997252,
+          "sd": 0.009424200354424879,
+          "ci_lo": 0.4996236353453234,
+          "ci_hi": 0.509582025969159,
+          "min": 0.4966731591702488,
+          "max": 0.5297360142277858
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 29.89863659772775,
+          "sd": 0.002653484244804052,
+          "ci_lo": 29.89700767840698,
+          "ci_hi": 29.900167992257327,
+          "min": 29.89478335919205,
+          "max": 29.901932173426907
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1572.0
+      },
+      {
+        "batch": 16,
+        "prompt_len": 1024,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 16,
+        "kv_bytes_per_step": 3221225472,
+        "kv_over_weight": 1.3326284110781244,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 156.73775634765624,
+          "sd": 0.014353166050954564,
+          "ci_lo": 156.72919528961182,
+          "ci_hi": 156.74586639404296,
+          "min": 156.71145629882812,
+          "max": 156.7581787109375
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 9.5486125,
+          "sd": 0.1676875059531199,
+          "ci_lo": 9.443291875,
+          "ci_hi": 9.642438749999998,
+          "min": 9.2959375,
+          "max": 9.708625
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.59678828125,
+          "sd": 0.010480469122069994,
+          "ci_lo": 0.5902057421875,
+          "ci_hi": 0.6026524218749999,
+          "min": 0.58099609375,
+          "max": 0.6067890625
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 92.46646728515626,
+          "sd": 1.296348969506497,
+          "ci_lo": 91.8729901599884,
+          "ci_hi": 93.3166063308716,
+          "min": 91.36465454101562,
+          "max": 95.9125747680664
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.61110725402833,
+          "sd": 0.02186917249500419,
+          "ci_lo": 98.59941606521606,
+          "ci_hi": 98.62463647842407,
+          "min": 98.58708953857422,
+          "max": 98.65753555297852
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.9376892404830671,
+          "sd": 0.013231502747732096,
+          "ci_lo": 0.9315972275057637,
+          "ci_hi": 0.9463663660286765,
+          "min": 0.9262605846850995,
+          "max": 0.9727897581178996
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 35.97360777610113,
+          "sd": 0.0032944099483806642,
+          "ci_lo": 35.971746293451254,
+          "ci_hi": 35.97557278663759,
+          "min": 35.96892088416813,
+          "max": 35.97964476348347
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1458.0
+      },
+      {
+        "batch": 1,
+        "prompt_len": 2048,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 17,
+        "kv_bytes_per_step": 402653184,
+        "kv_over_weight": 0.16657855138476554,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 117.36816621668198,
+          "sd": 0.006603630560192248,
+          "ci_lo": 117.36437094295728,
+          "ci_hi": 117.37206963034238,
+          "min": 117.35840561810662,
+          "max": 117.38042853860294
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.496758823529412,
+          "sd": 0.02939696948133689,
+          "ci_lo": 6.479481617647058,
+          "ci_hi": 6.514117794117647,
+          "min": 6.445705882352941,
+          "max": 6.541941176470588
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 6.496758823529412,
+          "sd": 0.02939696948133689,
+          "ci_lo": 6.479481617647058,
+          "ci_hi": 6.514117794117647,
+          "min": 6.445705882352941,
+          "max": 6.541941176470588
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 21.46301441192627,
+          "sd": 0.31807920642081056,
+          "ci_lo": 21.314486491680146,
+          "ci_hi": 21.67231206893921,
+          "min": 21.22921657562256,
+          "max": 22.297904014587402
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.58053550720216,
+          "sd": 0.010727816546946203,
+          "ci_lo": 98.57437129974365,
+          "ci_hi": 98.58685347557068,
+          "min": 98.56098937988281,
+          "max": 98.6028175354004
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.2177203832918359,
+          "sd": 0.0032088502983438636,
+          "ci_lo": 0.21622012393266504,
+          "ci_hi": 0.21982963859988472,
+          "min": 0.21536024246483576,
+          "max": 0.2261386091384458
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 24.025682081698324,
+          "sd": 0.0013517693997583265,
+          "ci_lo": 24.024883048639595,
+          "ci_hi": 24.026459021369018,
+          "min": 24.02317213446392,
+          "max": 24.027680208744588
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1575.0
+      },
+      {
+        "batch": 4,
+        "prompt_len": 2048,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 16,
+        "kv_bytes_per_step": 1610612736,
+        "kv_over_weight": 0.6663142055390622,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 135.9109878540039,
+          "sd": 0.01020622330648179,
+          "ci_lo": 135.90492206573487,
+          "ci_hi": 135.91704429626466,
+          "min": 135.8971405029297,
+          "max": 135.9259490966797
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 7.92625625,
+          "sd": 0.15463634100711726,
+          "ci_lo": 7.831859062500001,
+          "ci_hi": 8.01169453125,
+          "min": 7.664625,
+          "max": 8.1295
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 1.9815640625,
+          "sd": 0.038659085251779315,
+          "ci_lo": 1.9579647656250003,
+          "ci_hi": 2.0029236328125,
+          "min": 1.91615625,
+          "max": 2.032375
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 50.41936149597168,
+          "sd": 0.7702454971610198,
+          "ci_lo": 50.08285227298736,
+          "ci_hi": 50.932876329422,
+          "min": 49.67176055908203,
+          "max": 52.53548812866212
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.60390968322754,
+          "sd": 0.020553017508187325,
+          "ci_lo": 98.59234010696412,
+          "ci_hi": 98.61682977676391,
+          "min": 98.57310104370117,
+          "max": 98.64691162109375
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.5113324665990294,
+          "sd": 0.007825300205048527,
+          "ci_lo": 0.5079242794469788,
+          "ci_hi": 0.5165582647217594,
+          "min": 0.503752819334347,
+          "max": 0.5328420371513607
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 29.63564518248588,
+          "sd": 0.0022254839917933995,
+          "ci_lo": 29.634324582954953,
+          "ci_hi": 29.63696786518221,
+          "min": 29.632383064216462,
+          "max": 29.63866478053795
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1572.0
+      },
+      {
+        "batch": 8,
+        "prompt_len": 2048,
+        "policy": "sync_pinned",
+        "n": 10,
+        "decode_steps": 16,
+        "kv_bytes_per_step": 3221225472,
+        "kv_over_weight": 1.3326284110781244,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 157.85289916992187,
+          "sd": 0.023715175947770013,
+          "ci_lo": 157.83991382598876,
+          "ci_hi": 157.86759521484373,
+          "min": 157.82711791992188,
+          "max": 157.90040588378906
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 9.60281875,
+          "sd": 0.04273058820567265,
+          "ci_lo": 9.5800496875,
+          "ci_hi": 9.629570781249999,
+          "min": 9.5614375,
+          "max": 9.6918125
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 1.20035234375,
+          "sd": 0.0053413235257090816,
+          "ci_lo": 1.1975062109375,
+          "ci_hi": 1.2036963476562499,
+          "min": 1.1951796875,
+          "max": 1.2114765625
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 91.62933616638185,
+          "sd": 1.4959619955937347,
+          "ci_lo": 90.9084297657013,
+          "ci_hi": 92.61139772415162,
+          "min": 90.04945373535156,
+          "max": 95.4947853088379
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 98.59618339538574,
+          "sd": 0.01147278578591648,
+          "ci_lo": 98.58895609855651,
+          "ci_hi": 98.60233819007874,
+          "min": 98.57414627075195,
+          "max": 98.60777664184569
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.9293394110914505,
+          "sd": 0.015159956289938157,
+          "ci_lo": 0.9220167491505282,
+          "ci_hi": 0.9392675434904733,
+          "min": 0.9133140814286775,
+          "max": 0.9685160707242249
+        },
+        "achieved_gbs": {
+          "n": 10,
+          "mean": 35.71947472726228,
+          "sd": 0.005365767395876705,
+          "ci_lo": 35.71614924304485,
+          "ci_hi": 35.72241277681214,
+          "min": 35.708727260332346,
+          "max": 35.725308820888536
+        },
+        "logit_valid_frac": 1.0,
+        "window_mode": "restore",
+        "restore_method": "noop",
+        "clock_mhz": 1341.0
+      }
+    ],
+    "checks": {
+      "z2_h1_step_growth_resident": [
+        [
+          1,
+          128,
+          512,
+          1.0787294375375007
+        ],
+        [
+          1,
+          128,
+          2048,
+          1.5036837697033307
+        ],
+        [
+          4,
+          512,
+          1024,
+          1.3000063702280678
+        ],
+        [
+          4,
+          512,
+          2048,
+          1.924700000088577
+        ],
+        [
+          8,
+          1024,
+          2048,
+          1.6249450187885006
+        ]
+      ],
+      "z2_h1_pred_err_pct": {
+        "median_abs_pct": 13.851049052807362,
+        "max_abs_pct": 25.787021324789826,
+        "n": 5,
+        "values": [
+          -4.4327876508817425,
+          -23.2180140211695,
+          -12.093323049741544,
+          -25.787021324789826,
+          -13.851049052807362
+        ]
+      },
+      "max_kv_over_weight": 1.3326284110781244,
+      "min_t_step_resident_ms": 14.175249576568604,
+      "max_t_step_resident_ms": 64.37510186557111,
+      "max_t_step_sync_ms": 157.85289916992187,
+      "min_t_step_sync_ms": 111.00076226128472,
+      "rb_sync_min": 0.15858521680342563,
+      "rb_sync_max": 0.9376892404830671,
+      "rb_crosses_one": false,
+      "rb_one_needs_total_bytes_gb": 8.683767432935674,
+      "rb_one_needs_kv_over_weight": 2.592494625699095,
+      "achieved_gbs_max_kv_point": 88.06074360939637,
+      "t_transfer_max_kv_point_ms": 98.61110725402833,
+      "energy_per_token_table": [
+        {
+          "batch": 1,
+          "prompt_len": 128,
+          "policy": "resident",
+          "energy_per_token_j": 0.9424179687500001
+        },
+        {
+          "batch": 1,
+          "prompt_len": 512,
+          "policy": "resident",
+          "energy_per_token_j": 1.03167578125
+        },
+        {
+          "batch": 1,
+          "prompt_len": 2048,
+          "policy": "resident",
+          "energy_per_token_j": 1.4101285714285714
+        },
+        {
+          "batch": 4,
+          "prompt_len": 512,
+          "policy": "resident",
+          "energy_per_token_j": 0.35201223404255316
+        },
+        {
+          "batch": 4,
+          "prompt_len": 1024,
+          "policy": "resident",
+          "energy_per_token_j": 0.4574885714285714
+        },
+        {
+          "batch": 4,
+          "prompt_len": 2048,
+          "policy": "resident",
+          "energy_per_token_j": 0.6767826086956522
+        },
+        {
+          "batch": 8,
+          "prompt_len": 1024,
+          "policy": "resident",
+          "energy_per_token_j": 0.33119739583333335
+        },
+        {
+          "batch": 8,
+          "prompt_len": 2048,
+          "policy": "resident",
+          "energy_per_token_j": 0.5377271551724138
+        },
+        {
+          "batch": 16,
+          "prompt_len": 1024,
+          "policy": "resident",
+          "energy_per_token_j": 0.2657465517241379
+        },
+        {
+          "batch": 1,
+          "prompt_len": 128,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 6.010416666666667
+        },
+        {
+          "batch": 1,
+          "prompt_len": 512,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 6.00885
+        },
+        {
+          "batch": 1,
+          "prompt_len": 2048,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 6.496758823529412
+        },
+        {
+          "batch": 4,
+          "prompt_len": 512,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 1.6216691176470588
+        },
+        {
+          "batch": 4,
+          "prompt_len": 1024,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 1.734519117647059
+        },
+        {
+          "batch": 4,
+          "prompt_len": 2048,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 1.9815640625
+        },
+        {
+          "batch": 8,
+          "prompt_len": 1024,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 0.97649453125
+        },
+        {
+          "batch": 8,
+          "prompt_len": 2048,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 1.20035234375
+        },
+        {
+          "batch": 16,
+          "prompt_len": 1024,
+          "policy": "sync_pinned",
+          "energy_per_token_j": 0.59678828125
+        }
+      ],
+      "etok_resident_min": {
+        "batch": 16,
+        "prompt_len": 1024,
+        "value": 0.2657465517241379
+      },
+      "etok_resident_max": {
+        "batch": 1,
+        "prompt_len": 2048,
+        "value": 1.4101285714285714
+      },
+      "logit_valid_frac": 1.0,
+      "layouts": {
+        "1x128": "restore",
+        "1x512": "restore",
+        "4x512": "restore",
+        "4x1024": "restore",
+        "8x1024": "restore",
+        "16x1024": "restore",
+        "1x2048": "restore",
+        "4x2048": "restore",
+        "8x2048": "restore"
+      },
+      "failed_points": [
+        {
+          "batch": 16,
+          "seq_len": 2048,
+          "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 130.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 8.81 MiB is free. Including non-PyTorch mem"
+        }
+      ]
+    },
+    "kv_bytes_per_token": 196608,
+    "transition_tokens": 12294.5,
+    "weight_bytes": 2417197056
+  },
+  "z3a": {
+    "rows": [
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 211.90372009277343,
+          "sd": 0.017312993516842397,
+          "ci_lo": 211.89325088500976,
+          "ci_hi": 211.91393600463866,
+          "min": 211.8700714111328,
+          "max": 211.93394470214844
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 30.440563106536864,
+          "sd": 0.3197421556195458,
+          "ci_lo": 30.261192972660066,
+          "ci_hi": 30.634229373931884,
+          "min": 29.950592041015625,
+          "max": 30.939375877380368
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.81640625,
+          "sd": 0.02941547116510608,
+          "ci_lo": 210.79986375808716,
+          "ci_hi": 210.83499807357788,
+          "min": 210.77047729492188,
+          "max": 210.87628173828128
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 11.2782625,
+          "sd": 0.1850161798480217,
+          "ci_lo": 11.16451203125,
+          "ci_hi": 11.379957656249998,
+          "min": 10.9601875,
+          "max": 11.504375
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 11.2782625,
+          "sd": 0.1850161798480217,
+          "ci_lo": 11.16451203125,
+          "ci_hi": 11.379957656249998,
+          "min": 10.9601875,
+          "max": 11.504375
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.14439371691396272,
+          "sd": 0.0015170917306045581,
+          "ci_lo": 0.1435405485461845,
+          "ci_hi": 0.14531203121486788,
+          "min": 0.14202921160278864,
+          "max": 0.14674859962671669
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1561.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 36.31921938004032,
+          "sd": 1.8547365175914632,
+          "ci_lo": 35.22495707850302,
+          "ci_hi": 37.37363382647115,
+          "min": 33.73519405241936,
+          "max": 38.63429703251008
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 31.986830043792725,
+          "sd": 0.844272013994602,
+          "ci_lo": 31.516966116428375,
+          "ci_hi": 32.50198358058929,
+          "min": 30.92699146270752,
+          "max": 33.74608039855957
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 2.429456451612903,
+          "sd": 0.14866639194829562,
+          "ci_lo": 2.33749814516129,
+          "ci_hi": 2.5132096774193546,
+          "min": 2.274,
+          "max": 2.5883870967741935
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 2.429456451612903,
+          "sd": 0.14866639194829562,
+          "ci_lo": 2.33749814516129,
+          "ci_hi": 2.5132096774193546,
+          "min": 2.274,
+          "max": 2.5883870967741935
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 991.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 236.22989501953126,
+          "sd": 0.025398420498392242,
+          "ci_lo": 236.21822814941407,
+          "ci_hi": 236.2470383834839,
+          "min": 236.21034240722656,
+          "max": 236.2977752685547
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 30.959615898132324,
+          "sd": 0.543326251889231,
+          "ci_lo": 30.66165132522583,
+          "ci_hi": 31.29657253026962,
+          "min": 30.21377658843994,
+          "max": 32.147135734558105
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.8100685119629,
+          "sd": 0.03602203437245934,
+          "ci_lo": 210.79087326049805,
+          "ci_hi": 210.83247089385986,
+          "min": 210.76025390625,
+          "max": 210.8927688598633
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 12.47566875,
+          "sd": 0.17063906141184038,
+          "ci_lo": 12.37842984375,
+          "ci_hi": 12.5775496875,
+          "min": 12.2906875,
+          "max": 12.7245
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 12.47566875,
+          "sd": 0.17063906141184038,
+          "ci_lo": 12.37842984375,
+          "ci_hi": 12.5775496875,
+          "min": 12.2906875,
+          "max": 12.7245
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.14686012381114788,
+          "sd": 0.0025700535209706964,
+          "ci_lo": 0.14545275483468834,
+          "ci_hi": 0.14845168996441566,
+          "min": 0.1433203426228196,
+          "max": 0.15247493118871072
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1510.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 243.08079345703126,
+          "sd": 0.9421351957977258,
+          "ci_lo": 242.5219604492187,
+          "ci_hi": 243.62802490234372,
+          "min": 241.6597412109375,
+          "max": 244.24609375
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 137.20518951416017,
+          "sd": 5.040859892601598,
+          "ci_lo": 135.34229447364808,
+          "ci_hi": 140.49678201675414,
+          "min": 134.79507064819336,
+          "max": 151.43843841552734
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.819913482666,
+          "sd": 0.020562042222958394,
+          "ci_lo": 210.80740196228027,
+          "ci_hi": 210.83194061279298,
+          "min": 210.78283691406253,
+          "max": 210.84502410888672
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 16.07066,
+          "sd": 0.7551758297097297,
+          "ci_lo": 15.6542995,
+          "ci_hi": 16.531001,
+          "min": 15.2644,
+          "max": 17.191200000000002
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0313880078125,
+          "sd": 0.001474952792401816,
+          "ci_lo": 0.0305748037109375,
+          "ci_hi": 0.032287111328125,
+          "min": 0.02981328125,
+          "max": 0.033576562500000004
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.6508172560509186,
+          "sd": 0.02391802360582593,
+          "ci_lo": 0.6419661912833134,
+          "ci_hi": 0.6664529104757426,
+          "min": 0.6393814517903166,
+          "max": 0.7183469681455167
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 864.0
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 145.8519287109375,
+          "sd": 3.136888849206947,
+          "ci_lo": 144.03193359375,
+          "ci_hi": 147.68690621512278,
+          "min": 141.40624128069194,
+          "max": 150.29661342075892
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 136.88675346374512,
+          "sd": 9.068872421091097,
+          "ci_lo": 131.42329827308654,
+          "ci_hi": 142.31312522888183,
+          "min": 118.45362854003905,
+          "max": 155.67740631103516
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 9.679085714285714,
+          "sd": 0.2914203951545224,
+          "ci_lo": 9.575085357142857,
+          "ci_hi": 9.868775,
+          "min": 9.550142857142857,
+          "max": 10.504999999999999
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.018904464285714285,
+          "sd": 0.0005691804592861766,
+          "ci_lo": 0.018701338588169643,
+          "ci_hi": 0.019274951171875,
+          "min": 0.018652622767857143,
+          "max": 0.020517578124999998
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1090.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 296.56728210449216,
+          "sd": 0.43412236214771666,
+          "ci_lo": 296.283271408081,
+          "ci_hi": 296.7998041534424,
+          "min": 295.5701599121094,
+          "max": 297.06268310546875
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 134.66885719299316,
+          "sd": 5.295497056562679,
+          "ci_lo": 132.75965026855468,
+          "ci_hi": 138.10075375556946,
+          "min": 132.10811233520508,
+          "max": 149.6756134033203
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.82909240722657,
+          "sd": 0.027939465655475774,
+          "ci_lo": 210.8145613670349,
+          "ci_hi": 210.84684030532836,
+          "min": 210.79776000976562,
+          "max": 210.89724731445315
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 18.43025,
+          "sd": 0.7273179420919634,
+          "ci_lo": 17.992375,
+          "ci_hi": 18.840083125,
+          "min": 17.20925,
+          "max": 19.419
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.03599658203125,
+          "sd": 0.001420542855648366,
+          "ci_lo": 0.035141357421875,
+          "ci_hi": 0.036797037353515624,
+          "min": 0.03361181640625,
+          "max": 0.037927734375
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.6387559227431848,
+          "sd": 0.02503959569805846,
+          "ci_lo": 0.6297222671568915,
+          "ci_hi": 0.6549845771016588,
+          "min": 0.6265887830683236,
+          "max": 0.7097087103282584
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1311.0
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 547.5591125488281,
+          "sd": 0.035056458233723636,
+          "ci_lo": 547.5383786010742,
+          "ci_hi": 547.5795597839356,
+          "min": 547.5159912109375,
+          "max": 547.6063232421875
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 68.89315738677979,
+          "sd": 1.9807314332930444,
+          "ci_lo": 67.6898818731308,
+          "ci_hi": 70.02756630420686,
+          "min": 64.86939430236816,
+          "max": 72.11588859558105
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.2183990478516,
+          "sd": 0.034120867086165525,
+          "ci_lo": 545.1991178131103,
+          "ci_hi": 545.2392372894287,
+          "min": 545.169677734375,
+          "max": 545.2780151367188
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 28.705825,
+          "sd": 0.15429954521247904,
+          "ci_lo": 28.60898125,
+          "ci_hi": 28.790788125,
+          "min": 28.374875,
+          "max": 28.896875
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 28.705825,
+          "sd": 0.15429954521247904,
+          "ci_lo": 28.60898125,
+          "ci_hi": 28.790788125,
+          "min": 28.374875,
+          "max": 28.896875
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.1263589171411981,
+          "sd": 0.003636479231322423,
+          "ci_lo": 0.12415104865925089,
+          "ci_hi": 0.12844409248225958,
+          "min": 0.11898033461297085,
+          "max": 0.13227690476109177
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1330.5
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 90.5468635559082,
+          "sd": 2.3964206285964167,
+          "ci_lo": 89.23504053115845,
+          "ci_hi": 92.01369857788086,
+          "min": 87.37103271484375,
+          "max": 94.96612548828125
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 70.14809627532959,
+          "sd": 2.262352229456633,
+          "ci_lo": 68.84329514026642,
+          "ci_hi": 71.4747514486313,
+          "min": 67.25668716430663,
+          "max": 74.05934524536133
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.0416625,
+          "sd": 0.21075250674006765,
+          "ci_lo": 5.9197371875,
+          "ci_hi": 6.16511265625,
+          "min": 5.8590625,
+          "max": 6.2966875
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 6.0416625,
+          "sd": 0.21075250674006765,
+          "ci_lo": 5.9197371875,
+          "ci_hi": 6.16511265625,
+          "min": 5.8590625,
+          "max": 6.2966875
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 723.0
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 601.4508117675781,
+          "sd": 0.045382852218919044,
+          "ci_lo": 601.4246458435059,
+          "ci_hi": 601.4773931884765,
+          "min": 601.3936157226562,
+          "max": 601.5150146484375
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 68.96423015594483,
+          "sd": 2.3381815244971613,
+          "ci_lo": 67.58939578056335,
+          "ci_hi": 70.32854413986206,
+          "min": 65.84139251708984,
+          "max": 72.33391952514648
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.1909820556641,
+          "sd": 0.06466663755237538,
+          "ci_lo": 545.1564205169678,
+          "ci_hi": 545.2322967529298,
+          "min": 545.1286315917969,
+          "max": 545.3356018066406
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 31.2437875,
+          "sd": 0.17427877472441836,
+          "ci_lo": 31.1420115625,
+          "ci_hi": 31.34945546875,
+          "min": 31.013375,
+          "max": 31.5486875
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 31.2437875,
+          "sd": 0.17427877472441836,
+          "ci_lo": 31.1420115625,
+          "ci_hi": 31.34945546875,
+          "min": 31.013375,
+          "max": 31.5486875
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.12649541600865277,
+          "sd": 0.004284363570133822,
+          "ci_lo": 0.12397409054633597,
+          "ci_hi": 0.1289970496504397,
+          "min": 0.12076344486326077,
+          "max": 0.13264110996148365
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1404.0
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 692.0447814941406,
+          "sd": 0.9560766493790578,
+          "ci_lo": 691.4862887573241,
+          "ci_hi": 692.6090571594237,
+          "min": 690.7518310546875,
+          "max": 693.694580078125
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 351.5768844604492,
+          "sd": 3.903740175868786,
+          "ci_lo": 349.7762398910522,
+          "ci_hi": 354.1334569168091,
+          "min": 348.89199829101557,
+          "max": 361.8652801513672
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.1863037109375,
+          "sd": 0.03301535224950215,
+          "ci_lo": 545.1679037475585,
+          "ci_hi": 545.2065979766846,
+          "min": 545.1352844238282,
+          "max": 545.2548217773438
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 43.6427,
+          "sd": 1.3012569820497923,
+          "ci_lo": 42.82708999999999,
+          "ci_hi": 44.35715624999999,
+          "min": 41.5245,
+          "max": 45.1085
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0852396484375,
+          "sd": 0.0025415175430660007,
+          "ci_lo": 0.08364666015624998,
+          "ci_hi": 0.08663507080078123,
+          "min": 0.0811025390625,
+          "max": 0.0881025390625
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.644874774296071,
+          "sd": 0.007162259876748358,
+          "ci_lo": 0.6415689605162606,
+          "ci_hi": 0.6495620137818636,
+          "min": 0.6399311219307846,
+          "max": 0.6637631789379935
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1303.5
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 375.23883056640625,
+          "sd": 8.181409193347216,
+          "ci_lo": 370.45990193684895,
+          "ci_hi": 379.94348002115885,
+          "min": 362.8243408203125,
+          "max": 385.9272054036458
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 363.16725463867186,
+          "sd": 6.837803145281446,
+          "ci_lo": 359.2096067047119,
+          "ci_hi": 367.1401319122314,
+          "min": 353.0690002441406,
+          "max": 371.9100189208985
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 24.279566666666668,
+          "sd": 0.6604144611483205,
+          "ci_lo": 23.85399666666667,
+          "ci_hi": 24.511599999999998,
+          "min": 22.405,
+          "max": 24.602666666666668
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.047421028645833335,
+          "sd": 0.0012898719944303134,
+          "ci_lo": 0.04658983723958334,
+          "ci_hi": 0.047874218749999996,
+          "min": 0.043759765625,
+          "max": 0.048052083333333336
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1300.5
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 799.7160522460938,
+          "sd": 13.574189678950782,
+          "ci_lo": 790.551436920166,
+          "ci_hi": 805.7117401123047,
+          "min": 762.8836669921875,
+          "max": 807.859619140625
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 352.6723037719727,
+          "sd": 9.233713071350472,
+          "ci_lo": 347.221265411377,
+          "ci_hi": 357.94537887573244,
+          "min": 337.4929809570313,
+          "max": 364.004150390625
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.2359558105468,
+          "sd": 0.042385000864843196,
+          "ci_lo": 545.2093257141113,
+          "ci_hi": 545.2596649932862,
+          "min": 545.1466369628905,
+          "max": 545.2910766601562
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 48.96365,
+          "sd": 0.5636770179416186,
+          "ci_lo": 48.62264375,
+          "ci_hi": 49.27915125,
+          "min": 47.982,
+          "max": 49.6035
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.09563212890625,
+          "sd": 0.0011009316756672239,
+          "ci_lo": 0.09496610107421875,
+          "ci_hi": 0.09624834228515625,
+          "min": 0.09371484375,
+          "max": 0.0968818359375
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.6468256434947635,
+          "sd": 0.01695820255828831,
+          "ci_lo": 0.6368231617353156,
+          "ci_hi": 0.6565313956475071,
+          "min": 0.6190010843602983,
+          "max": 0.6676072443549527
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1420.5
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 107.65349827816613,
+          "sd": 0.007961263455402202,
+          "ci_lo": 107.64845870168585,
+          "ci_hi": 107.65777014481395,
+          "min": 107.63468852796053,
+          "max": 107.66482062088815
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 38.99459972381592,
+          "sd": 0.7228459228030395,
+          "ci_lo": 38.56129436969757,
+          "ci_hi": 39.40828940391541,
+          "min": 37.73126411437988,
+          "max": 40.20891189575195
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.63078804016114,
+          "sd": 0.014081642980091456,
+          "ci_lo": 106.62291296005249,
+          "ci_hi": 106.63952437400818,
+          "min": 106.6119384765625,
+          "max": 106.65472030639647
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 5.893821052631579,
+          "sd": 0.12579730627208363,
+          "ci_lo": 5.8294828947368424,
+          "ci_hi": 5.978116842105263,
+          "min": 5.779052631578947,
+          "max": 6.135947368421053
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 5.893821052631579,
+          "sd": 0.12579730627208363,
+          "ci_lo": 5.8294828947368424,
+          "ci_hi": 5.978116842105263,
+          "min": 5.779052631578947,
+          "max": 6.135947368421053
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.36569728440536936,
+          "sd": 0.006773207382842066,
+          "ci_lo": 0.3616332002611059,
+          "ci_hi": 0.36956671514520417,
+          "min": 0.3538798965160573,
+          "max": 0.37707080800961534
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1575.0
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 36.774211425781246,
+          "sd": 0.663062576311301,
+          "ci_lo": 36.37488525390625,
+          "ci_hi": 37.15493080277876,
+          "min": 35.807135564630684,
+          "max": 37.702330433238636
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 39.09120960235596,
+          "sd": 0.9425371319574994,
+          "ci_lo": 38.58293204784393,
+          "ci_hi": 39.68018309593201,
+          "min": 38.07012748718262,
+          "max": 41.16796875000001
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 2.4891036363636365,
+          "sd": 0.0762577115521191,
+          "ci_lo": 2.443399272727272,
+          "ci_hi": 2.5328618181818183,
+          "min": 2.3339818181818184,
+          "max": 2.595654545454545
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 2.4891036363636365,
+          "sd": 0.0762577115521191,
+          "ci_lo": 2.443399272727272,
+          "ci_hi": 2.5328618181818183,
+          "min": 2.3339818181818184,
+          "max": 2.595654545454545
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1576.5
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 126.04873962402344,
+          "sd": 0.009085592217826888,
+          "ci_lo": 126.04347370147704,
+          "ci_hi": 126.05426950454711,
+          "min": 126.03385162353514,
+          "max": 126.06703186035156
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 38.70563373565674,
+          "sd": 0.3280503071806156,
+          "ci_lo": 38.524815273284915,
+          "ci_hi": 38.90881900787353,
+          "min": 38.294111251831055,
+          "max": 39.3565902709961
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.62376594543457,
+          "sd": 0.015312649004677216,
+          "ci_lo": 106.6156399154663,
+          "ci_hi": 106.63330185890197,
+          "min": 106.6028938293457,
+          "max": 106.65938949584961
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.9635375,
+          "sd": 0.13043648078982095,
+          "ci_lo": 6.89616828125,
+          "ci_hi": 7.051100625,
+          "min": 6.85475,
+          "max": 7.2153125
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 6.9635375,
+          "sd": 0.13043648078982095,
+          "ci_lo": 6.89616828125,
+          "ci_hi": 7.051100625,
+          "min": 6.85475,
+          "max": 7.2153125
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.3630110214954019,
+          "sd": 0.003037019433542603,
+          "ci_lo": 0.36133770956235545,
+          "ci_hi": 0.3648962813822878,
+          "min": 0.35918846277056077,
+          "max": 0.3690835114221667
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1578.0
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 166.13434709821428,
+          "sd": 0.6215162655926675,
+          "ci_lo": 165.76032863071987,
+          "ci_hi": 166.48273873465402,
+          "min": 165.25169154575892,
+          "max": 166.84586007254464
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 126.49446105957031,
+          "sd": 3.599854961859171,
+          "ci_lo": 125.07695525169372,
+          "ci_hi": 128.86513736724854,
+          "min": 123.90972900390625,
+          "max": 136.58583831787107
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.66110916137694,
+          "sd": 0.012071787593322633,
+          "ci_lo": 106.65404011726379,
+          "ci_hi": 106.66824938774108,
+          "min": 106.64212799072264,
+          "max": 106.67889785766602
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 10.6904,
+          "sd": 0.4658422397016497,
+          "ci_lo": 10.419612142857142,
+          "ci_hi": 10.967130357142857,
+          "min": 10.262428571428572,
+          "max": 11.313285714285714
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0208796875,
+          "sd": 0.0009098481244172845,
+          "ci_lo": 0.020350804966517855,
+          "ci_hi": 0.021420176478794642,
+          "min": 0.02004380580357143,
+          "max": 0.022096261160714285
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 1.1859468962925475,
+          "sd": 0.033731635694928166,
+          "ci_lo": 1.17268455490712,
+          "ci_hi": 1.2081583494152028,
+          "min": 1.1619210094409012,
+          "max": 1.2805343966007638
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1419.0
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 112.72627088758681,
+          "sd": 1.0606301231034962,
+          "ci_lo": 112.11942469278972,
+          "ci_hi": 113.34594382392034,
+          "min": 110.95293511284721,
+          "max": 114.28691948784723
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 107.1316909790039,
+          "sd": 2.737671897263903,
+          "ci_lo": 105.41914134979247,
+          "ci_hi": 108.64646896362305,
+          "min": 101.04177474975586,
+          "max": 111.39231872558594
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 7.718922222222222,
+          "sd": 0.24302775812826502,
+          "ci_lo": 7.637433333333334,
+          "ci_hi": 7.8746561111111095,
+          "min": 7.629555555555555,
+          "max": 8.41
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.015076019965277777,
+          "sd": 0.0004746635900942676,
+          "ci_lo": 0.014916861979166668,
+          "ci_hi": 0.015380187717013886,
+          "min": 0.014901475694444444,
+          "max": 0.01642578125
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1099.5
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 200.81484985351562,
+          "sd": 1.0712807460992575,
+          "ci_lo": 200.1391683959961,
+          "ci_hi": 201.39710415649418,
+          "min": 199.00938720703127,
+          "max": 201.77387695312498
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 120.54456214904785,
+          "sd": 2.7298973971942995,
+          "ci_lo": 119.18276408195496,
+          "ci_hi": 122.29462308883667,
+          "min": 117.42411422729492,
+          "max": 127.36953353881836
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.67511138916015,
+          "sd": 0.018254624837334345,
+          "ci_lo": 106.6642635345459,
+          "ci_hi": 106.68540126800538,
+          "min": 106.64373016357422,
+          "max": 106.69678497314453
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 12.85066,
+          "sd": 0.6450985595671065,
+          "ci_lo": 12.4481135,
+          "ci_hi": 13.210399999999998,
+          "min": 11.7788,
+          "max": 13.5976
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0250989453125,
+          "sd": 0.0012599581241545049,
+          "ci_lo": 0.0243127216796875,
+          "ci_hi": 0.025801562499999996,
+          "min": 0.02300546875,
+          "max": 0.0265578125
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 1.1300149112887152,
+          "sd": 0.02554209704517259,
+          "ci_lo": 1.1172415170101901,
+          "ci_hi": 1.1463561183660655,
+          "min": 1.1006925002471748,
+          "max": 1.1937580291992202
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1032.0
+      }
+    ],
+    "model_info": {
+      "qwen2p5_1p5b": {
+        "loaded": true,
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "n_params": 1543714304,
+        "n_layers": 28,
+        "hidden_size": 1536,
+        "n_heads": 12,
+        "n_kv_heads": 2,
+        "head_dim": 128,
+        "placement": "single_board",
+        "error": null,
+        "revision_sha": "8faed761d45a263340a0528343f099c05c9a4323"
+      }
+    },
+    "checks": {
+      "prefill_tflops": 12.524652579141765,
+      "prefill_efficiency_kappa": 0.19268696275602715,
+      "prefill_t_comp_ms": 107.1316909790039,
+      "prefill_t_step_ms": 112.72627088758681,
+      "prefill_energy_j": 7.718922222222222,
+      "prefill_j_per_token": 0.015076019965277777,
+      "prefill_proj_err_pct": -80.73130372439728,
+      "transfer_err_pct": {
+        "decode": -0.3992105213883012,
+        "prefill": -0.44715091408721996
+      },
+      "t_transfer_pred_ms": {
+        "decode": 106.19811265347997,
+        "prefill": 106.19811265347997
+      },
+      "t_transfer_meas_ms": {
+        "decode": 106.62376594543457,
+        "prefill": 106.67511138916015
+      },
+      "residency_direction_prefill": true,
+      "sync_over_resident_prefill": 1.7814378873028873,
+      "residency_direction_decode": true,
+      "sync_over_resident_decode": 3.427639498903153,
+      "logit_valid_frac_min": 1.0,
+      "kv_bytes_per_token": 28672,
+      "kv_heads": 2,
+      "n_heads": 12,
+      "head_dim": 128
+    }
+  },
+  "z3b": {
+    "rows": [
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 211.90372009277343,
+          "sd": 0.017312993516842397,
+          "ci_lo": 211.89325088500976,
+          "ci_hi": 211.91393600463866,
+          "min": 211.8700714111328,
+          "max": 211.93394470214844
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 30.440563106536864,
+          "sd": 0.3197421556195458,
+          "ci_lo": 30.261192972660066,
+          "ci_hi": 30.634229373931884,
+          "min": 29.950592041015625,
+          "max": 30.939375877380368
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.81640625,
+          "sd": 0.02941547116510608,
+          "ci_lo": 210.79986375808716,
+          "ci_hi": 210.83499807357788,
+          "min": 210.77047729492188,
+          "max": 210.87628173828128
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 11.2782625,
+          "sd": 0.1850161798480217,
+          "ci_lo": 11.16451203125,
+          "ci_hi": 11.379957656249998,
+          "min": 10.9601875,
+          "max": 11.504375
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 11.2782625,
+          "sd": 0.1850161798480217,
+          "ci_lo": 11.16451203125,
+          "ci_hi": 11.379957656249998,
+          "min": 10.9601875,
+          "max": 11.504375
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.14439371691396272,
+          "sd": 0.0015170917306045581,
+          "ci_lo": 0.1435405485461845,
+          "ci_hi": 0.14531203121486788,
+          "min": 0.14202921160278864,
+          "max": 0.14674859962671669
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1561.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 36.31921938004032,
+          "sd": 1.8547365175914632,
+          "ci_lo": 35.22495707850302,
+          "ci_hi": 37.37363382647115,
+          "min": 33.73519405241936,
+          "max": 38.63429703251008
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 31.986830043792725,
+          "sd": 0.844272013994602,
+          "ci_lo": 31.516966116428375,
+          "ci_hi": 32.50198358058929,
+          "min": 30.92699146270752,
+          "max": 33.74608039855957
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 2.429456451612903,
+          "sd": 0.14866639194829562,
+          "ci_lo": 2.33749814516129,
+          "ci_hi": 2.5132096774193546,
+          "min": 2.274,
+          "max": 2.5883870967741935
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 2.429456451612903,
+          "sd": 0.14866639194829562,
+          "ci_lo": 2.33749814516129,
+          "ci_hi": 2.5132096774193546,
+          "min": 2.274,
+          "max": 2.5883870967741935
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 991.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 236.22989501953126,
+          "sd": 0.025398420498392242,
+          "ci_lo": 236.21822814941407,
+          "ci_hi": 236.2470383834839,
+          "min": 236.21034240722656,
+          "max": 236.2977752685547
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 30.959615898132324,
+          "sd": 0.543326251889231,
+          "ci_lo": 30.66165132522583,
+          "ci_hi": 31.29657253026962,
+          "min": 30.21377658843994,
+          "max": 32.147135734558105
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.8100685119629,
+          "sd": 0.03602203437245934,
+          "ci_lo": 210.79087326049805,
+          "ci_hi": 210.83247089385986,
+          "min": 210.76025390625,
+          "max": 210.8927688598633
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 12.47566875,
+          "sd": 0.17063906141184038,
+          "ci_lo": 12.37842984375,
+          "ci_hi": 12.5775496875,
+          "min": 12.2906875,
+          "max": 12.7245
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 12.47566875,
+          "sd": 0.17063906141184038,
+          "ci_lo": 12.37842984375,
+          "ci_hi": 12.5775496875,
+          "min": 12.2906875,
+          "max": 12.7245
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.14686012381114788,
+          "sd": 0.0025700535209706964,
+          "ci_lo": 0.14545275483468834,
+          "ci_hi": 0.14845168996441566,
+          "min": 0.1433203426228196,
+          "max": 0.15247493118871072
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1510.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 243.08079345703126,
+          "sd": 0.9421351957977258,
+          "ci_lo": 242.5219604492187,
+          "ci_hi": 243.62802490234372,
+          "min": 241.6597412109375,
+          "max": 244.24609375
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 137.20518951416017,
+          "sd": 5.040859892601598,
+          "ci_lo": 135.34229447364808,
+          "ci_hi": 140.49678201675414,
+          "min": 134.79507064819336,
+          "max": 151.43843841552734
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.819913482666,
+          "sd": 0.020562042222958394,
+          "ci_lo": 210.80740196228027,
+          "ci_hi": 210.83194061279298,
+          "min": 210.78283691406253,
+          "max": 210.84502410888672
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 16.07066,
+          "sd": 0.7551758297097297,
+          "ci_lo": 15.6542995,
+          "ci_hi": 16.531001,
+          "min": 15.2644,
+          "max": 17.191200000000002
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0313880078125,
+          "sd": 0.001474952792401816,
+          "ci_lo": 0.0305748037109375,
+          "ci_hi": 0.032287111328125,
+          "min": 0.02981328125,
+          "max": 0.033576562500000004
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.6508172560509186,
+          "sd": 0.02391802360582593,
+          "ci_lo": 0.6419661912833134,
+          "ci_hi": 0.6664529104757426,
+          "min": 0.6393814517903166,
+          "max": 0.7183469681455167
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 864.0
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 145.8519287109375,
+          "sd": 3.136888849206947,
+          "ci_lo": 144.03193359375,
+          "ci_hi": 147.68690621512278,
+          "min": 141.40624128069194,
+          "max": 150.29661342075892
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 136.88675346374512,
+          "sd": 9.068872421091097,
+          "ci_lo": 131.42329827308654,
+          "ci_hi": 142.31312522888183,
+          "min": 118.45362854003905,
+          "max": 155.67740631103516
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 9.679085714285714,
+          "sd": 0.2914203951545224,
+          "ci_lo": 9.575085357142857,
+          "ci_hi": 9.868775,
+          "min": 9.550142857142857,
+          "max": 10.504999999999999
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.018904464285714285,
+          "sd": 0.0005691804592861766,
+          "ci_lo": 0.018701338588169643,
+          "ci_hi": 0.019274951171875,
+          "min": 0.018652622767857143,
+          "max": 0.020517578124999998
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1090.5
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "params": 2651596800,
+        "n_layers": 32,
+        "bytes_per_layer": 157352960,
+        "decoder_bytes": 5035294720,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 296.56728210449216,
+          "sd": 0.43412236214771666,
+          "ci_lo": 296.283271408081,
+          "ci_hi": 296.7998041534424,
+          "min": 295.5701599121094,
+          "max": 297.06268310546875
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 134.66885719299316,
+          "sd": 5.295497056562679,
+          "ci_lo": 132.75965026855468,
+          "ci_hi": 138.10075375556946,
+          "min": 132.10811233520508,
+          "max": 149.6756134033203
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 210.82909240722657,
+          "sd": 0.027939465655475774,
+          "ci_lo": 210.8145613670349,
+          "ci_hi": 210.84684030532836,
+          "min": 210.79776000976562,
+          "max": 210.89724731445315
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 18.43025,
+          "sd": 0.7273179420919634,
+          "ci_lo": 17.992375,
+          "ci_hi": 18.840083125,
+          "min": 17.20925,
+          "max": 19.419
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.03599658203125,
+          "sd": 0.001420542855648366,
+          "ci_lo": 0.035141357421875,
+          "ci_hi": 0.036797037353515624,
+          "min": 0.03361181640625,
+          "max": 0.037927734375
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.6387559227431848,
+          "sd": 0.02503959569805846,
+          "ci_lo": 0.6297222671568915,
+          "ci_hi": 0.6549845771016588,
+          "min": 0.6265887830683236,
+          "max": 0.7097087103282584
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 2517647360,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1311.0
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 547.5591125488281,
+          "sd": 0.035056458233723636,
+          "ci_lo": 547.5383786010742,
+          "ci_hi": 547.5795597839356,
+          "min": 547.5159912109375,
+          "max": 547.6063232421875
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 68.89315738677979,
+          "sd": 1.9807314332930444,
+          "ci_lo": 67.6898818731308,
+          "ci_hi": 70.02756630420686,
+          "min": 64.86939430236816,
+          "max": 72.11588859558105
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.2183990478516,
+          "sd": 0.034120867086165525,
+          "ci_lo": 545.1991178131103,
+          "ci_hi": 545.2392372894287,
+          "min": 545.169677734375,
+          "max": 545.2780151367188
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 28.705825,
+          "sd": 0.15429954521247904,
+          "ci_lo": 28.60898125,
+          "ci_hi": 28.790788125,
+          "min": 28.374875,
+          "max": 28.896875
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 28.705825,
+          "sd": 0.15429954521247904,
+          "ci_lo": 28.60898125,
+          "ci_hi": 28.790788125,
+          "min": 28.374875,
+          "max": 28.896875
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.1263589171411981,
+          "sd": 0.003636479231322423,
+          "ci_lo": 0.12415104865925089,
+          "ci_hi": 0.12844409248225958,
+          "min": 0.11898033461297085,
+          "max": 0.13227690476109177
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1330.5
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 90.5468635559082,
+          "sd": 2.3964206285964167,
+          "ci_lo": 89.23504053115845,
+          "ci_hi": 92.01369857788086,
+          "min": 87.37103271484375,
+          "max": 94.96612548828125
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 70.14809627532959,
+          "sd": 2.262352229456633,
+          "ci_lo": 68.84329514026642,
+          "ci_hi": 71.4747514486313,
+          "min": 67.25668716430663,
+          "max": 74.05934524536133
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.0416625,
+          "sd": 0.21075250674006765,
+          "ci_lo": 5.9197371875,
+          "ci_hi": 6.16511265625,
+          "min": 5.8590625,
+          "max": 6.2966875
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 6.0416625,
+          "sd": 0.21075250674006765,
+          "ci_lo": 5.9197371875,
+          "ci_hi": 6.16511265625,
+          "min": 5.8590625,
+          "max": 6.2966875
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 723.0
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 601.4508117675781,
+          "sd": 0.045382852218919044,
+          "ci_lo": 601.4246458435059,
+          "ci_hi": 601.4773931884765,
+          "min": 601.3936157226562,
+          "max": 601.5150146484375
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 68.96423015594483,
+          "sd": 2.3381815244971613,
+          "ci_lo": 67.58939578056335,
+          "ci_hi": 70.32854413986206,
+          "min": 65.84139251708984,
+          "max": 72.33391952514648
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.1909820556641,
+          "sd": 0.06466663755237538,
+          "ci_lo": 545.1564205169678,
+          "ci_hi": 545.2322967529298,
+          "min": 545.1286315917969,
+          "max": 545.3356018066406
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 31.2437875,
+          "sd": 0.17427877472441836,
+          "ci_lo": 31.1420115625,
+          "ci_hi": 31.34945546875,
+          "min": 31.013375,
+          "max": 31.5486875
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 31.2437875,
+          "sd": 0.17427877472441836,
+          "ci_lo": 31.1420115625,
+          "ci_hi": 31.34945546875,
+          "min": 31.013375,
+          "max": 31.5486875
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.12649541600865277,
+          "sd": 0.004284363570133822,
+          "ci_lo": 0.12397409054633597,
+          "ci_hi": 0.1289970496504397,
+          "min": 0.12076344486326077,
+          "max": 0.13264110996148365
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1404.0
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 692.0447814941406,
+          "sd": 0.9560766493790578,
+          "ci_lo": 691.4862887573241,
+          "ci_hi": 692.6090571594237,
+          "min": 690.7518310546875,
+          "max": 693.694580078125
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 351.5768844604492,
+          "sd": 3.903740175868786,
+          "ci_lo": 349.7762398910522,
+          "ci_hi": 354.1334569168091,
+          "min": 348.89199829101557,
+          "max": 361.8652801513672
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.1863037109375,
+          "sd": 0.03301535224950215,
+          "ci_lo": 545.1679037475585,
+          "ci_hi": 545.2065979766846,
+          "min": 545.1352844238282,
+          "max": 545.2548217773438
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 43.6427,
+          "sd": 1.3012569820497923,
+          "ci_lo": 42.82708999999999,
+          "ci_hi": 44.35715624999999,
+          "min": 41.5245,
+          "max": 45.1085
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0852396484375,
+          "sd": 0.0025415175430660007,
+          "ci_lo": 0.08364666015624998,
+          "ci_hi": 0.08663507080078123,
+          "min": 0.0811025390625,
+          "max": 0.0881025390625
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.644874774296071,
+          "sd": 0.007162259876748358,
+          "ci_lo": 0.6415689605162606,
+          "ci_hi": 0.6495620137818636,
+          "min": 0.6399311219307846,
+          "max": 0.6637631789379935
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1303.5
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 375.23883056640625,
+          "sd": 8.181409193347216,
+          "ci_lo": 370.45990193684895,
+          "ci_hi": 379.94348002115885,
+          "min": 362.8243408203125,
+          "max": 385.9272054036458
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 363.16725463867186,
+          "sd": 6.837803145281446,
+          "ci_lo": 359.2096067047119,
+          "ci_hi": 367.1401319122314,
+          "min": 353.0690002441406,
+          "max": 371.9100189208985
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 24.279566666666668,
+          "sd": 0.6604144611483205,
+          "ci_lo": 23.85399666666667,
+          "ci_hi": 24.511599999999998,
+          "min": 22.405,
+          "max": 24.602666666666668
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.047421028645833335,
+          "sd": 0.0012898719944303134,
+          "ci_lo": 0.04658983723958334,
+          "ci_hi": 0.047874218749999996,
+          "min": 0.043759765625,
+          "max": 0.048052083333333336
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1300.5
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "params": 6658473984,
+        "n_layers": 32,
+        "bytes_per_layer": 402759680,
+        "decoder_bytes": 12888309760,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 799.7160522460938,
+          "sd": 13.574189678950782,
+          "ci_lo": 790.551436920166,
+          "ci_hi": 805.7117401123047,
+          "min": 762.8836669921875,
+          "max": 807.859619140625
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 352.6723037719727,
+          "sd": 9.233713071350472,
+          "ci_lo": 347.221265411377,
+          "ci_hi": 357.94537887573244,
+          "min": 337.4929809570313,
+          "max": 364.004150390625
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 545.2359558105468,
+          "sd": 0.042385000864843196,
+          "ci_lo": 545.2093257141113,
+          "ci_hi": 545.2596649932862,
+          "min": 545.1466369628905,
+          "max": 545.2910766601562
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 48.96365,
+          "sd": 0.5636770179416186,
+          "ci_lo": 48.62264375,
+          "ci_hi": 49.27915125,
+          "min": 47.982,
+          "max": 49.6035
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.09563212890625,
+          "sd": 0.0011009316756672239,
+          "ci_lo": 0.09496610107421875,
+          "ci_hi": 0.09624834228515625,
+          "min": 0.09371484375,
+          "max": 0.0968818359375
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.6468256434947635,
+          "sd": 0.01695820255828831,
+          "ci_lo": 0.6368231617353156,
+          "ci_hi": 0.6565313956475071,
+          "min": 0.6190010843602983,
+          "max": 0.6676072443549527
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 6444154880,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1420.5
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 107.65349827816613,
+          "sd": 0.007961263455402202,
+          "ci_lo": 107.64845870168585,
+          "ci_hi": 107.65777014481395,
+          "min": 107.63468852796053,
+          "max": 107.66482062088815
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 38.99459972381592,
+          "sd": 0.7228459228030395,
+          "ci_lo": 38.56129436969757,
+          "ci_hi": 39.40828940391541,
+          "min": 37.73126411437988,
+          "max": 40.20891189575195
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.63078804016114,
+          "sd": 0.014081642980091456,
+          "ci_lo": 106.62291296005249,
+          "ci_hi": 106.63952437400818,
+          "min": 106.6119384765625,
+          "max": 106.65472030639647
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 5.893821052631579,
+          "sd": 0.12579730627208363,
+          "ci_lo": 5.8294828947368424,
+          "ci_hi": 5.978116842105263,
+          "min": 5.779052631578947,
+          "max": 6.135947368421053
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 5.893821052631579,
+          "sd": 0.12579730627208363,
+          "ci_lo": 5.8294828947368424,
+          "ci_hi": 5.978116842105263,
+          "min": 5.779052631578947,
+          "max": 6.135947368421053
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.36569728440536936,
+          "sd": 0.006773207382842066,
+          "ci_lo": 0.3616332002611059,
+          "ci_hi": 0.36956671514520417,
+          "min": 0.3538798965160573,
+          "max": 0.37707080800961534
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1575.0
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 36.774211425781246,
+          "sd": 0.663062576311301,
+          "ci_lo": 36.37488525390625,
+          "ci_hi": 37.15493080277876,
+          "min": 35.807135564630684,
+          "max": 37.702330433238636
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 39.09120960235596,
+          "sd": 0.9425371319574994,
+          "ci_lo": 38.58293204784393,
+          "ci_hi": 39.68018309593201,
+          "min": 38.07012748718262,
+          "max": 41.16796875000001
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 2.4891036363636365,
+          "sd": 0.0762577115521191,
+          "ci_lo": 2.443399272727272,
+          "ci_hi": 2.5328618181818183,
+          "min": 2.3339818181818184,
+          "max": 2.595654545454545
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 2.4891036363636365,
+          "sd": 0.0762577115521191,
+          "ci_lo": 2.443399272727272,
+          "ci_hi": 2.5328618181818183,
+          "min": 2.3339818181818184,
+          "max": 2.595654545454545
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1576.5
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 126.04873962402344,
+          "sd": 0.009085592217826888,
+          "ci_lo": 126.04347370147704,
+          "ci_hi": 126.05426950454711,
+          "min": 126.03385162353514,
+          "max": 126.06703186035156
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 38.70563373565674,
+          "sd": 0.3280503071806156,
+          "ci_lo": 38.524815273284915,
+          "ci_hi": 38.90881900787353,
+          "min": 38.294111251831055,
+          "max": 39.3565902709961
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.62376594543457,
+          "sd": 0.015312649004677216,
+          "ci_lo": 106.6156399154663,
+          "ci_hi": 106.63330185890197,
+          "min": 106.6028938293457,
+          "max": 106.65938949584961
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 6.9635375,
+          "sd": 0.13043648078982095,
+          "ci_lo": 6.89616828125,
+          "ci_hi": 7.051100625,
+          "min": 6.85475,
+          "max": 7.2153125
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 6.9635375,
+          "sd": 0.13043648078982095,
+          "ci_lo": 6.89616828125,
+          "ci_hi": 7.051100625,
+          "min": 6.85475,
+          "max": 7.2153125
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 0.3630110214954019,
+          "sd": 0.003037019433542603,
+          "ci_lo": 0.36133770956235545,
+          "ci_hi": 0.3648962813822878,
+          "min": 0.35918846277056077,
+          "max": 0.3690835114221667
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1578.0
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 166.13434709821428,
+          "sd": 0.6215162655926675,
+          "ci_lo": 165.76032863071987,
+          "ci_hi": 166.48273873465402,
+          "min": 165.25169154575892,
+          "max": 166.84586007254464
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 126.49446105957031,
+          "sd": 3.599854961859171,
+          "ci_lo": 125.07695525169372,
+          "ci_hi": 128.86513736724854,
+          "min": 123.90972900390625,
+          "max": 136.58583831787107
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.66110916137694,
+          "sd": 0.012071787593322633,
+          "ci_lo": 106.65404011726379,
+          "ci_hi": 106.66824938774108,
+          "min": 106.64212799072264,
+          "max": 106.67889785766602
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 10.6904,
+          "sd": 0.4658422397016497,
+          "ci_lo": 10.419612142857142,
+          "ci_hi": 10.967130357142857,
+          "min": 10.262428571428572,
+          "max": 11.313285714285714
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0208796875,
+          "sd": 0.0009098481244172845,
+          "ci_lo": 0.020350804966517855,
+          "ci_hi": 0.021420176478794642,
+          "min": 0.02004380580357143,
+          "max": 0.022096261160714285
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 1.1859468962925475,
+          "sd": 0.033731635694928166,
+          "ci_lo": 1.17268455490712,
+          "ci_hi": 1.2081583494152028,
+          "min": 1.1619210094409012,
+          "max": 1.2805343966007638
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1419.0
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 112.72627088758681,
+          "sd": 1.0606301231034962,
+          "ci_lo": 112.11942469278972,
+          "ci_hi": 113.34594382392034,
+          "min": 110.95293511284721,
+          "max": 114.28691948784723
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 107.1316909790039,
+          "sd": 2.737671897263903,
+          "ci_lo": 105.41914134979247,
+          "ci_hi": 108.64646896362305,
+          "min": 101.04177474975586,
+          "max": 111.39231872558594
+        },
+        "t_transfer_ms": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 7.718922222222222,
+          "sd": 0.24302775812826502,
+          "ci_lo": 7.637433333333334,
+          "ci_hi": 7.8746561111111095,
+          "min": 7.629555555555555,
+          "max": 8.41
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.015076019965277777,
+          "sd": 0.0004746635900942676,
+          "ci_lo": 0.014916861979166668,
+          "ci_hi": 0.015380187717013886,
+          "min": 0.014901475694444444,
+          "max": 0.01642578125
+        },
+        "r_b": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "min": null,
+          "max": null
+        },
+        "r_c": 1.0,
+        "bytes_transferred": 0,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1099.5
+      },
+      {
+        "tag": "qwen2p5_1p5b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "Qwen/Qwen2.5-1.5B",
+        "params": 1543714304,
+        "n_layers": 28,
+        "bytes_per_layer": 93595648,
+        "decoder_bytes": 2620678144,
+        "n": 10,
+        "t_step_ms": {
+          "n": 10,
+          "mean": 200.81484985351562,
+          "sd": 1.0712807460992575,
+          "ci_lo": 200.1391683959961,
+          "ci_hi": 201.39710415649418,
+          "min": 199.00938720703127,
+          "max": 201.77387695312498
+        },
+        "t_comp_ms": {
+          "n": 10,
+          "mean": 120.54456214904785,
+          "sd": 2.7298973971942995,
+          "ci_lo": 119.18276408195496,
+          "ci_hi": 122.29462308883667,
+          "min": 117.42411422729492,
+          "max": 127.36953353881836
+        },
+        "t_transfer_ms": {
+          "n": 10,
+          "mean": 106.67511138916015,
+          "sd": 0.018254624837334345,
+          "ci_lo": 106.6642635345459,
+          "ci_hi": 106.68540126800538,
+          "min": 106.64373016357422,
+          "max": 106.69678497314453
+        },
+        "energy_per_step_j": {
+          "n": 10,
+          "mean": 12.85066,
+          "sd": 0.6450985595671065,
+          "ci_lo": 12.4481135,
+          "ci_hi": 13.210399999999998,
+          "min": 11.7788,
+          "max": 13.5976
+        },
+        "energy_per_token_j": {
+          "n": 10,
+          "mean": 0.0250989453125,
+          "sd": 0.0012599581241545049,
+          "ci_lo": 0.0243127216796875,
+          "ci_hi": 0.025801562499999996,
+          "min": 0.02300546875,
+          "max": 0.0265578125
+        },
+        "r_b": {
+          "n": 10,
+          "mean": 1.1300149112887152,
+          "sd": 0.02554209704517259,
+          "ci_lo": 1.1172415170101901,
+          "ci_hi": 1.1463561183660655,
+          "min": 1.1006925002471748,
+          "max": 1.1937580291992202
+        },
+        "r_c": 0.5,
+        "bytes_transferred": 1310339072,
+        "logit_valid_frac": 1.0,
+        "clock_mhz": 1032.0
+      }
+    ],
+    "idle": {
+      "n_blocks": 6,
+      "by_board_w": {
+        "0": 28.096739463601534,
+        "1": 28.978885057471263
+      },
+      "mean_w": 28.5378122605364,
+      "blocks": [
+        {
+          "device_index": 0,
+          "block": 0,
+          "seconds": 10.000382478999995,
+          "power_mean_w": 27.878781609195403,
+          "energy_counter_rate_w": 27.95423080937544
+        },
+        {
+          "device_index": 1,
+          "block": 0,
+          "seconds": 10.00028426099999,
+          "power_mean_w": 28.690885057471263,
+          "energy_counter_rate_w": 28.76068244596475
+        },
+        {
+          "device_index": 0,
+          "block": 1,
+          "seconds": 10.00029639600001,
+          "power_mean_w": 28.093241379310342,
+          "energy_counter_rate_w": 28.436257160712227
+        },
+        {
+          "device_index": 1,
+          "block": 1,
+          "seconds": 10.000287352999976,
+          "power_mean_w": 28.98603448275862,
+          "energy_counter_rate_w": 29.065864783655748
+        },
+        {
+          "device_index": 0,
+          "block": 2,
+          "seconds": 10.000314195999977,
+          "power_mean_w": 28.31819540229885,
+          "energy_counter_rate_w": 28.35240917864464
+        },
+        {
+          "device_index": 1,
+          "block": 2,
+          "seconds": 10.000398878999988,
+          "power_mean_w": 29.259735632183908,
+          "energy_counter_rate_w": 29.295231474736493
+        }
+      ],
+      "r5_idle_w": 32.38222333600641,
+      "r5_idle_source": "Round-5 summary p_idle_mean_w (post-settle idle blocks)"
+    },
+    "pairs": [
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_step_ms",
+        "r6": 211.90372009277343,
+        "r5": 216.4281265258789,
+        "rel_diff_pct": -2.0904891179032927
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_comp_ms",
+        "r6": 30.440563106536864,
+        "r5": 35.85405292510986,
+        "rel_diff_pct": -15.098683069053372
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_transfer_ms",
+        "r6": 210.81640625,
+        "r5": 215.38221817016603,
+        "rel_diff_pct": -2.1198648425835867
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_step_j",
+        "r6": 11.2782625,
+        "r5": 11.70021875,
+        "rel_diff_pct": -3.6063962479333918
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_token_j",
+        "r6": 11.2782625,
+        "r5": 11.70021875,
+        "rel_diff_pct": -3.6063962479333918
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "r_b",
+        "r6": 0.14439371691396272,
+        "r5": 0.16646723179525064,
+        "rel_diff_pct": -13.259975938350218
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_step_ms",
+        "r6": 36.31921938004032,
+        "r5": 68.4107675405649,
+        "rel_diff_pct": -46.91008347698416
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_comp_ms",
+        "r6": 31.986830043792725,
+        "r5": 38.19848165512085,
+        "rel_diff_pct": -16.261514442931784
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_step_j",
+        "r6": 2.429456451612903,
+        "r5": 4.139319230769231,
+        "rel_diff_pct": -41.30782584842037
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_token_j",
+        "r6": 2.429456451612903,
+        "r5": 4.139319230769231,
+        "rel_diff_pct": -41.30782584842037
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_step_ms",
+        "r6": 236.22989501953126,
+        "r5": 238.09862518310547,
+        "rel_diff_pct": -0.7848555035280442
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_comp_ms",
+        "r6": 30.959615898132324,
+        "r5": 35.13656969070435,
+        "rel_diff_pct": -11.887767728438984
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_transfer_ms",
+        "r6": 210.8100685119629,
+        "r5": 215.37077102661132,
+        "rel_diff_pct": -2.1176051387608688
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_step_j",
+        "r6": 12.47566875,
+        "r5": 12.7943,
+        "rel_diff_pct": -2.4904156538458477
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_token_j",
+        "r6": 12.47566875,
+        "r5": 12.7943,
+        "rel_diff_pct": -2.4904156538458477
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "r_b",
+        "r6": 0.14686012381114788,
+        "r5": 0.16314446981521719,
+        "rel_diff_pct": -9.981549495679195
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_step_ms",
+        "r6": 243.08079345703126,
+        "r5": 251.14937286376954,
+        "rel_diff_pct": -3.2126615785399166
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_comp_ms",
+        "r6": 137.20518951416017,
+        "r5": 158.5946174621582,
+        "rel_diff_pct": -13.486856168433142
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_transfer_ms",
+        "r6": 210.819913482666,
+        "r5": 215.3724723815918,
+        "rel_diff_pct": -2.113807232922351
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_step_j",
+        "r6": 16.07066,
+        "r5": 16.225875,
+        "rel_diff_pct": -0.9565893981064093
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_token_j",
+        "r6": 0.0313880078125,
+        "r5": 0.031691162109375,
+        "rel_diff_pct": -0.9565893981064093
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "r_b",
+        "r6": 0.6508172560509186,
+        "r5": 0.7363733136681267,
+        "rel_diff_pct": -11.618571182465082
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_step_ms",
+        "r6": 145.8519287109375,
+        "r5": 175.62630615234374,
+        "rel_diff_pct": -16.953256088856655
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_comp_ms",
+        "r6": 136.88675346374512,
+        "r5": 161.16063385009767,
+        "rel_diff_pct": -15.061916676829846
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_step_j",
+        "r6": 9.679085714285714,
+        "r5": 11.482657142857143,
+        "rel_diff_pct": -15.706917015225446
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_token_j",
+        "r6": 0.018904464285714285,
+        "r5": 0.022427064732142857,
+        "rel_diff_pct": -15.706917015225446
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_step_ms",
+        "r6": 296.56728210449216,
+        "r5": 304.0426818847656,
+        "rel_diff_pct": -2.4586678863419182
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_comp_ms",
+        "r6": 134.66885719299316,
+        "r5": 155.95971908569337,
+        "rel_diff_pct": -13.651513363525467
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "t_transfer_ms",
+        "r6": 210.82909240722657,
+        "r5": 215.36379318237306,
+        "rel_diff_pct": -2.105600346343474
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_step_j",
+        "r6": 18.43025,
+        "r5": 19.587,
+        "rel_diff_pct": -5.9057027620360385
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "energy_per_token_j",
+        "r6": 0.03599658203125,
+        "r5": 0.038255859375,
+        "rel_diff_pct": -5.9057027620360385
+      },
+      {
+        "tag": "opt2p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-2.7b",
+        "field": "r_b",
+        "r6": 0.6387559227431848,
+        "r5": 0.7241682759025411,
+        "rel_diff_pct": -11.794544997556768
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_step_ms",
+        "r6": 547.5591125488281,
+        "r5": 550.2896789550781,
+        "rel_diff_pct": -0.49620527345432586
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_comp_ms",
+        "r6": 68.89315738677979,
+        "r5": 145.15383377075196,
+        "rel_diff_pct": -52.53783134961086
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_transfer_ms",
+        "r6": 545.2183990478516,
+        "r5": 548.0086486816406,
+        "rel_diff_pct": -0.5091616054785991
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_step_j",
+        "r6": 28.705825,
+        "r5": 29.6368625,
+        "rel_diff_pct": -3.1414846966341283
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_token_j",
+        "r6": 28.705825,
+        "r5": 29.6368625,
+        "rel_diff_pct": -3.1414846966341283
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "r_b",
+        "r6": 0.1263589171411981,
+        "r5": 0.2648750492507224,
+        "rel_diff_pct": -52.29489621667207
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_step_ms",
+        "r6": 90.5468635559082,
+        "r5": 189.5070007324219,
+        "rel_diff_pct": -52.21977910791929
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_comp_ms",
+        "r6": 70.14809627532959,
+        "r5": 140.8576229095459,
+        "rel_diff_pct": -50.19929001614888
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_step_j",
+        "r6": 6.0416625,
+        "r5": 11.28160625,
+        "rel_diff_pct": -46.44678810696836
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_token_j",
+        "r6": 6.0416625,
+        "r5": 11.28160625,
+        "rel_diff_pct": -46.44678810696836
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_step_ms",
+        "r6": 601.4508117675781,
+        "r5": 600.8118347167969,
+        "rel_diff_pct": 0.10635227434932985
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_comp_ms",
+        "r6": 68.96423015594483,
+        "r5": 147.396484375,
+        "rel_diff_pct": -53.21175369387446
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_transfer_ms",
+        "r6": 545.1909820556641,
+        "r5": 548.0970764160156,
+        "rel_diff_pct": -0.5302152639372479
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_step_j",
+        "r6": 31.2437875,
+        "r5": 32.17860625,
+        "rel_diff_pct": -2.9050939706252863
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_token_j",
+        "r6": 31.2437875,
+        "r5": 32.17860625,
+        "rel_diff_pct": -2.9050939706252863
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "decode",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "r_b",
+        "r6": 0.12649541600865277,
+        "r5": 0.268923781472086,
+        "rel_diff_pct": -52.96235412271159
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_step_ms",
+        "r6": 692.0447814941406,
+        "r5": 716.1465087890625,
+        "rel_diff_pct": -3.365474382563944
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_comp_ms",
+        "r6": 351.5768844604492,
+        "r5": 400.88025970458983,
+        "rel_diff_pct": -12.29877851318308
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_transfer_ms",
+        "r6": 545.1863037109375,
+        "r5": 548.0340423583984,
+        "rel_diff_pct": -0.5196280572655696
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_step_j",
+        "r6": 43.6427,
+        "r5": 45.7887,
+        "rel_diff_pct": -4.686745856510451
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_token_j",
+        "r6": 0.0852396484375,
+        "r5": 0.0894310546875,
+        "rel_diff_pct": -4.686745856510451
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "r_b",
+        "r6": 0.644874774296071,
+        "r5": 0.7314886286170128,
+        "rel_diff_pct": -11.840765656835718
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_step_ms",
+        "r6": 375.23883056640625,
+        "r5": 423.1247843424479,
+        "rel_diff_pct": -11.317217886552847
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_comp_ms",
+        "r6": 363.16725463867186,
+        "r5": 412.10669708251953,
+        "rel_diff_pct": -11.875430025843068
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_step_j",
+        "r6": 24.279566666666668,
+        "r5": 27.784366666666667,
+        "rel_diff_pct": -12.614287890912273
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "resident",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_token_j",
+        "r6": 0.047421028645833335,
+        "r5": 0.054266341145833334,
+        "rel_diff_pct": -12.614287890912273
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_step_ms",
+        "r6": 799.7160522460938,
+        "r5": 832.705712890625,
+        "rel_diff_pct": -3.9617430424503866
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_comp_ms",
+        "r6": 352.6723037719727,
+        "r5": 416.46866912841796,
+        "rel_diff_pct": -15.31840690200244
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "t_transfer_ms",
+        "r6": 545.2359558105468,
+        "r5": 548.0912384033203,
+        "rel_diff_pct": -0.520950234689285
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_step_j",
+        "r6": 48.96365,
+        "r5": 51.50495,
+        "rel_diff_pct": -4.934088859420307
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "energy_per_token_j",
+        "r6": 0.09563212890625,
+        "r5": 0.10059560546875,
+        "rel_diff_pct": -4.934088859420307
+      },
+      {
+        "tag": "opt6p7b",
+        "phase": "prefill",
+        "policy": "sync_pinned",
+        "model_id": "facebook/opt-6.7b",
+        "field": "r_b",
+        "r6": 0.6468256434947635,
+        "r5": 0.7598545636189901,
+        "rel_diff_pct": -14.875072880512713
+      }
+    ],
+    "session_spread_pct": {
+      "max_abs_rel_diff_pct": 53.21175369387446,
+      "median_abs_rel_diff_pct": 7.943626128857616
+    },
+    "checks": {
+      "logit_valid_frac_min": 1.0,
+      "t_step_spread_pct": 3.6636087125071652,
+      "t_step_max_spread_pct": 16.953256088856655,
+      "energy_spread_pct": 5.419895810728173,
+      "energy_max_spread_pct": 15.706917015225446,
+      "t_step_spread_pct_decode": 1.4376723107156684,
+      "t_step_max_spread_pct_decode": 52.21977910791929,
+      "n_pairs_prefill": 32,
+      "n_pairs_decode": 32
+    }
+  },
+  "z3c": {
+    "rows": [],
+    "checks": {
+      "resident_first_ms": 14.88755931854248,
+      "resident_last_ms": 19.62491349845097,
+      "resident_ratio": 1.3182089205184966,
+      "resident_energy_ratio": 1.346776811298475,
+      "sync_pinned_first_ms": 57.73211495535714,
+      "sync_pinned_last_ms": 68.74234282394936,
+      "sync_pinned_ratio": 1.1907123596131228,
+      "sync_pinned_energy_ratio": 1.3130373519534613
+    },
+    "gap_decode": {
+      "n": 70,
+      "n_resident": 10,
+      "resident_ms": 27.356410585600756,
+      "off_ratio_min": 4.551284280552628,
+      "off_ratio_max": 15.58535527596501,
+      "overlap_speedup": {
+        "0.25": 1.0825551913583813,
+        "0.5": 1.121370221362731
+      },
+      "rb_min": 0.07251061987650954,
+      "rb_max": 0.2962743215279748,
+      "logit_valid_frac": 1.0
+    },
+    "kv_sweep": [
+      {
+        "seq_len": 128,
+        "policy": "resident",
+        "t_step_ms": 14.88755931854248,
+        "energy_j": 0.98172578125,
+        "kv_bytes": 25165824,
+        "t_comp_ms": 14.464212846755983,
+        "logit_valid_frac": 1.0
+      },
+      {
+        "seq_len": 512,
+        "policy": "resident",
+        "t_step_ms": 14.69975233078003,
+        "energy_j": 0.962303125,
+        "kv_bytes": 100663296,
+        "t_comp_ms": 16.919548749923706,
+        "logit_valid_frac": 1.0
+      },
+      {
+        "seq_len": 1024,
+        "policy": "resident",
+        "t_step_ms": 14.32625322341919,
+        "energy_j": 0.9583484375,
+        "kv_bytes": 201326592,
+        "t_comp_ms": 18.903185653686524,
+        "logit_valid_frac": 1.0
+      },
+      {
+        "seq_len": 2048,
+        "policy": "resident",
+        "t_step_ms": 19.62491349845097,
+        "energy_j": 1.3221655172413793,
+        "kv_bytes": 402653184,
+        "t_comp_ms": 25.203481292724607,
+        "logit_valid_frac": 1.0
+      },
+      {
+        "seq_len": 128,
+        "policy": "sync_pinned",
+        "t_step_ms": 57.73211495535714,
+        "energy_j": 2.969542857142857,
+        "kv_bytes": 25165824,
+        "t_comp_ms": 14.98148798942566,
+        "logit_valid_frac": 1.0
+      },
+      {
+        "seq_len": 512,
+        "policy": "sync_pinned",
+        "t_step_ms": 59.873199821920956,
+        "energy_j": 3.1378176470588235,
+        "kv_bytes": 100663296,
+        "t_comp_ms": 16.37639842033386,
+        "logit_valid_frac": 1.0
+      },
+      {
+        "seq_len": 1024,
+        "policy": "sync_pinned",
+        "t_step_ms": 62.806990432739255,
+        "energy_j": 3.40750625,
+        "kv_bytes": 201326592,
+        "t_comp_ms": 17.037651443481447,
+        "logit_valid_frac": 1.0
+      },
+      {
+        "seq_len": 2048,
+        "policy": "sync_pinned",
+        "t_step_ms": 68.74234282394936,
+        "energy_j": 3.8991206896551724,
+        "kv_bytes": 402653184,
+        "t_comp_ms": 25.051929569244386,
+        "logit_valid_frac": 1.0
+      }
+    ]
+  },
+  "excluded_uncached_decode": {
+    "rule": "decode steps recorded without an effective KV cache (transformers 5.20.2 accepts and ignores cache=; past_key_values is the argument). Decode records of the first Round-6 session, Round-5 decode blocks and Round-4 large_decode are archived and excluded from the design-law evidence; their prefill records are unaffected.",
+    "r4_large_decode_records": 40,
+    "r5_decode_records": 210
+  },
+  "crossover_r6": {
+    "rows": [
+      {
+        "policy": "dual_gpu_shard",
+        "n_windows": 10,
+        "t_lat_ms": {
+          "n": 10,
+          "mean": 83.67860054999596,
+          "sd": 2.117264885270562,
+          "ci_lo": 82.50741310374792,
+          "ci_hi": 84.95751241250105,
+          "min": 80.44859250000513,
+          "max": 87.27156049999962
+        },
+        "t_thru_ms": {
+          "n": 10,
+          "mean": 77.37313117000042,
+          "sd": 0.5712799948962056,
+          "ci_lo": 77.0317065347509,
+          "ci_hi": 77.70734858949888,
+          "min": 76.49711620000517,
+          "max": 78.17833249999921
+        },
+        "energy_step_j": {
+          "n": 10,
+          "mean": 9.78671,
+          "sd": 0.33852352437541977,
+          "ci_lo": 9.58482725,
+          "ci_hi": 9.982032499999999,
+          "min": 9.2345,
+          "max": 10.2325
+        },
+        "boards": [
+          0,
+          1
+        ],
+        "board_energy_j": [
+          50.705,
+          48.3
+        ]
+      },
+      {
+        "policy": "host_overlap_pinned",
+        "n_windows": 10,
+        "t_lat_ms": {
+          "n": 10,
+          "mean": 113.53476599998942,
+          "sd": 2.0982779364502004,
+          "ci_lo": 112.36189280998715,
+          "ci_hi": 114.8182648099904,
+          "min": 110.04919999996332,
+          "max": 118.006087499964
+        },
+        "t_thru_ms": {
+          "n": 10,
+          "mean": 116.5909965222233,
+          "sd": 2.272282056663306,
+          "ci_lo": 115.2907681675021,
+          "ci_hi": 117.93210865305593,
+          "min": 113.40502000000343,
+          "max": 120.48976855555162
+        },
+        "energy_step_j": {
+          "n": 10,
+          "mean": 7.814977777777777,
+          "sd": 0.3981341179267847,
+          "ci_lo": 7.585088611111111,
+          "ci_hi": 8.046677777777777,
+          "min": 7.428222222222222,
+          "max": 8.239777777777778
+        },
+        "boards": [
+          0
+        ],
+        "board_energy_j": [
+          73.455
+        ]
+      },
+      {
+        "policy": "host_sync_pageable",
+        "n_windows": 10,
+        "t_lat_ms": {
+          "n": 10,
+          "mean": 206.06481660000497,
+          "sd": 1.8942788646358684,
+          "ci_lo": 204.99738309876471,
+          "ci_hi": 207.23624012499874,
+          "min": 203.38121800000408,
+          "max": 209.86226549999287
+        },
+        "t_thru_ms": {
+          "n": 10,
+          "mean": 210.0647658599985,
+          "sd": 1.8725163002562957,
+          "ci_lo": 208.96504996999724,
+          "ci_hi": 211.1720717214985,
+          "min": 206.94544619999533,
+          "max": 213.1478291999997
+        },
+        "energy_step_j": {
+          "n": 10,
+          "mean": 13.977,
+          "sd": 0.8756837227117001,
+          "ci_lo": 13.4355195,
+          "ci_hi": 14.461882999999998,
+          "min": 12.698,
+          "max": 14.889199999999999
+        },
+        "boards": [
+          0
+        ],
+        "board_energy_j": [
+          71.866
+        ]
+      },
+      {
+        "policy": "host_sync_pinned",
+        "n_windows": 10,
+        "t_lat_ms": {
+          "n": 10,
+          "mean": 136.52965004999658,
+          "sd": 1.7610643219370603,
+          "ci_lo": 135.50884036124543,
+          "ci_hi": 137.52639986875457,
+          "min": 133.41713750000395,
+          "max": 139.1805204999912
+        },
+        "t_thru_ms": {
+          "n": 10,
+          "mean": 143.55787707142764,
+          "sd": 2.0319653603687584,
+          "ci_lo": 142.39391278357013,
+          "ci_hi": 144.745109270713,
+          "min": 141.2299749999956,
+          "max": 146.31273142857384
+        },
+        "energy_step_j": {
+          "n": 10,
+          "mean": 9.220385714285715,
+          "sd": 0.30801437851115726,
+          "ci_lo": 9.017156785714286,
+          "ci_hi": 9.340761071428572,
+          "min": 8.357571428571429,
+          "max": 9.412571428571429
+        },
+        "boards": [
+          0
+        ],
+        "board_energy_j": [
+          64.728
+        ]
+      },
+      {
+        "policy": "resident",
+        "n_windows": 10,
+        "t_lat_ms": {
+          "n": 10,
+          "mean": 108.69758205000153,
+          "sd": 2.3328086223555156,
+          "ci_lo": 107.35493055000902,
+          "ci_hi": 110.06224704749627,
+          "min": 105.16355100000396,
+          "max": 112.69159899998726
+        },
+        "t_thru_ms": {
+          "n": 10,
+          "mean": 108.97401685999853,
+          "sd": 2.4810504757689085,
+          "ci_lo": 107.5020102607482,
+          "ci_hi": 110.39646013674863,
+          "min": 104.95424279999952,
+          "max": 112.24969259999966
+        },
+        "energy_step_j": {
+          "n": 10,
+          "mean": 7.3711199999999995,
+          "sd": 0.20743663450155864,
+          "ci_lo": 7.2355297499999995,
+          "ci_hi": 7.449590249999999,
+          "min": 6.786700000000001,
+          "max": 7.4831
+        },
+        "boards": [
+          0
+        ],
+        "board_energy_j": [
+          74.831
+        ]
+      }
+    ],
+    "checks": {
+      "p_idle_w": 28.5378122605364,
+      "dual_vs_resident": {
+        "label": "dual_gpu_shard vs resident",
+        "t1_ms": 108.69758205000153,
+        "t2_ms": 83.67860054999596,
+        "e1_j": 7.3711199999999995,
+        "e2_j": 9.78671,
+        "idle_share1_j": 3.101991189717195,
+        "idle_share2_j": 4.776008385440405,
+        "e_dyn1_j": 4.269128810282805,
+        "e_dyn2_j": 5.010701614559594,
+        "phi_dyn_over_idle": 1.376254331229102,
+        "gamma_dyn2_over_dyn1": 1.1737058864306473,
+        "measured_speedup": 1.2989890047821406,
+        "measured_ratio_e2_e1": 1.3277100359239844,
+        "predicted_ratio_e2_e1": 1.2271048627241465,
+        "accounting_ratio_with_measured_gamma": 1.3277100359239844,
+        "predicted_ratio_from_gamma": 1.3277100359239844,
+        "pred_err_pct": -7.577345239378595,
+        "accounting_err_pct": 0.0,
+        "crossover_speedup_s_star": 2.6283401356733855,
+        "crossover_speedup_s_star_gamma1": 2.0,
+        "energy_saving_predicted": false,
+        "measured_energy_saving": false,
+        "required_gamma_at_measured_s": 0.6078784993108897
+      },
+      "dual_vs_host_sync": {
+        "label": "dual_gpu_shard vs host_sync_pinned",
+        "t1_ms": 136.52965004999658,
+        "t2_ms": 83.67860054999596,
+        "e1_j": 9.220385714285715,
+        "e2_j": 9.78671,
+        "idle_share1_j": 3.8962575211235357,
+        "idle_share2_j": 4.776008385440405,
+        "e_dyn1_j": 5.32412819316218,
+        "e_dyn2_j": 5.010701614559594,
+        "phi_dyn_over_idle": 1.366472355663724,
+        "gamma_dyn2_over_dyn1": 0.941130910595819,
+        "measured_speedup": 1.6315957622692718,
+        "measured_ratio_e2_e1": 1.0614208888069447,
+        "predicted_ratio_e2_e1": 1.0954136726572963,
+        "accounting_ratio_with_measured_gamma": 1.0614208888069447,
+        "predicted_ratio_from_gamma": 1.0614208888069447,
+        "pred_err_pct": 3.202573475688801,
+        "accounting_err_pct": 0.0,
+        "crossover_speedup_s_star": 1.8510925897632196,
+        "crossover_speedup_s_star_gamma1": 2.0,
+        "energy_saving_predicted": false,
+        "measured_energy_saving": false,
+        "required_gamma_at_measured_s": 0.8347615173040462
+      }
+    }
+  },
+  "crossover_r5": {
+    "checks": {
+      "dual_vs_host_sync": {
+        "accounting_err_pct": 0.0,
+        "accounting_ratio_with_measured_gamma": 1.0614208888069447,
+        "crossover_speedup_s_star": 1.8219930875488133,
+        "crossover_speedup_s_star_gamma1": 2.0,
+        "e1_j": 9.220385714285715,
+        "e2_j": 9.78671,
+        "e_dyn1_j": 4.799252094379928,
+        "e_dyn2_j": 4.367311737091123,
+        "energy_saving_predicted": false,
+        "gamma_dyn2_over_dyn1": 0.9099984020854791,
+        "idle_share1_j": 4.421133619905787,
+        "idle_share2_j": 5.419398262908876,
+        "label": "dual_gpu_shard vs host_sync_pinned",
+        "measured_energy_saving": false,
+        "measured_ratio_e2_e1": 1.0614208888069447,
+        "measured_speedup": 1.6315957622692718,
+        "phi_dyn_over_idle": 1.0855252310791272,
+        "pred_err_pct": 4.413539966840806,
+        "predicted_ratio_e2_e1": 1.1082671239508362,
+        "predicted_ratio_from_gamma": 1.0614208888069447,
+        "required_gamma_at_measured_s": 0.7919957894747625,
+        "t1_ms": 136.52965004999658,
+        "t2_ms": 83.67860054999596
+      },
+      "dual_vs_resident": {
+        "accounting_err_pct": 0.0,
+        "accounting_ratio_with_measured_gamma": 1.3277100359239844,
+        "crossover_speedup_s_star": 2.343604564572576,
+        "crossover_speedup_s_star_gamma1": 2.0,
+        "e1_j": 7.3711199999999995,
+        "e2_j": 9.78671,
+        "e_dyn1_j": 3.851250621972968,
+        "e_dyn2_j": 4.367311737091123,
+        "energy_saving_predicted": false,
+        "gamma_dyn2_over_dyn1": 1.1339983204868087,
+        "idle_share1_j": 3.5198693780270314,
+        "idle_share2_j": 5.419398262908876,
+        "label": "dual_gpu_shard vs resident",
+        "measured_energy_saving": false,
+        "measured_ratio_e2_e1": 1.3277100359239844,
+        "measured_speedup": 1.2989890047821406,
+        "phi_dyn_over_idle": 1.0941458924625447,
+        "pred_err_pct": -5.273080689201528,
+        "predicted_ratio_e2_e1": 1.257698814411086,
+        "predicted_ratio_from_gamma": 1.3277100359239844,
+        "required_gamma_at_measured_s": 0.5067760913703588,
+        "t1_ms": 108.69758205000153,
+        "t2_ms": 83.67860054999596
+      },
+      "p_idle_w": 32.38222333600641
+    }
+  },
+  "boundary_r6": {
+    "rows": [
+      {
+        "short": "GDDR6 on-board",
+        "bandwidth_gbs": 116.83135456407976,
+        "pj_per_bit": 68.71425150031293,
+        "class": "measured"
+      },
+      {
+        "short": "PCIe P2P",
+        "bandwidth_gbs": 9.88441022442391,
+        "pj_per_bit": 942.6418201703774,
+        "class": "measured"
+      },
+      {
+        "short": "Host pinned",
+        "bandwidth_gbs": 12.338628618340723,
+        "pj_per_bit": 410.40450172579807,
+        "class": "measured"
+      },
+      {
+        "short": "GPU\u2192host",
+        "bandwidth_gbs": 13.115043828929569,
+        "pj_per_bit": 399.12015199661255,
+        "class": "measured"
+      },
+      {
+        "short": "HBM2 (lit.)",
+        "bandwidth_gbs": 900.0,
+        "pj_per_bit": 3.9,
+        "class": "literature"
+      },
+      {
+        "short": "DRAM I/O (lit.)",
+        "bandwidth_gbs": 51.2,
+        "pj_per_bit": 15.0,
+        "class": "literature"
+      },
+      {
+        "short": "SRAM (lit.)",
+        "bandwidth_gbs": 4000.0,
+        "pj_per_bit": 0.9,
+        "class": "literature"
+      },
+      {
+        "short": "HBM3e H200 (ds)",
+        "bandwidth_gbs": 4800.0,
+        "pj_per_bit": 3.9,
+        "class": "datasheet"
+      },
+      {
+        "short": "HBM3 H100 (ds)",
+        "bandwidth_gbs": 3350.0,
+        "pj_per_bit": 3.9,
+        "class": "datasheet"
+      },
+      {
+        "short": "PCIe Gen5 (ds)",
+        "bandwidth_gbs": 63.0,
+        "pj_per_bit": 60.0,
+        "class": "datasheet"
+      }
+    ],
+    "note": "measured links from R4 X1 512 MiB; literature HBM2 3.9 pJ/bit (O'Connor 2017), DRAM I/O 10-20 pJ/bit and SRAM 0.16-1.6 pJ/bit (Horowitz 2014); datasheet bandwidths NVIDIA H100/H200 and PCIe Gen5; datasheet points carry no measured per-bit energy and are drawn at the HBM2 reference only as bandwidth anchors (labelled datasheet)."
+  },
+  "n_points_law": 90
+}
