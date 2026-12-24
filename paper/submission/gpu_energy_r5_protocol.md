@@ -82,7 +82,7 @@ The GPU is left idle for this block; the CPU performs all work.
 
 **Y2a — `facebook/opt-2.7b`** (32 layers, $d=2560$; fallback `gpt2-xl`), fp16
 weights on a single T4, $T=512$ prefill, autoregressive decode after a
-512-token prefill with a pilot-calibrated decode window of 16–64 consecutive
+512-token prefill with a pilot-calibrated decode window of 16–128 consecutive
 single-token steps (see the decode-window amendment below):
 
 - `resident` (single board, weights fp16) prefill and decode;
@@ -138,7 +138,7 @@ per token, logits against the fp16 resident reference forward (max abs diff).
 **Y3b — decode capacity-limited grid (fp32)**: resident and `sync_pinned` at
 $f\in\{0,0.25,0.5,0.75\}$, `overlap_pinned` at $f\in\{0.25,0.5\}$; each window
 builds a fresh 512-token KV cache with the policy installed, then runs a
-pilot-calibrated window of 16–64 consecutive single-token decode steps over the
+pilot-calibrated window of 16–128 consecutive single-token decode steps over the
 fixed greedy token sequence; 10 windows per point; $T_{\mathrm{comp}}$ = isolated resident one-token decode,
 $T_{\mathrm{transfer}}$ = isolated copy of the offloaded layers, $R_B$, step
 latency and energy per token, logits at step 32 against the resident reference.
@@ -162,7 +162,7 @@ logits at the last position against the resident reference at the same batch.
   recovery).
 
 **Y4b — KV-cache growth**: `facebook/opt-350m` fp32, batch 1, decode with
-prompt length $S\in\{128,512,1024,2048\}$ (pilot-calibrated 16–64 decode steps
+prompt length $S\in\{128,512,1024,2048\}$ (pilot-calibrated 16–128 decode steps
 per window), policies
 `resident` and `sync_pinned` $f=0.5$; 10 windows per point; record per-step
 latency, energy per token, isolated resident $T_{\mathrm{comp}}(S)$, $R_B$ and
@@ -189,11 +189,11 @@ zero or quantized increments of the NVML cumulative energy counter, because the
 counter is updated coarsely. Before any measurement session was run, the decode
 windows of Y2, Y3b and Y4b were changed from fixed step counts (16 or 32) to a
 pilot-calibrated step count: after timing 4 decode tokens, the window runs
-$D=\mathrm{clamp}(\lceil 1.5\,\mathrm{s}/t_{\mathrm{token}}\rceil,16,64)$
-consecutive decode steps, so that every window lasts at least about 1.5 s (the
-same ~1 s scale as the prefill windows). The greedy reference sequence and the
-per-step reference logits are computed for 64 steps, and the logit check is made
-at step $D$. The exact $D$ chosen per point is recorded in each raw record
+$D=\mathrm{clamp}(\lceil 2.0\,\mathrm{s}/t_{\mathrm{token}}\rceil,16,128)$
+consecutive decode steps, so that every window lasts at least about 2 s (twice the ~1 s prefill
+windows, for a wider margin over the counter update interval). The greedy
+reference sequence and the per-step reference logits are computed for 128 steps,
+and the logit check is made at step $D$. The exact $D$ chosen per point is recorded in each raw record
 (`decode_steps`, `steps_per_window`) and in `run_info_r5_t4.json`.
 
 ## Y5 — Energy-versus-bandwidth-density design boundary (analysis only; no GPU)

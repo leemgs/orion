@@ -2007,8 +2007,8 @@ Y1_THREAD_SETTINGS = ["1", "default"]
 
 # Y2 industrial-scale released checkpoints (fp16)
 Y2_DECODE_MIN_STEPS = 16
-Y2_DECODE_MAX_STEPS = 64
-Y2_DECODE_TARGET_S = 1.5
+Y2_DECODE_MAX_STEPS = 128
+Y2_DECODE_TARGET_S = 2.0
 Y2_MODELS = [
     {"tag": "opt2p7b", "model_ids": ["facebook/opt-2.7b", "gpt2-xl"],
      "seed_off": 21, "seq": 512},
@@ -2027,8 +2027,8 @@ Y3_MODEL_ID = "facebook/opt-1.3b"
 Y3_FALLBACK_MODEL_ID = "gpt2-large"
 Y3_SEQ = 512
 Y3_DECODE_MIN_STEPS = 16
-Y3_DECODE_MAX_STEPS = 64
-Y3_DECODE_TARGET_S = 1.5
+Y3_DECODE_MAX_STEPS = 128
+Y3_DECODE_TARGET_S = 2.0
 Y3_DECODE_POINTS = [
     {"policy": "resident", "frac": 1.0},
     {"policy": "sync_pinned", "frac": 0.0},
@@ -2052,8 +2052,8 @@ Y4_POLICIES = ["resident", "sync_pinned", "overlap_pinned"]
 Y4_FRAC = 0.5
 Y4_KV_SEQLENS = [128, 512, 1024, 2048]
 Y4_KV_DECODE_MIN_STEPS = 16
-Y4_KV_DECODE_MAX_STEPS = 64
-Y4_KV_DECODE_TARGET_S = 1.5
+Y4_KV_DECODE_MAX_STEPS = 128
+Y4_KV_DECODE_TARGET_S = 2.0
 Y4_KV_POLICIES = ["resident", "sync_pinned"]
 Y4_WINDOWS = 10
 Y4_WARMUP = 3
