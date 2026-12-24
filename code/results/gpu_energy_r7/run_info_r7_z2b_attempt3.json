@@ -1,0 +1,486 @@
+{
+  "session": "r7_z2b",
+  "started_utc": "2026-12-24T09:58:16Z",
+  "script": "gpu_energy_r7_probe.py",
+  "script_sha256": "a722064c325f7669cdab2d6e0faa6a5313c53f418ed0e981e6007c60e1d6d07d",
+  "protocol": "paper/submission/gpu_energy_r7_protocol.md",
+  "smoke_test": false,
+  "seed": 20261224,
+  "device_index": 0,
+  "device_name": "Tesla T4",
+  "nvml_driver_version": "580.178.04",
+  "nvml_version": "13.580.178.04",
+  "memory_total_bytes": 16106127360,
+  "l2_cache_size_bytes": 4194304,
+  "multi_processor_count": 40,
+  "power_limit_w": 70.0,
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "gpu_count": 2,
+  "rapl": {
+    "available": false,
+    "domains": [],
+    "error": "no intel-rapl energy_uj domains under /sys/class/powercap (paths: [])"
+  },
+  "host_rapl_paths": [],
+  "cpu": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "logical_cpus": 4,
+    "avx2": true,
+    "meminfo_MemTotal": "32869168 kB",
+    "meminfo_MemFree": "25587572 kB",
+    "meminfo_MemAvailable": "31069180 kB",
+    "meminfo_Buffers": "1017872 kB",
+    "meminfo_Cached": "4475524 kB",
+    "cache_index0_size": "32K",
+    "cache_index1_size": "32K",
+    "cache_index2_size": "1024K",
+    "cache_index3_size": "39424K",
+    "disk_free_gb": 20.9,
+    "disk_total_gb": 21.0
+  },
+  "capability": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_memory_bytes": 15636037632,
+        "l2_cache_size_bytes": 4194304,
+        "multi_processor_count": 40,
+        "major": 7,
+        "minor": 5
+      }
+    ],
+    "peer_access_0_to_1": false,
+    "peer_access_1_to_0": false,
+    "pynvml": "unknown",
+    "libraries": {
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "huggingface_hub": "1.33.0",
+      "bitsandbytes": "MISSING: ModuleNotFoundError",
+      "numpy": "2.1.3",
+      "scipy": "1.16.3"
+    },
+    "huggingface_http_status": 200,
+    "nvidia_smi_attempts": [
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "40"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 40.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "50"
+        ],
+        "returncode": 2,
+        "stdout": "Provided power limit 50.00 W is not a valid power limit which should be between 60.00 W and 70.00 W for GPU 00000000:00:04.0\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-pl",
+          "60"
+        ],
+        "returncode": 4,
+        "stdout": "Failed to set power management limit for GPU 00000000:00:04.0: Insufficient Permissions\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "--lock-gpu-clocks=100,1590"
+        ],
+        "returncode": 4,
+        "stdout": "The current user does not have permission to change clocks for GPU 00000000:00:04.0.\nTerminating early due to previous errors.\n",
+        "stderr": ""
+      },
+      {
+        "cmd": [
+          "nvidia-smi",
+          "-q",
+          "-d",
+          "POWER,CLOCK"
+        ],
+        "returncode": 0,
+        "stdout": "                    : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+        "stderr": ""
+      }
+    ],
+    "power_limit_mw_before": 70000,
+    "nvml_set_power_limit_40w": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_nvml_attempt": 70000,
+    "power_limit_restore_attempt": "NVMLError_NoPermission(4)",
+    "power_limit_mw_after_restore": 70000
+  },
+  "grid": {
+    "z2_model_ids": [
+      "facebook/opt-1.3b",
+      "gpt2-large"
+    ],
+    "z2_grid": [
+      [
+        16,
+        1536
+      ],
+      [
+        12,
+        2048
+      ],
+      [
+        16,
+        1792
+      ],
+      [
+        14,
+        2048
+      ],
+      [
+        16,
+        1920
+      ],
+      [
+        24,
+        1024
+      ],
+      [
+        32,
+        768
+      ],
+      [
+        48,
+        512
+      ],
+      [
+        32,
+        1024
+      ],
+      [
+        64,
+        512
+      ]
+    ],
+    "z2_policies": [
+      "resident",
+      "sync_pinned"
+    ],
+    "z2_frac": 0.5,
+    "z2_decode_min_steps": 16,
+    "z2_decode_max_steps": 128,
+    "z2_decode_target_s": 2.0,
+    "z2_windows": 10,
+    "z2_warmup": 2,
+    "z3d_models": [
+      {
+        "tag": "mistral7b",
+        "model_ids": [
+          "mistralai/Mistral-7B-v0.3"
+        ],
+        "seed_off": 24,
+        "seq": 512,
+        "decode_min_steps": 16,
+        "decode_max_steps": 128,
+        "decode_target_s": 2.0
+      },
+      {
+        "tag": "smollm2_1p7b",
+        "model_ids": [
+          "HuggingFaceTB/SmolLM2-1.7B",
+          "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+        ],
+        "seed_off": 25,
+        "seq": 512,
+        "decode_min_steps": 16,
+        "decode_max_steps": 128,
+        "decode_target_s": 2.0
+      }
+    ],
+    "z2b_grid": [
+      [
+        16,
+        1536
+      ],
+      [
+        12,
+        2048
+      ],
+      [
+        16,
+        1792
+      ],
+      [
+        14,
+        2048
+      ],
+      [
+        16,
+        1920
+      ],
+      [
+        24,
+        1024
+      ],
+      [
+        32,
+        768
+      ],
+      [
+        48,
+        512
+      ],
+      [
+        32,
+        1024
+      ],
+      [
+        64,
+        512
+      ]
+    ],
+    "z2b_note": "batched KV boundary grid above the Round-6 maximum B*S=16384",
+    "y2_frac": 0.5,
+    "y2_windows": 10,
+    "y2_warmup": 3,
+    "y2_target_window_s": 1.0,
+    "power_sample_s": 0.05
+  },
+  "z2b": {
+    "requested": [
+      "facebook/opt-1.3b",
+      "gpt2-large"
+    ],
+    "device_map": {
+      "": "cuda:0"
+    },
+    "revision_sha": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+    "loaded": true,
+    "model_id": "facebook/opt-1.3b",
+    "load_kwargs": [
+      "dtype",
+      "low_cpu_mem_usage"
+    ],
+    "param_dtype": "torch.float16",
+    "n_layers": 24,
+    "hidden_size": 2048,
+    "vocab_size": 50272,
+    "n_params": 1315758080,
+    "n_heads": 32,
+    "n_kv_heads": 32,
+    "head_dim": 64,
+    "bytes_per_layer": 100716544,
+    "decoder_param_bytes": 2417197056,
+    "n_resident_layers": 12,
+    "n_offloaded_layers": 12,
+    "kv_bytes_per_token": 196608,
+    "max_position_embeddings": 2048,
+    "position_ids_mode": "clamped_to_max_position_embeddings-1 for decode steps past it",
+    "weight_to_kv_transition_tokens": 12294.5,
+    "grid": [
+      [
+        16,
+        1536
+      ],
+      [
+        12,
+        2048
+      ],
+      [
+        16,
+        1792
+      ],
+      [
+        14,
+        2048
+      ],
+      [
+        16,
+        1920
+      ],
+      [
+        24,
+        1024
+      ],
+      [
+        32,
+        768
+      ],
+      [
+        48,
+        512
+      ],
+      [
+        32,
+        1024
+      ],
+      [
+        64,
+        512
+      ]
+    ],
+    "policies": [
+      "resident",
+      "sync_pinned"
+    ],
+    "decode_min_steps": 16,
+    "decode_max_steps": 128,
+    "decode_target_s": 2.0,
+    "chunked_prefill_check": {
+      "shape": [
+        2,
+        512
+      ],
+      "chunk": 128,
+      "max_abs_logit_diff": 0.03125,
+      "tolerance": 0.001,
+      "ok": false,
+      "cache_len": 512
+    },
+    "points": [
+      {
+        "batch": 16,
+        "seq_len": 1536,
+        "logits_to_keep_kw": "past_key_values/logits_to_keep",
+        "cache_kind": "layers",
+        "cache_len": 1536,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 104.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 102.81 MiB is free. Including non-PyTorch memory, this process has 14.46 GiB memory in use. Of the allocated memory 12.10 GiB is allocated by PyTorch, and 2.22 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 12,
+        "seq_len": 2048,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 36.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 30.81 MiB is free. Including non-PyTorch memory, this process has 14.53 GiB memory in use. Of the allocated memory 13.74 GiB is allocated by PyTorch, and 658.76 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 16,
+        "seq_len": 1792,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 40.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 22.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 13.92 GiB is allocated by PyTorch, and 482.11 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 14,
+        "seq_len": 2048,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 36.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 30.81 MiB is free. Including non-PyTorch memory, this process has 14.53 GiB memory in use. Of the allocated memory 13.75 GiB is allocated by PyTorch, and 649.18 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 16,
+        "seq_len": 1920,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 40.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 22.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 13.92 GiB is allocated by PyTorch, and 482.10 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 24,
+        "seq_len": 1024,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 48.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 6.81 MiB is free. Including non-PyTorch memory, this process has 14.55 GiB memory in use. Of the allocated memory 13.76 GiB is allocated by PyTorch, and 657.74 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 32,
+        "seq_len": 768,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 38.81 MiB is free. Including non-PyTorch memory, this process has 14.52 GiB memory in use. Of the allocated memory 14.01 GiB is allocated by PyTorch, and 375.35 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 48,
+        "seq_len": 512,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 96.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 6.81 MiB is free. Including non-PyTorch memory, this process has 14.55 GiB memory in use. Of the allocated memory 14.07 GiB is allocated by PyTorch, and 341.45 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 32,
+        "seq_len": 1024,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 38.81 MiB is free. Including non-PyTorch memory, this process has 14.52 GiB memory in use. Of the allocated memory 14.01 GiB is allocated by PyTorch, and 375.29 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      },
+      {
+        "batch": 64,
+        "seq_len": 512,
+        "ok": false,
+        "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 102.81 MiB is free. Including non-PyTorch memory, this process has 14.46 GiB memory in use. Of the allocated memory 12.31 GiB is allocated by PyTorch, and 2.00 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+      }
+    ]
+  },
+  "idle_baseline": [
+    {
+      "where": "before",
+      "device_index": 0,
+      "seconds": 3.000493250000005,
+      "power_mean_w": 28.255846153846154,
+      "power_min_w": 28.017,
+      "power_max_w": 28.805,
+      "power_samples_n": 26,
+      "energy_counter_j": 84.924,
+      "energy_counter_rate_w": 28.303346458119798,
+      "pcie_rx_mean_kbs": 301.4230769230769,
+      "pcie_tx_mean_kbs": 489.6923076923077
+    },
+    {
+      "where": "before",
+      "device_index": 1,
+      "seconds": 3.000463160999999,
+      "power_mean_w": 27.82026923076923,
+      "power_min_w": 27.412,
+      "power_max_w": 28.592,
+      "power_samples_n": 26,
+      "energy_counter_j": 83.559,
+      "energy_counter_rate_w": 27.848700522672416,
+      "pcie_rx_mean_kbs": 333.38461538461536,
+      "pcie_tx_mean_kbs": 474.6923076923077
+    },
+    {
+      "where": "after",
+      "device_index": 0,
+      "seconds": 3.0003831790000106,
+      "power_mean_w": 36.43388888888889,
+      "power_min_w": 30.068,
+      "power_max_w": 43.611,
+      "power_samples_n": 27,
+      "energy_counter_j": 112.6,
+      "energy_counter_rate_w": 37.52853995052996,
+      "pcie_rx_mean_kbs": 292.22222222222223,
+      "pcie_tx_mean_kbs": 476.962962962963
+    },
+    {
+      "where": "after",
+      "device_index": 1,
+      "seconds": 3.000396405999993,
+      "power_mean_w": 28.251807692307693,
+      "power_min_w": 27.986,
+      "power_max_w": 28.773,
+      "power_samples_n": 26,
+      "energy_counter_j": 84.962,
+      "energy_counter_rate_w": 28.316925000342838,
+      "pcie_rx_mean_kbs": 327.7307692307692,
+      "pcie_tx_mean_kbs": 485.96153846153845
+    }
+  ],
+  "finished_utc": "2026-12-24T09:59:38Z",
+  "n_records": 0,
+  "records_by_experiment": {}
+}

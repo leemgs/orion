@@ -228,6 +228,22 @@ difference is recorded in the run info (`chunked_prefill_check`). Everything
 else in the Z2B block (grid order, policies, windows, restore check, cache
 growth check, logit check, OOM recording) is unchanged.
 
+**Third attempt (`geunsiklim/orion-r7-z2b`, 2026-12-24 09:58--09:59 UTC) and
+third amendment.** With 128-token chunked prefill the chunked/full-prefill
+check recorded `max|dlogit| = 3.1e-2` on `(2,512)` (cache length exact 512) and
+all ten candidates still raised CUDA out of memory, quickly. The accounting
+shows the cause: the reference-decode scheme holds the decoded cache snapshot
+and the growing decode cache at the same time, so the live working set is
+about `2 x (weights + KV)`; at `(16,1536)` PyTorch had 12.10 GiB allocated and
+2.22 GiB *reserved but unallocated* (fragmentation) and was 104 MiB short; at
+`(12,2048)` 36 MiB short. Third amendment: re-run the same Z2B grid with the
+allocator option `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (removes
+the 1--2 GiB fragmentation reserve); the probe code, grid, policies, windows
+and checks are unchanged. The chunked/full-prefill difference is recorded as
+measured (not claimed to be within 1e-3); the in-block reference logits used
+for the logit check come from the same cache, so the per-point logit and
+restore checks are unaffected.
+
 **What happened.** The first Round-7 kernel run (`geunsiklim/orion-r7-t4`,
 2026-12-24 09:37:31--09:42 UTC) wrote **0 records**. Its log shows: (i) the
 primary third-family model `mistralai/Mistral-7B-v0.3` (7.25 B parameters,
