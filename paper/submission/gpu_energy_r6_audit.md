@@ -106,3 +106,20 @@ technology context and dense equations/subscripts.
 | **Z3b** | Session reproducibility: idle power (3×10 s after settle) + OPT-2.7B & OPT-6.7B anchors (same probe code as R5) | summary `z3_repeat`; session CV table; s* recomputed with R6 idle |
 | **Z4** | TPU v5e-8 capability kernel, one short check | recorded verbatim in `run_info`/review |
 | — | Manuscript rewrite (Clarity), new Fig. 1, tests, build checks, tag `ne-review-2026-12-24-r6`, CI, package, `NE-review-round6-orion.md` | — |
+
+## Post-measurement analysis correction (2026-12-24, analysis only; grids unchanged)
+
+The boundary algebra in Z1 item 7 above was written with an inverted sign:
+it stated `f* = 1 − T_comp B_slow/W_dec`. From
+`R_B = T_comp/(f·W_dec/B_slow) = (T_comp·B_slow/W_dec)/f`, the overlap ratio
+reaches 1 at
+
+    f* = T_comp · B_slow / W_dec,        R_B >= 1 iff f <= f*,
+
+and the offloaded fraction is the measured `f = D/W_dec` (0 for a resident
+point). Coordination dominates when *little* is offloaded (transfer small,
+`R_B` large) and the link can be hidden when `f > f*`. The analysis script
+(`code/experiments/analyze_gpu_energy_r6.py`) and the manuscript use this
+correct closed form; no measurement grid, recorded value or acceptance
+criterion changes. This note is added after the measurement session started and
+is recorded as a correction, not a pre-measurement amendment.

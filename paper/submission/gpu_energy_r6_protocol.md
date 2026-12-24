@@ -215,3 +215,20 @@ literature/datasheet constants only).
 - Qwen2.5-1.5B/3B is a third-party released checkpoint in fp16 only; the 70B
   corrected projection remains a projection.
 - No production serving stack, no request queueing, no multi-node fabric.
+
+## Post-measurement analysis correction (2026-12-24, analysis only; grids unchanged)
+
+The boundary algebra in Z1 item 7 above was written with an inverted sign:
+it stated `f* = 1 − T_comp B_slow/W_dec`. From
+`R_B = T_comp/(f·W_dec/B_slow) = (T_comp·B_slow/W_dec)/f`, the overlap ratio
+reaches 1 at
+
+    f* = T_comp · B_slow / W_dec,        R_B >= 1 iff f <= f*,
+
+and the offloaded fraction is the measured `f = D/W_dec` (0 for a resident
+point). Coordination dominates when *little* is offloaded (transfer small,
+`R_B` large) and the link can be hidden when `f > f*`. The analysis script
+(`code/experiments/analyze_gpu_energy_r6.py`) and the manuscript use this
+correct closed form; no measurement grid, recorded value or acceptance
+criterion changes. This note is added after the measurement session started and
+is recorded as a correction, not a pre-measurement amendment.

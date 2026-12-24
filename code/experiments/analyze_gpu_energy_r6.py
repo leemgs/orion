@@ -411,6 +411,11 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
     for p in points:
         p["p_idle_w"] = p_idle_by_session.get(p["session"])
+        # offloaded fraction from the measured transferred bytes (0 = nothing offloaded)
+        p["f"] = (p["D"] / p["W_dec"]) if (p["W_dec"] and p["D"] > 0) else 0.0
+        p["r_b"] = (p["t_comp"] / p["t_transfer"]
+                    if (p.get("t_transfer") and p["t_transfer"] > 0 and p.get("t_comp"))
+                    else None)
     return points
 
 
@@ -573,7 +578,7 @@ def analyze_law(points: list[dict], consts: dict) -> dict:
     step_lomo, rb_lomo = [], []
     for g in models:
         tr = [p for p in points if _model_group(p) != g]
-        te = [p for p in points if _model_group(p) == g and p["t_comp"] and p["f"] < 1.0]
+        te = [p for p in points if _model_group(p) == g and p["t_comp"] and p["D"] > 0]
         a = {k: v for k, v in _fit_arith(tr).items() if v}
         psi = _fit_stream(tr, b_fast)
         for p in te:
@@ -645,8 +650,11 @@ def analyze_law(points: list[dict], consts: dict) -> dict:
     rows = []
     by_key: dict = {}
     for p in off:
-        fstar = 1.0 - p["t_comp"] * b_slow / p["W_dec"]
-        pred_ge1 = p["f"] >= fstar
+        # R_B = T_comp / (f W / B_slow) = (T_comp B_slow / W) / f  ->  R_B = 1 at
+        # f* = T_comp B_slow / W_dec; R_B >= 1 for f <= f* (compute dominates
+        # when little is offloaded)
+        fstar = p["t_comp"] * b_slow / p["W_dec"]
+        pred_ge1 = p["f"] <= fstar
         meas_ge1 = p["r_b"] >= 1.0
         ok = pred_ge1 == meas_ge1
         agree += int(ok)
@@ -667,6 +675,8 @@ def analyze_law(points: list[dict], consts: dict) -> dict:
         ttr = p["f"] * p["W_dec"] / b_slow
         rt = p["t_comp"] / ttr
         rb_pf.append((rt - p["r_b"]) / p["r_b"] * 100.0)
+    # the closed form agrees by construction (predicted R_B = T_comp B/(f W)); an
+    # equivalent check is R_B >= 1 iff f <= f*, reported above.
     out["rb_from_f_median_abs_pct"] = _median([abs(x) for x in rb_pf])
     out["rb_from_f_max_abs_pct"] = _maxabs(rb_pf)
     return out
@@ -1268,7 +1278,7 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     ef = summary["z1"]["energy_fit"]
     el = summary["z1"]["energy_lomo"]
     ax.text(0.03, 0.97,
-            f"$E=P_{{\\rm idle}}T + e_{{\\rm flop}}{{\\rm FLOPs}} + e_{{\\rm mem}}B$\n"
+            "$E=P_{\\mathrm{idle}}T + e_{\\mathrm{flop}}\\mathrm{FLOPs} + e_{\\mathrm{mem}}B$\n"
             f"in-sample median {_fmt(ef['insample_median_abs_pct'], 1)}%\n"
             f"LOMO median {_fmt(el['median_abs_pct'], 1)}%, p90 {_fmt(el['p90_abs_pct'], 1)}%\n"
             f"n={ef['n']} measured points",
@@ -1288,15 +1298,21 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
         ax.scatter(p["f"], p["r_b"], s=8, c="#1f77b4" if p["phase"] == "prefill" else "#2ca02c",
                    marker="o" if p["phase"] == "prefill" else "s", alpha=0.7, linewidths=0)
     ax.axhline(1.0, color="k", lw=0.7)
+    ob_rows = summary["z1"]["offload_boundary"]["rows"]
+    if ob_rows:
+        ax.scatter([r["f_star"] for r in ob_rows], [1.0] * len(ob_rows), marker="|",
+                   c="#d62728", s=40, zorder=4, linewidths=1.0,
+                   label="$f^*$ per checkpoint/phase")
+        ax.legend(loc="lower right", fontsize=5.2, frameon=False)
     ax.set_yscale("log")
     ax.set_xlabel("Offloaded weight fraction $f$")
     ax.set_ylabel("Overlap ratio $R_B=T_{\\mathrm{comp}}/T_{\\mathrm{transfer}}$")
     ax.set_title("b  Offload boundary $f^*$ where $R_B=1$", loc="left", fontsize=7.5, fontweight="bold")
     ob = summary["z1"]["offload_boundary"]
     ax.text(0.03, 0.97,
-            f"$f^*=1-T_{{\\rm comp}}B_{{\\rm slow}}/W$\n"
+            f"$f^*=T_{{\\mathrm{{comp}}}}B_{{\\mathrm{{slow}}}}/W$\n"
             f"classification {ob['agree']}/{ob['n']} agree ({_fmt(ob['agree_pct'], 1)}%)\n"
-            f"$B_{{\\rm slow}}$ measured {_fmt(consts['b_slow_bytes_s']/1e9, 1)} GB s$^{{-1}}$",
+            f"$B_{{\\mathrm{{slow}}}}$ measured {_fmt(consts['b_slow_bytes_s']/1e9, 1)} GB s$^{{-1}}$",
             transform=ax.transAxes, va="top", ha="left", fontsize=5.6)
     ax.set_xlim(0.0, 1.05)
     ax.set_ylim(0.02, 60)
@@ -1322,18 +1338,19 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
             xline = np.logspace(2, 4.7, 60)
             yline = (w + kvt * xline) / rate * 1e3
             ax.plot(xline, yline, color="#2ca02c", lw=0.8, ls="--",
-                    label=f"predicted $(W+k_{{KV}}BS)/B_{{\\rm eff}}$")
+                    label=f"predicted $(W+k_{{KV}}BS)/B_{{\\mathrm{{eff}}}}$")
     tr = z2.get("transition_tokens")
     if tr:
         ax.axvline(tr, color="k", lw=0.6, ls=":")
-        ax.text(tr * 1.08, min(ys_r) * 0.8 if ys_r else 1, "$(BS)^*$", fontsize=5.8)
+        ymax = max(ys_r + ys_s) if (ys_r or ys_s) else 10
+        ax.text(tr * 1.12, ymax * 0.72, "$(BS)^*$", fontsize=5.8)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Tokens in the batch $B\\cdot S$")
     ax.set_ylabel("Decode step time (ms)")
     ax.set_title("c  Weight- to KV-dominated decode transition", loc="left", fontsize=7.5, fontweight="bold")
     zc = z2["checks"]
     ax.text(0.03, 0.97,
-            f"OPT-1.3B fp16, $B\\le16$, $S\\le2048$\n"
+            f"OPT-1.3B fp16, $B\\leq16$, $S\\leq2048$\n"
             f"KV/$W$ up to {_fmt(zc.get('max_kv_over_weight'), 1)}; $(BS)^*$={int(round(tr)) if tr else '--'}\n"
             f"step-law median {_fmt(zc.get('z2_h1_pred_err_pct', {}).get('median_abs_pct'), 1)}%\n"
             f"$R_B$ {_fmt(zc.get('rb_sync_min'), 2)}--{_fmt(zc.get('rb_sync_max'), 2)} (does not reach 1)",
@@ -1344,19 +1361,25 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     ax = axes[1, 1]
     bw = summary.get("boundary_r6", {})
     rows = bw.get("rows", [])
+    off_meas = {"d2d_same": (4, 4), "d2d_peer": (4, 4), "h2d_pinned": (4, 4), "d2h_pinned": (4, -8)}
     for r in rows:
         if r.get("class") == "measured":
-            ax.scatter(r["bandwidth_gbs"], r["pj_per_bit"], s=12, c="#1f77b4", marker="o", zorder=3)
+            ax.scatter(r["bandwidth_gbs"], r["pj_per_bit"], s=14, c="#1f77b4", marker="o", zorder=3)
+            off = (4, 4)
+            if r.get("short") == "GPU→host":
+                off = (4, -8)
+            elif r.get("short") == "Host pinned":
+                off = (-30, 4)
+            elif r.get("short") == "PCIe P2P":
+                off = (4, 4)
             ax.annotate(r.get("short", ""), (r["bandwidth_gbs"], r["pj_per_bit"]),
-                        textcoords="offset points", xytext=(2, 3), fontsize=4.8)
+                        textcoords="offset points", xytext=off, fontsize=4.8)
         elif r.get("class") == "literature":
-            ax.scatter(r["bandwidth_gbs"], r["pj_per_bit"], s=12, c="#d62728", marker="D", zorder=3)
+            ax.scatter(r["bandwidth_gbs"], r["pj_per_bit"], s=14, c="#d62728", marker="D", zorder=3)
+            off = (4, -7) if r.get("short") != "HBM2 (lit.)" else (4, 4)
             ax.annotate(r.get("short", ""), (r["bandwidth_gbs"], r["pj_per_bit"]),
-                        textcoords="offset points", xytext=(2, -6), fontsize=4.8)
-        else:
-            ax.scatter(r["bandwidth_gbs"], r["pj_per_bit"], s=10, c="#7f7f7f", marker="v", zorder=2)
-            ax.annotate(r.get("short", ""), (r["bandwidth_gbs"], r["pj_per_bit"]),
-                        textcoords="offset points", xytext=(2, 3), fontsize=4.6)
+                        textcoords="offset points", xytext=off, fontsize=4.8)
+    ax.set_xlim(6, 8e3); ax.set_ylim(0.5, 3e3)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Bandwidth (GB s$^{-1}$)")
     ax.set_ylabel("Energy per bit (pJ bit$^{-1}$)")
@@ -1367,12 +1390,11 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
                 "two-package idle-floor law\n"
                 f"$s^*$={_fmt(d1.get('crossover_speedup_s_star'), 2)} vs measured {_fmt(d1.get('measured_speedup'), 2)}\n"
                 f"energy-ratio error {_fmt_signed(d1.get('pred_err_pct'), 1)}%\n"
-                f"$P_{{\\rm idle}}$ {_fmt(summary['z3b']['idle'].get('mean_w'), 1)} W (R6)",
+                f"$P_{{\\mathrm{{idle}}}}$ {_fmt(summary['z3b']['idle'].get('mean_w'), 1)} W (R6)",
                 transform=ax.transAxes, va="top", ha="left", fontsize=5.6)
     from matplotlib.lines import Line2D as L2
     h2 = [L2([0], [0], marker="o", color="none", markerfacecolor="#1f77b4", markersize=3.5, label="measured link"),
-          L2([0], [0], marker="D", color="none", markerfacecolor="#d62728", markersize=3.5, label="literature"),
-          L2([0], [0], marker="v", color="none", markerfacecolor="#7f7f7f", markersize=3.5, label="datasheet")]
+          L2([0], [0], marker="D", color="none", markerfacecolor="#d62728", markersize=3.5, label="literature per-bit energy")]
     ax.legend(handles=h2, loc="lower left", fontsize=5.2, frameon=False)
 
     for a in axes.flat:
