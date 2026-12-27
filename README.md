@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="orion logo" width="100%">
+</p>
+
 # ORION
 
 **Separating memory capacity from data movement in neural network inference**
