@@ -25,13 +25,19 @@ author checks.
 
 ## Repository Structure
 
-The repository is organized into three areas for easier maintenance.
+The repository is organized into three main areas (code, paper, slides), plus notebooks and CI.
 
 | Directory | Contents | Documentation |
 |-----------|----------|---------------|
 | [`code/`](code/) | ORION measurement framework and scripts for reproducing the paper's results (Python) | [code/README.md](code/README.md) |
 | [`paper/`](paper/) | Nature Electronics manuscript, supplementary information, figures, references, and build scripts | [paper/README.md](paper/README.md) |
 | [`ppt/`](ppt/) | Presentation materials (Korean and English slides, including the earlier NCS presentation) | — |
+| [`notebooks/`](notebooks/), [`handoff/`](handoff/) | Colab notebook for the preregistered campaign (`orion_prereg_colab.ipynb`) and the Kaggle/Colab/local accelerator hand-off notebook (`Orion_Handoff_Kaggle.ipynb`) | [paper/submission/RUN_STEPS.md](paper/submission/RUN_STEPS.md) |
+| [`.github/workflows/desk-reject.yml`](.github/workflows/desk-reject.yml) | CI on push/PR: `paper/check_submission.py`, LaTeX build with `paper/run.sh`, `paper/check_build.py --references`, and `pytest` in `code/` | — |
+
+Root files: `LICENSE` (MIT), `CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`, and the
+two upload archives written by `paper/submission/build_package.py`
+(`NE_upload_files.zip`, `orion_NatureElectronics_submission.zip`).
 
 ---
 
@@ -65,7 +71,7 @@ the committed records or the released code; none of them needs network access.
 git clone https://github.com/leemgs/orion.git
 cd orion/code
 pip install numpy scipy matplotlib pytest      # or: pip install -e ".[plot]"
-python -m pytest tests -q                      # optional, 10 s, 50 passed
+python -m pytest tests -q                      # optional, ~40 s, 111 passed, 3 skipped
 ```
 
 Typical install time on a normal desktop computer: under two minutes with a warm
@@ -240,7 +246,13 @@ Run the release checks from the repository root:
 python -m pytest code/tests -q
 python paper/check_submission.py
 cd paper && ./run.sh
+python check_build.py              # post-build audit (overfull boxes, references, citations)
+python check_build.py --references # additionally checks DOI/arXiv registration (needs network)
+python check_aip.py                # dry run of the single-file (AIP-stage) TeX conversion
 ```
+
+`./run.sh --submission` builds the same PDFs with the `url={...}` fields stripped
+from `reference-data.bib` (the file is restored afterwards).
 
 The build produces the line-numbered review manuscript (`paper/main.pdf`) and
 standalone Supplementary Information (`paper/supplementary.pdf`). Exact CPU
