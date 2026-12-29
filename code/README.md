@@ -319,6 +319,9 @@ They decouple only via the throttle, and only downward: at each R_C the reachabl
 set is R_B ≤ B_hw·T_comp/D(R_C). The probe region is a **triangle**, not the
 rectangle a naive grid sweep assumes.
 
+The planner rejects non-finite or non-positive FLOPs estimates and requires
+`--mfu` in (0, 1].
+
 Run `python experiments/plan_reachable_grid.py` (no GPU needed) to see which
 (batch, seq) admit all three regimes on your platform before booking GPU time.
 For Llama-3 8B on an A100, batch=8/seq=2048 does **not** — batch=1/seq=512 does.

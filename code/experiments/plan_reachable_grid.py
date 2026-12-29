@@ -42,6 +42,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -132,6 +133,12 @@ def main() -> None:
                     help="assumed model FLOPs utilisation for the T_comp estimate")
     ap.add_argument("--peak-flops", type=float, default=A100_PEAK_FLOPS)
     args = ap.parse_args()
+    if not math.isfinite(args.mfu) or not 0 < args.mfu <= 1:
+        ap.error("--mfu must be finite and in (0, 1]")
+    if not math.isfinite(args.peak_flops) or args.peak_flops <= 0:
+        ap.error("--peak-flops must be finite and positive")
+    if args.peak_flops * args.mfu == 0:
+        ap.error("--peak-flops multiplied by --mfu must not underflow to zero")
 
     hw = next((p for p in ALL_PLATFORMS if p.name == args.platform), None)
     if hw is None:
