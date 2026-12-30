@@ -1160,3 +1160,32 @@ Table~\ref{tab:gpu_energy_r7_family}.
 
 \input{generated_gpu_energy_r7_family_table}
 
+\subsection{Diagnostics: sensitivity of the sign test and of the design-law error tail}
+
+Two further diagnostics, recomputed from the committed records only
+(\path{code/experiments/robustness_diagnostics.py}) and adding no measurement
+or operating point, are reported in
+Supplementary Table~\ref{tab:robustness_diagnostics}. (i) The exact sign test
+of the residency direction (\RdgSignSuccess{} of \RdgSignN{} capacity-limited
+points slower than the resident point; two-sided $P=\RdgSignPTwo$) becomes
+$P=\RdgSignLooP$ when any single point is dropped, and each accelerator alone
+gives \RdgSignPerDeviceN{}/\RdgSignPerDeviceN{} ($P=\RdgSignPerDeviceP$); the
+Clopper--Pearson 95\% interval is \RdgSignCiLo--\RdgSignCiHi\%. (ii) Resampling
+the leave-one-model-out (LOMO) absolute errors over the \RdgEnergyN{}
+(energy) and \RdgRbN{} ($R_B$) measured points (10{,}000 resamples, seed
+20261231) gives an energy median of \RdgEnergyMedPct\% (95\% interval
+\RdgEnergyMedCiLo--\RdgEnergyMedCiHi\%) and 90th percentile \RdgEnergyPninPct\%
+(\RdgEnergyPninCiLo--\RdgEnergyPninCiHi\%); \RdgEnergyWithinThirtyN{} of
+\RdgEnergyN{} points lie within $\pm30\%$ and all \RdgEnergyAboveThirtyResDecN{}
+above 30\% are resident decode points measured at low in-window clock. The
+$R_B$ median is \RdgRbMedPct\% (\RdgRbMedCiLo--\RdgRbMedCiHi\%) and its 90th
+percentile \RdgRbPninPct\% (\RdgRbPninCiLo--\RdgRbPninCiHi\%). These intervals
+describe the sampled operating points, not a hardware population. At the worst
+energy point (OPT-1.3B decode resident, $B=1$, $S=512$; measured
+\RdgWorstMeasJ~J against predicted \RdgWorstPredJ~J, \RdgWorstErrPct\%) the
+idle term is \RdgWorstIdleShare\% of the measured energy and the over-prediction
+sits in the fitted dynamic term (\RdgWorstDynRatio$\times$ the measured dynamic
+residual), consistent with Session~7.
+
+\input{generated_robustness_diagnostics_table}
+

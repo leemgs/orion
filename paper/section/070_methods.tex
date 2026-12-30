@@ -188,7 +188,17 @@ and a 95\% percentile bootstrap interval for the mean. For the two-tier
 decoding grid, a cell-level bootstrap of $R_B$ resamples the ten measured runs
 per cell (10{,}000 resamples, seed $20261201+100\times$batch$+$pinned blocks)
 and flags the cells whose 95\% interval contains $\theta_B=1$
-(\path{code/experiments/rb_uncertainty.py}). Hardware-platform
+(\path{code/experiments/rb_uncertainty.py}). Two complementary diagnostics,
+recomputed only from the committed records
+(\path{code/experiments/robustness_diagnostics.py}; Supplementary
+Table~31), report the sensitivity of the sign test to dropping any single
+point (leave-one-point-out $P=1.2\times10^{-4}$; each device alone, 5/5,
+$P=0.0625$) and percentile bootstrap intervals over the fixed set of measured
+operating points for the design-law LOMO error tails (energy median
+5.0--7.1\%, P90 22.2--79.7\%; $R_B$ median 16.5--33.5\%, P90
+53.3--95.3\%). Those intervals describe how much each summary depends on
+the sampled operating points, not a hardware-population confidence interval.
+Hardware-platform
 generalisation requires independent machines and is left for future work.
 
 \subsection*{Two-tier decoding experiment}

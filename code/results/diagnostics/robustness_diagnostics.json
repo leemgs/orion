@@ -1,0 +1,231 @@
+{
+  "provenance": {
+    "note": "Diagnostic re-analysis of committed records only; no measurement was performed and no new data were added.",
+    "accelerator_probe": [
+      "code/results/colab_probe/accel_tesla-t4.json",
+      "code/results/colab_probe/accel_a100.json",
+      "code/results/colab_probe/accel_tpu-xla.json"
+    ],
+    "design_law_records": [
+      "code/results/gpu_energy_r4/records_r4_t4.jsonl",
+      "code/results/gpu_energy_r5/records_r5_t4.jsonl",
+      "code/results/gpu_energy_r6/records_r6b_t4.jsonl"
+    ],
+    "summary_cross_check": "code/results/gpu_energy_r6/summary.json (z1.energy_lomo, z1.rb_lomo)",
+    "bootstrap_seed": 20261231,
+    "bootstrap_resamples": 10000,
+    "bootstrap_alpha": 0.05,
+    "bootstrap_scope": "percentile bootstrap resampling the fixed set of measured operating points; not a population-level confidence interval"
+  },
+  "residency_sign_test": {
+    "n": 15,
+    "successes": 15,
+    "p_two_sided": 6.103515625e-05,
+    "p_one_sided_greater": 3.0517578125e-05,
+    "ci95": [
+      0.7819806390894659,
+      1.0
+    ],
+    "leave_one_point_out_p_min": 0.0001220703125,
+    "leave_one_point_out_p_max": 0.0001220703125,
+    "per_device": {
+      "GPU:Tesla T4": {
+        "n": 5,
+        "successes": 5,
+        "p_two_sided": 0.0625,
+        "p_one_sided_greater": 0.03125,
+        "ci95": [
+          0.4781762498950185,
+          1.0
+        ],
+        "ratios_over_resident": [
+          4.130075705437027,
+          2.8100481761871987,
+          2.6221610461114935,
+          2.3379215416379906,
+          2.2346868547832073
+        ]
+      },
+      "GPU:NVIDIA A100": {
+        "n": 5,
+        "successes": 5,
+        "p_two_sided": 0.0625,
+        "p_one_sided_greater": 0.03125,
+        "ci95": [
+          0.4781762498950185,
+          1.0
+        ],
+        "ratios_over_resident": [
+          1.6839694656488549,
+          1.376908396946565,
+          1.3053435114503817,
+          1.2236641221374045,
+          1.1421755725190839
+        ]
+      },
+      "TPU:Google TPU v5e": {
+        "n": 5,
+        "successes": 5,
+        "p_two_sided": 0.0625,
+        "p_one_sided_greater": 0.03125,
+        "ci95": [
+          0.4781762498950185,
+          1.0
+        ],
+        "ratios_over_resident": [
+          1.5643582306018855,
+          1.2002356780275563,
+          1.1670141406816534,
+          1.1458484408992022,
+          1.055474981870921
+        ]
+      }
+    },
+    "leave_one_device_out_n": [
+      5
+    ],
+    "leave_one_device_out_p": 0.0625,
+    "min_ratio": 1.055474981870921,
+    "max_ratio": 4.130075705437027
+  },
+  "law_error_tails": {
+    "energy": {
+      "n": 90,
+      "median_abs_pct": 5.835841188631477,
+      "p90_abs_pct": 46.43314328152113,
+      "max_abs_pct": 130.98951302655294,
+      "median_ci95": [
+        4.954743365400973,
+        7.113946404084631
+      ],
+      "p90_ci95": [
+        22.22676546633332,
+        79.72743653604954
+      ],
+      "within_30pct_n": 75,
+      "within_30pct_pct": 83.33333333333334,
+      "within_30pct_ci95": [
+        75.55555555555556,
+        90.0
+      ],
+      "above_30pct_n": 15,
+      "above_30pct_resident_decode_n": 15,
+      "above_30pct_regimes": [
+        "batched_decode_resident",
+        "decode_resident"
+      ],
+      "worst5": [
+        {
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp32",
+          "phase": "decode",
+          "policy": "resident",
+          "batch": 1,
+          "S": 512,
+          "regime": "decode_resident",
+          "e_step_j": 1.8214258620689656,
+          "e_pred_j": 4.207302728932797,
+          "error_pct": 130.98951302655294,
+          "idle_term_j": 0.8858613972544136,
+          "idle_share_pct": 48.635600037443176,
+          "dyn_measured_j": 0.935564464814552,
+          "dyn_predicted_j": 3.3214413316783835,
+          "dyn_predicted_over_measured": 3.5502003940869655
+        },
+        {
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp16",
+          "phase": "decode",
+          "policy": "resident",
+          "batch": 1,
+          "S": 128,
+          "regime": "batched_decode_resident",
+          "e_step_j": 0.9424179687500001,
+          "e_pred_j": 2.073240324515151,
+          "error_pct": 119.99159537089959,
+          "idle_term_j": 0.4045306111623629,
+          "idle_share_pct": 42.92475574281784,
+          "dyn_measured_j": 0.5378873575876372,
+          "dyn_predicted_j": 1.6687097133527882,
+          "dyn_predicted_over_measured": 3.10234046183342
+        },
+        {
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp16",
+          "phase": "decode",
+          "policy": "resident",
+          "batch": 1,
+          "S": 512,
+          "regime": "batched_decode_resident",
+          "e_step_j": 1.03167578125,
+          "e_pred_j": 2.1565672131157023,
+          "error_pct": 109.03536288336248,
+          "idle_term_j": 0.4363790786458772,
+          "idle_share_pct": 42.29808303895156,
+          "dyn_measured_j": 0.5952967026041227,
+          "dyn_predicted_j": 1.720188134469825,
+          "dyn_predicted_over_measured": 2.889631551703327
+        },
+        {
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp16",
+          "phase": "decode",
+          "policy": "resident",
+          "batch": 4,
+          "S": 512,
+          "regime": "batched_decode_resident",
+          "e_step_j": 1.4080489361702127,
+          "e_pred_j": 2.5388773852291413,
+          "error_pct": 80.31172923113718,
+          "idle_term_j": 0.6026674131577562,
+          "idle_share_pct": 42.80159571704704,
+          "dyn_measured_j": 0.8053815230124565,
+          "dyn_predicted_j": 1.936209972071385,
+          "dyn_predicted_over_measured": 2.404090380456169
+        },
+        {
+          "model": "facebook/opt-1.3b",
+          "dtype": "fp16",
+          "phase": "decode",
+          "policy": "resident",
+          "batch": 1,
+          "S": 2048,
+          "regime": "batched_decode_resident",
+          "e_step_j": 1.4101285714285714,
+          "e_pred_j": 2.5343879332909878,
+          "error_pct": 79.72743653604954,
+          "idle_term_j": 0.608286114353014,
+          "idle_share_pct": 43.13692571570068,
+          "dyn_measured_j": 0.8018424570755573,
+          "dyn_predicted_j": 1.9261018189379737,
+          "dyn_predicted_over_measured": 2.4020950773332244
+        }
+      ]
+    },
+    "rb": {
+      "n": 59,
+      "median_abs_pct": 26.32795063174437,
+      "p90_abs_pct": 66.28586998806787,
+      "max_abs_pct": 102.41451464617487,
+      "median_ci95": [
+        16.479972492259723,
+        33.54765164026735
+      ],
+      "p90_ci95": [
+        53.29087950105934,
+        95.33476615840158
+      ],
+      "max_point": {
+        "model": "facebook/opt-6.7b",
+        "phase": "prefill",
+        "policy": "overlap_pinned",
+        "batch": 1,
+        "S": 512,
+        "r_b_measured": 0.6448747557804724,
+        "r_b_predicted": 1.3053201069887486,
+        "error_pct": 102.41451464617487,
+        "abs_error_pct": 102.41451464617487
+      }
+    }
+  }
+}

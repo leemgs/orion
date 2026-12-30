@@ -6,13 +6,13 @@
 All data supporting the reported processor, accelerator, GPU-energy and
 language-model measurements are included in the public repository at
 \url{https://github.com/leemgs/orion} (the version accompanying this manuscript
-is the repository tag \texttt{ne-review-2026-12-24-r7}), under
+is the repository tag \texttt{ne-review-2026-12-31}), under
 \texttt{code/results/cpu\_probe/}, \texttt{code/results/colab\_probe/},
 \texttt{code/results/disk\_tier/}, \texttt{code/results/gpu\_energy/},
 \texttt{code/results/gpu\_energy\_r3/}, \texttt{code/results/gpu\_energy\_r4/},
 \texttt{code/results/gpu\_energy\_r5/}, \texttt{code/results/gpu\_energy\_r6/},
-\texttt{code/results/gpu\_energy\_r7/} and
-\texttt{code/results/hardware\_context/}. These directories contain the raw JSONL
+\texttt{code/results/gpu\_energy\_r7/},
+\texttt{code/results/hardware\_context/} and \texttt{code/results/diagnostics/}. These directories contain the raw JSONL
 records of the processor, language-model and Tesla T4 GPU-energy measurements
 (the Round-2 directories with per-window NVML cumulative-energy and power
 samples for two independent sessions, the Round-3 directory with 1,020
@@ -37,7 +37,9 @@ Mistral-7B and SmolLM2-1.7B third-family block, and the archived run info of
 the three failed attempts with zero records), the machine-readable JSON summaries used in the text and
 tables, the recomputed label counts of Supplementary Table~2
 (\texttt{code/results/disk\_tier/threshold\_sensitivity.json}), the $R_B$
-bootstrap summary (\texttt{code/results/disk\_tier/rb\_uncertainty.json}) and
+bootstrap summary (\texttt{code/results/disk\_tier/rb\_uncertainty.json}), the diagnostic
+robustness summary recomputed from those records
+(\texttt{code/results/diagnostics/robustness\_diagnostics.json}) and
 the datasheet constants of the analytical hardware context with their sources
 (\texttt{code/results/hardware\_context/hardware\_tiers.json}); for the three
 earlier accelerator probes (T4, A100, TPU) only per-point summaries exist,
@@ -49,4 +51,7 @@ account; the released probe scripts, run-info files with script SHA-256 digests
 and raw per-window records allow each measurement to be re-executed. Archive
 metadata for a persistent deposit (\texttt{CITATION.cff}, \texttt{.zenodo.json},
 \texttt{SHA256SUMS.txt}) is included at the repository root; no archive DOI is
-assigned to this release.
+assigned to this release. Corrections applied to analysis constants (for
+example the off-chip DRAM access energy) are recorded in
+\texttt{paper/submission/ERRATA.md}; the historical preregistered protocol
+documents are preserved unmodified as records.

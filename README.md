@@ -11,8 +11,9 @@ hierarchical-memory operating points with two dimensionless ratios:
 **R_C** (fast-memory capacity / active working set) and **R_B** (isolated compute
 time / compulsory-transfer time). The submitted evidence is deliberately
 limited to proof-of-concept measurements on one CPU, three accelerators of two
-vendors, a disk-decoding model and board-level energy telemetry plus a
-fixed-policy comparison on one NVIDIA Tesla T4. It does not establish
+vendors, a disk-decoding model and board-level energy telemetry on one Tesla
+T4 board with cross-device residency probes (fixed-policy comparison on the
+same T4). It does not establish
 population-level accelerator generality, policy rankings across production
 stacks, or sharp regime transitions.
 
@@ -37,7 +38,10 @@ The repository is organized into three main areas (code, paper, slides), plus no
 
 Root files: `LICENSE` (MIT), `CITATION.cff`, `.zenodo.json`, `SHA256SUMS.txt`, and the
 two upload archives written by `paper/submission/build_package.py`
-(`NE_upload_files.zip`, `orion_NatureElectronics_submission.zip`).
+(`NE_upload_files.zip`, `orion_NatureElectronics_submission.zip`). Correction records
+(for example the off-chip DRAM 20–40 pJ/bit correction, with the historical
+preregistered protocols preserved unmodified) are in
+[`paper/submission/ERRATA.md`](paper/submission/ERRATA.md).
 
 ---
 
@@ -120,15 +124,14 @@ records by one command (all paths from the repository root):
 
 | Output | Command | Run time |
 |---|---|---|
-| Table 1 (accelerator comparison) and the macros quoted in the text | `python code/experiments/export_paper_results.py` | < 1 s |
-| Table 2 (reporting contract) | typeset directly in `paper/section/060_discussion.tex` | — |
-| Fig. 1 (analytical regime map) | `python code/experiments/reproduce_regime_map.py` | ~1 s |
-| Table 1 (hardware context) and Fig. 2 (analytical) | `python code/experiments/hardware_context.py` | < 1 s |
+| Table 2 (accelerators), text macros, Supplementary Tables 1 and 3 | `python code/experiments/export_paper_results.py` | < 1 s |
+| Table 1 (hardware context and the measured T4 anchor), Fig. 2 and macros | `python code/experiments/hardware_context.py` | < 1 s |
+| Fig. 1 (measured design law), macros, Supplementary Tables 23–27 | `python code/experiments/analyze_gpu_energy_r6.py` then `python code/experiments/analyze_gpu_energy_r7.py` | ~3 s |
+| Table 3 (reporting contract) | typeset directly in `paper/section/025_topical_sections.tex` | — |
 | R_B bootstrap uncertainty macros | `python code/experiments/rb_uncertainty.py` | < 1 s |
-| Fig. 2 and the two-tier macros | `python code/experiments/export_disk_tier.py` (after `analyze_disk_tier.py`, above) | ~1 s |
+| Supplementary Table 31 (diagnostic robustness) and macros | `python code/experiments/robustness_diagnostics.py` | ~2 s |
+| Fig. 3 and the two-tier macros | `python code/experiments/export_disk_tier.py` (after `analyze_disk_tier.py`, above) | ~1 s |
 | Supplementary Table 2 (threshold sensitivity) | `python code/experiments/threshold_sensitivity.py --export` | < 1 s |
-| Supplementary Table 1 (processor points) | `python code/experiments/export_paper_results.py` | < 1 s |
-| Supplementary Table 3 (per-point accelerator values) | `python code/experiments/export_paper_results.py` | < 1 s |
 | Table 2 Kaggle T4 rows, Supplementary Tables 4–5, GPU-energy macros | `python code/experiments/analyze_gpu_energy.py` then `python code/experiments/export_paper_results.py` | < 1 s |
 | Both PDFs | `cd paper && ./run.sh` (needs LaTeX) | ~40 s |
 
@@ -152,8 +155,9 @@ decoding harness needs the GPT-2 medium weights (see
 
 - **Licence**: MIT (`LICENSE`), an OSI-approved licence.
 - **Repository and version**: https://github.com/leemgs/orion, tag
-  `ne-review-2026-12-24-r7` for the version accompanying the manuscript. No
-  archive DOI is claimed at submission.
+  `ne-review-2026-12-31` for the version accompanying the manuscript. No
+  archive DOI is claimed at submission. Corrections to analysis constants and
+  records are documented in [`paper/submission/ERRATA.md`](paper/submission/ERRATA.md).
 - **Description of the code's functionality**: the Online Methods and
   `code/README.md` give the algorithm; the ratio and labelling definitions in
 the text are the ones `code/orion/ratios.py` implements, and the bound is
@@ -191,7 +195,11 @@ analysis-only clock-aware dynamic-energy law ($\theta^2$ DVFS term on the
 committed Round-4–6 in-window clock series; three failed Round-7 attempts with
 zero records are archived), while the hardware-context map and the
 interconnect design map are explicitly analytical. Reported values are exported from committed JSON/JSONL
-records; the simulated path is used only for software testing. The legacy
+records; the simulated path is used only for software testing. Diagnostics
+recomputed from those records (sign-test sensitivity and bootstrap intervals of
+the design-law error tail, Supplementary Table 31) and the erratum record
+(`paper/submission/ERRATA.md`; historical preregistered protocols preserved
+unmodified) accompany the data. The legacy
 accelerator summaries are not raw event traces or independent hardware
 replicates; the T4 energy probe is board-level telemetry (not a chip-only or
 HBM-interface measurement) on one GPU model. A Tesla P100 (HBM2) was requested
@@ -201,19 +209,24 @@ power limit could not be changed in the container.
 
 The target is *Nature Electronics* (Article, traditional subscription route).
 The verified format is within the journal limits (checked against
-nature.com/natelectron on 2026-12-24; updated 2026-12-30): 3,482 body words (≤ 3,500, excluding
+nature.com/natelectron on 2026-12-24; updated 2026-12-31): 3,487 body words (≤ 3,500, excluding
 abstract, Methods, references and legends), a 150-word unreferenced abstract
-(≤ 150), 6 display items (≤ 6: Fig. 1 design law, Table 1 hardware context, Fig. 2
-hardware context, Table 2 accelerators, Fig. 3 disk tier, Table 3 reporting
+(≤ 150), 6 display items (≤ 6: Fig. 1 design law, Table 1 hardware context,
+Fig. 2 hardware context, Table 2 accelerators, Fig. 3 disk tier, Table 3 reporting
 contract) and 50 references (guideline ≤ 50). The rebuilt review package is the
-49-page `paper/main.pdf` and the 31-page `paper/supplementary.pdf` (Tectonic-XeTeX build; 2026-12-30). Figure
+`paper/main.pdf` and the `paper/supplementary.pdf` (Tectonic-XeTeX build; 2026-12-31). Figure
 lettering is 5.7-6.5 pt at the printed size (NE asks for 5-7 pt).
 
-The electronics context added for NE is explicitly analytical, not measured:
-Table 1 and Fig. 2 are computed from vendor datasheets (NVIDIA H100/H200,
-AMD MI300X, NVIDIA Jetson AGX Orin) and published per-bit/per-operation energy
-estimates (Horowitz 2014; O'Connor et al. 2017), with all constants and sources
-in `code/results/hardware_context/hardware_tiers.json`. The measured evidence
+The electronics context added for NE is analytical with one clearly labelled
+measured anchor: the analytical rows of Table 1 and bars of Fig. 2 are computed
+from vendor datasheets (NVIDIA H100/H200, AMD MI300X, NVIDIA Jetson AGX Orin)
+and published per-bit/per-operation energy estimates (Horowitz 2014; O'Connor
+et al. 2017), with all constants and sources in
+`code/results/hardware_context/hardware_tiers.json`. Beside them, Table 1 and
+Fig. 2 carry the measured Tesla T4 board anchor from the committed records
+(NVML capacity 16.1 GB; 512 MiB stream 277.2 GB/s at 30.8 pJ/bit board gross,
+16.2 pJ/bit incremental; host-pinned 410 pJ/bit; PCIe peer copy 943 pJ/bit;
+resident checkpoint weight bytes). The measured evidence
 boundary is: one CPU, three legacy single-session accelerator summary runs, two
 two-tier decoding sessions on one shared virtual machine, and two preregistered
 Tesla T4 sessions with board-level NVML energy telemetry and a fixed-policy
@@ -280,11 +293,16 @@ energy/power records of the two T4 sessions). Archive metadata
 a persistent deposit. The last directory also holds the θ_C threshold
 sensitivity recomputation (`threshold_sensitivity.json`), regenerated from the
 committed two-tier records by `code/experiments/threshold_sensitivity.py`
-(Supplementary Table 2); it is a re-analysis, not a new measurement. The public
+(Supplementary Table 2); it is a re-analysis, not a new measurement. The
+diagnostic robustness summary (`code/results/diagnostics/robustness_diagnostics.json;
+Supplementary Table 31) is likewise a re-analysis of the committed records
+(`code/experiments/robustness_diagnostics.py`). The public
 repository is the review-time data and code location; no unassigned archive DOI
 is claimed. Before journal upload, the corresponding author should archive the
 exact submitted commit in a persistent repository if required and add the
-resulting DOI consistently to the manuscript and documentation.
+resulting DOI consistently to the manuscript and documentation. Records were
+not altered to fit a claim; corrections are listed in
+[`paper/submission/ERRATA.md`](paper/submission/ERRATA.md).
 
 The repository is released under the MIT License (see [`LICENSE`](LICENSE)).
 At acceptance, select the **Traditional subscription** publishing route (₩0

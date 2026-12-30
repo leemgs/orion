@@ -1,26 +1,27 @@
 cff-version: 1.2.0
 message: "If you use this software or the ORION measurement records, please cite the repository version and the accompanying manuscript."
 type: software
-title: "ORION: Separating memory capacity from data movement in neural network inference"
+title: "Separating memory capacity from data movement in neural network inference"
 abstract: >-
   Measurement code, committed raw records and analysis scripts accompanying the
   manuscript "Separating memory capacity from data movement in neural network
-  inference". The records include processor pointer-chain trials, a two-tier
-  disk-decoding experiment, accelerator summaries, board-level GPU NVML energy
-  telemetry on a Tesla T4 (Round-2 two-session probe, Round-3 decomposition,
-  multi-board and OPT-350M checkpoint grid, and Round-4 interconnect,
-  second-package, precision, OPT-1.3B prefill/decode and board DVFS grid, and
-  Round-5 host-CPU, OPT-2.7B/OPT-6.7B-class, batch/KV-cache and idle-power
-  blocks, and Round-6 unified design-law, batched KV-cache decode grid on
-  OPT-1.3B fp16, Qwen2.5-1.5B second model family, second-session repeat and
-  corrected-cache re-measurement of the Round-5 decode blocks; the first
-  Round-6 session's decode records are archived and labelled as collected on
-  the uncached decode path; Round-7: clock-aware dynamic-energy law on the
-  committed Round-4-6 records without new measurement, batched KV-cache
-  boundary grid on OPT-1.3B fp16 to B*S=24,576 tokens, SmolLM2-1.7B third
-  model family out of sample and Mistral-7B-v0.3 resident anchor; three failed
-  Round-7 attempts are archived with zero records) and
-  the analytical hardware-context constants with their sources.
+  inference" (target: Nature Electronics). ORION describes a hierarchical-memory
+  inference operating point with two dimensionless ratios, a service-time lower
+  bound, a movement-energy floor, and a design law fitted and validated on one
+  Tesla T4 board with cross-device residency probes. Records include a host CPU
+  pointer-chain probe, two preregistered two-tier disk-decoding sessions,
+  accelerator per-point summaries (Tesla T4 legacy, NVIDIA A100, Google TPU
+  v5e; raw traces not retained), and board-level NVML energy telemetry on one
+  Tesla T4 board (sessions 2-7: 4,004 raw per-window JSONL records plus 386
+  archived records of the superseded uncached-decode path) covering streaming
+  and pinned-host links, fixed-policy comparison, interconnect and two-board
+  package probe, precision scaling, OPT-350M/1.3B/2.7B/6.7B, Qwen2.5-1.5B,
+  SmolLM2-1.7B and Mistral-7B-v0.3 checkpoints, batched KV-cache grids, a
+  clock-aware dynamic-energy law and recorded out-of-memory outcomes. Vendor
+  datasheet capacities/bandwidths and published per-bit energies used for the
+  analytical memory-hierarchy context are explicitly labelled analytical and
+  are not measurements. No archive DOI is assigned; corrections are listed in
+  paper/submission/ERRATA.md.
 authors:
   - family-names: Lim
     given-names: Geunsik
@@ -29,11 +30,14 @@ authors:
 repository-code: "https://github.com/leemgs/orion"
 url: "https://github.com/leemgs/orion"
 license: MIT
-version: "ne-review-2026-12-24-r7+"
-date-released: "2026-12-24"
+version: "ne-review-2026-12-31"
+date-released: "2026-12-31"
 keywords:
   - memory hierarchy
   - data movement
   - energy per bit
   - neural network inference
   - roofline model
+  - memory residency
+  - GPU energy
+  - Tesla T4

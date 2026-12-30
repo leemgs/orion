@@ -2,14 +2,14 @@
 
 **대상:** *Nature Electronics* (ISSN 2520-1131), **Article**, **전통 구독형 경로(APC ₩0)**
 **원고:** “Separating memory capacity from data movement in neural network inference”
-**버전:** 저장소 `https://github.com/leemgs/orion`, 태그 `ne-review-2026-12-24-r7`
+**버전:** 저장소 `https://github.com/leemgs/orion`, 태그 `ne-review-2026-12-31`
 **상태:** 이 가이드는 **최종 제출 직전 준비물**입니다. 포털(`mts-natelectron.nature.com`) 로그인과 **최종 제출 버튼 클릭은 저자가 직접** 합니다(에이전트는 로그인·제출을 수행하지 않았습니다). 아래 값은 포털 폼에 그대로 붙여넣을 수 있습니다.
 
 ---
 
 ## 0. 제출 전에 저자가 해야 할 일 (순서)
 
-1. (선택, DOI 입력용) Zenodo에 이 저장소의 태그 `ne-review-2026-12-24-r7`을 예치 → 발급된 DOI를 확보. **DOI는 아직 없습니다. 임의의 DOI를 입력하지 마세요.** `CITATION.cff`·`.zenodo.json`·`SHA256SUMS.txt`가 저장소 루트에 준비되어 있습니다.
+1. (선택, DOI 입력용) Zenodo에 이 저장소의 태그 `ne-review-2026-12-31`을 예치 → 발급된 DOI를 확보. **DOI는 아직 없습니다. 임의의 DOI를 입력하지 마세요.** `CITATION.cff`·`.zenodo.json`·`SHA256SUMS.txt`가 저장소 루트에 준비되어 있습니다. (제목·ORCID `0000-0003-1845-7132`·MIT 라이선스·"one Tesla T4 board with cross-device residency probes" 범위 문구는 원고와 맞춰져 있습니다.)
 2. `mts-natelectron.nature.com` 로그인 → **Article** 선택 → **traditional subscription (₩0 APC)** 경로 선택. **Gold Open Access(유료)는 선택하지 마세요.**
 3. 첨부 순서대로 파일 업로드(§7).
 4. 폼 항목을 §1–§6에서 복사해 입력.
@@ -28,7 +28,7 @@
 | Subject areas (있으면) | `Electrical and electronic engineering; Computer science; Energy efficiency` |
 | Publishing route | **Traditional subscription (no APC)** |
 | Peer review | Standard (named manuscript — **double-blind 아님**) |
-| Previous submission disclosure | `NCOMMS-26-105117` (Nature Communications, withdrawn by the author, 2026-12-17); `NATCOMPUTSCI-26-5657` (Nature Computational Science, editorial desk rejection without external review, 2026-12-24 06:07 KST) |
+| Previous submission disclosure | `NATMACHINTELL-A26073965` (Nature Machine Intelligence, editorial desk rejection without external review, 2026-07-20); `NCOMMS-26-105117` (Nature Communications, withdrawn by the author, 2026-12-17); `NATCOMPUTSCI-26-5657` (Nature Computational Science, editorial desk rejection without external review, 2026-12-24 06:07 KST). 2026-12-31 Gmail 재확인 결과 이 원고의 이전 투고는 위 3건뿐이며, 다른 논문(Machine Intelligence `NATMACHINTELL-A26127729` "Situation engineering" 등)은 포함하지 않습니다. |
 
 ---
 
@@ -62,7 +62,7 @@ Neural network inference is limited less by arithmetic than by moving data acros
 | Funding | `This research received no specific funding.` |
 | Author contributions | `Geunsik Lim: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, Writing – original draft, Writing – review & editing.` |
 | Acknowledgement | `The author thanks the provided cloud notebook runtimes for the Tesla T4 GPU sessions used in the preregistered measurements.` (원고 `090_ack.tex`와 일치) |
-| Use of AI tools | `AI coding assistants (Anthropic Claude through Claude Code and OpenAI Codex) were used for code, analysis scripts and text; this is disclosed in the Methods subsection "Use of AI tools and data provenance". AI tools are not authors.` |
+| Use of AI tools | `AI coding assistants (Anthropic Claude through Claude Code and, earlier in the project, the claude.ai chat interface for text revision and reference-list checking, and OpenAI Codex) were used for code, analysis scripts and text; this is disclosed in the Methods subsection "Use of AI tools and data provenance". AI tools are not authors.` |
 | Preprint | 없음 (미게시) |
 | Related manuscripts | 없음 (다른 저널 심사 중 아님). 이전 투고 이력은 §1에 기재. |
 
@@ -71,13 +71,13 @@ Neural network inference is limited less by arithmetic than by moving data acros
 ## 5. Data availability (Data availability 폼에 붙여넣기)
 
 ```
-All data supporting the reported processor, accelerator, GPU-energy and language-model measurements are included in the public repository at https://github.com/leemgs/orion (the version accompanying this manuscript is the repository tag ne-review-2026-12-24-r7), under code/results/cpu_probe/, colab_probe/, disk_tier/, gpu_energy/, gpu_energy_r3/, gpu_energy_r4/, gpu_energy_r5/, gpu_energy_r6/, gpu_energy_r7/ and hardware_context/. These directories contain the raw per-window JSONL records, the machine-readable JSON summaries used in the text and tables, the recomputed label counts and R_B bootstrap summaries, and the datasheet constants of the analytical hardware context with their sources. For the three earlier accelerator probes (T4 legacy, A100, TPU) only per-point summaries exist because the raw session outputs were not retained; the per-point values behind Table 2 are tabulated in Supplementary Table 3. No HBM2 accelerator was measured; no device, circuit, silicon or interposer was fabricated. Archive metadata for a persistent deposit (CITATION.cff, .zenodo.json, SHA256SUMS.txt) is included at the repository root; no archive DOI is assigned to this release.
+All data supporting the reported processor, accelerator, GPU-energy and language-model measurements are included in the public repository at https://github.com/leemgs/orion (the version accompanying this manuscript is the repository tag ne-review-2026-12-31), under code/results/cpu_probe/, colab_probe/, disk_tier/, gpu_energy/, gpu_energy_r3/, gpu_energy_r4/, gpu_energy_r5/, gpu_energy_r6/, gpu_energy_r7/, hardware_context/ and diagnostics/. These directories contain the raw per-window JSONL records, the machine-readable JSON summaries used in the text and tables, the recomputed label counts and R_B bootstrap summaries, the diagnostic robustness summary recomputed from those records, and the datasheet constants of the analytical hardware context with their sources. For the three earlier accelerator probes (T4 legacy, A100, TPU) only per-point summaries exist because the raw session outputs were not retained; the per-point values behind Table 2 are tabulated in Supplementary Table 3. No HBM2 accelerator was measured; no device, circuit, silicon or interposer was fabricated. Archive metadata for a persistent deposit (CITATION.cff, .zenodo.json, SHA256SUMS.txt) is included at the repository root; no archive DOI is assigned to this release. Corrections applied to analysis constants (for example the off-chip DRAM access energy) are recorded in paper/submission/ERRATA.md; the historical preregistered protocol documents are preserved unmodified as records.
 ```
 
 ## 6. Code availability (Code availability 폼에 붙여넣기)
 
 ```
-The analysis and measurement code is available at https://github.com/leemgs/orion under the MIT licence. code/experiments/ contains the processor probes, the two-tier decoding harness and analysis, the GPU energy probes and analyses for Rounds 2–7 (gpu_energy_probe.py, gpu_energy_r3_probe.py ... gpu_energy_r7_probe.py and the matching analyze_gpu_energy*.py), the sensitivity and uncertainty recomputation, and the analytical hardware-context generator. The repository README documents system requirements and versions, installation and expected duration, a demonstration run, and the commands that regenerate every number, table and figure. A separately labelled simulated backend is test-only and is not used as evidence.
+The analysis and measurement code is available at https://github.com/leemgs/orion under the MIT licence. code/experiments/ contains the processor probes, the two-tier decoding harness and analysis, the GPU energy probes and analyses for Rounds 2–7 (gpu_energy_probe.py, gpu_energy_r3_probe.py ... gpu_energy_r7_probe.py and the matching analyze_gpu_energy*.py), the sensitivity and uncertainty recomputation, the diagnostic robustness re-analysis (robustness_diagnostics.py), and the analytical hardware-context generator. The repository README documents system requirements and versions, installation and expected duration, a demonstration run, and the commands that regenerate every number, table and figure. A separately labelled simulated backend is test-only and is not used as evidence.
 ```
 
 > 선택 항목(Code and Software Submission Checklist)은 `NE_SUBMISSION_CHECKLIST.md` §4의 답변과 `CODE_SOFTWARE_CHECKLIST_GUIDE.md`의 문구를 사용하세요.
@@ -88,11 +88,11 @@ The analysis and measurement code is available at https://github.com/leemgs/orio
 
 | 업로드 순서 | 포털에서 요구하는 파일 | 패키지의 파일 | 비고 |
 |---|---|---|---|
-| 1 | Article (main manuscript PDF) | `manuscript.pdf` (= `paper/main.pdf`) | Fig. 1–3·Table 1–3 포함, 46쪽 전후 |
-| 2 | Supplementary Information (PDF) | `supplementary.pdf` | Supplementary Notes + Tables 1–30 |
+| 1 | Article (main manuscript PDF) | `manuscript.pdf` (= `paper/main.pdf`) | Fig. 1–3·Table 1–3 포함 |
+| 2 | Supplementary Information (PDF) | `supplementary.pdf` | Supplementary Notes + Tables 1–31 |
 | 3 | Cover letter | `cover_letter_NE.pdf` (동일 내용 `cover_letter_NE.md`) | 포털이 텍스트만 받으면 `.md` 내용을 붙여넣기 |
-| 4 | Figures (개별 파일, 선택) | `orion_design_law.png` → Fig. 1, `orion_hardware_context.png` → Fig. 2, `orion_disk_tier.png` → Fig. 3 | 그림은 본문 PDF에도 포함. 400 dpi PNG |
-| 5 | Checklist / 기타 | `NE_SUBMISSION_CHECKLIST.md`, `ne_compliance_report.md`, `abstract_NE.txt` | 필요 시에만 |
+| 4 | Figures (개별 파일, 선택) | `orion_design_law.png` → Fig. 1, `orion_hardware_context.png` → Fig. 2 (analytical + measured T4 anchor), `orion_disk_tier.png` → Fig. 3 | 그림은 본문 PDF에도 포함. 400 dpi PNG |
+| 5 | Checklist / 기타 | `NE_SUBMISSION_CHECKLIST.md`, `ne_compliance_report.md`, `abstract_NE.txt`, `ERRATA.md`(정정 기록) | 필요 시에만 |
 
 - `NE_upload_files.zip` = 위 1–4(+PDF) 묶음. `orion_NatureElectronics_submission.zip` = 검토용 전체 패키지(LaTeX 소스 포함).
 - 파일 무결성: `SHA256SUMS.txt`로 확인.
@@ -102,7 +102,7 @@ The analysis and measurement code is available at https://github.com/leemgs/orio
 ## 8. DOI / arXiv / Zenodo 입력란
 
 - **DOI 입력란은 비워 두거나 “assigned upon deposition”으로 표시**하세요. 현재 DOI는 **없습니다.**
-- 저자가 Zenodo에 태그를 예치하면:
+- 저자가 Zenodo에 태그 `ne-review-2026-12-31`을 예치하면:
   1. 발급된 DOI(예: `10.5281/zenodo.XXXXXXX`)를 `CITATION.cff`·`.zenodo.json`·`paper/section/080_data_availability.tex`의 “no archive DOI” 문구와 함께 갱신,
   2. 포털의 Data/Code DOI 칸에 기입.
 - 기존 데이터 문구의 “no archive DOI is assigned to this release”가 남아 있으면 DOI를 넣은 뒤 반드시 같은 표현을 지워 주세요.

@@ -52,9 +52,29 @@ def test_analysis_values_and_ranges():
     assert res["energy_ratio_70b"]["hbm2_vs_arithmetic"][0] > 10
 
 
+def test_measured_anchor_values():
+    meas = h.load_measured()
+    assert meas["capacity_gb"] == pytest.approx(16.106, rel=1e-3)
+    assert meas["stream"]["bw_gbs"] == pytest.approx(277.24, rel=1e-3)
+    assert meas["stream"]["gross_pj_per_bit"] == pytest.approx(30.79, rel=1e-2)
+    assert meas["stream"]["inc_pj_per_bit"] == pytest.approx(16.19, rel=1e-2)
+    assert meas["stream"]["n_windows"] == 20
+    assert meas["stream_e70_j"] == pytest.approx(140e9 * 8 * 30.795e-12, rel=1e-3)
+    assert meas["stream_e70_inc_j"] == pytest.approx(140e9 * 8 * 16.195e-12, rel=1e-3)
+    assert meas["host_pinned"]["gross_pj_per_bit"] == pytest.approx(410.4, rel=1e-2)
+    assert meas["pcie_p2p"]["gross_pj_per_bit"] == pytest.approx(942.6, rel=1e-2)
+    assert meas["host_e70_j"] > 10 * meas["stream_e70_j"]
+    assert meas["rc_70b"] == pytest.approx(meas["capacity_gb"] / 140.0)
+    tags = {c["tag"] for c in meas["checkpoints"]}
+    assert {"opt2p7b", "opt6p7b", "mistral7b"} <= tags
+    # measured streaming anchor lies inside the published 20-40 pJ/bit DRAM range
+    assert 20.0 <= meas["stream"]["gross_pj_per_bit"] <= 40.0
+
+
 def test_generated_table_and_macros_match_fresh_run():
     res = h.analysis(h.load_data())
-    macros, table = h.latex_outputs(res)
+    meas = h.load_measured()
+    macros, table = h.latex_outputs(res, meas)
     tex = h.DEFAULT_TEX.read_text(encoding="utf-8")
     body = h.DEFAULT_TABLE.read_text(encoding="utf-8")
     assert tex == macros and body == table
@@ -62,8 +82,20 @@ def test_generated_table_and_macros_match_fresh_run():
     assert r"\newcommand{\HwRcHOneSeventy}{0.57}" in tex
     assert r"\newcommand{\HwHbmTwoPjBit}{3.9}" in tex
     assert r"\newcommand{\HwRidgeHOne}{20}" in tex
-    assert body.count(r" \\") >= 4
+    assert r"\newcommand{\HwMeasTFourStreamPj}{30.8}" in tex
+    assert r"\newcommand{\HwMeasTFourHostJ}{460}" in tex
+    assert "Tesla T4 GDDR6 (measured)" in body
+    assert body.count(r" \\") >= 5
     assert body.count("$^\\dagger$") == 3
+    # measured row is separated from the analytical rows by a second midrule
+    assert body.count("\\midrule") == 2
+
+
+def test_analytical_outputs_without_measured_anchor_still_work():
+    res = h.analysis(h.load_data())
+    macros, table = h.latex_outputs(res, None)
+    assert "HwMeasTFour" not in macros
+    assert "Tesla T4" not in table
 
 
 def test_committed_figure_exists():

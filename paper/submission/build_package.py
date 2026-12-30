@@ -64,7 +64,8 @@ Supplementary_Information.pdf                   derivations, assumptions,
                                                 sensitivity table, reproduction
 Cover_Letter_NE.pdf / Cover_Letter_NE.md        NE cover letter
 Figure1_design_law.png                          Fig. 1 (measured design law, four panels)
-Figure2_hardware_context.png                    Fig. 2 (analytical datasheet context)
+Figure2_hardware_context.png                    Fig. 2 (analytical context with
+                                                measured T4 anchor)
 Figure3_two_tier_decoding.png                   Fig. 3 (two-tier decoding)
 source/                                         LaTeX sources, class file,
                                                 bibliography, figures, build scripts
@@ -149,6 +150,7 @@ def main() -> int:
                 z.write(clock_fig, "figures/orion_clock_law.png")
             for extra in (SUB / "gpu_energy_r7_protocol.md", SUB / "abstract_NE.txt",
                           SUB / "NE_SUBMISSION_CHECKLIST.md",
+                          SUB / "ERRATA.md",
                           SUB / "portal_submission_guide_NE.md"):
                 if extra.exists():
                     z.write(extra, "source/paper/submission/" + extra.name)

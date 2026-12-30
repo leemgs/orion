@@ -110,8 +110,8 @@ checkpoints of two families), the prefill compute time is predicted with median
 largest held-out checkpoint, OPT-6.7B, runs faster than the fitted
 throughput), the energy of all \GpuRSixLawEnN{} measured operating points with
 median \GpuRSixLawEnLomoMedPct\% (90th percentile \GpuRSixLawEnLomoPninPct\%,
-maximum \GpuRSixLawEnLomoMaxPct\%, at an OPT-1.3B resident decode point
-dominated by the idle term), and synchronous step latency with median
+maximum \GpuRSixLawEnLomoMaxPct\%, at an OPT-1.3B resident decode point where the idle term is
+\RdgWorstIdleShare\% of the energy), and synchronous step latency with median
 \GpuRSixLawStepLomoMedPct\%; regime-out errors are \GpuRSixLawEnLoroMedPct\%
 (energy) and \GpuRSixLawTcompLoroMedPct\% (compute). With measured inputs the
 additive bound is conservative (measured step \GpuRSixLawAddMedPct\% below
@@ -195,7 +195,9 @@ HBM2 reference and \HwEnergyDramLowJ--\HwEnergyDramHighJ~J for off-chip DRAM,
 against \HwEnergyComputeLowJ--\HwEnergyComputeHighJ~J of 32-bit arithmetic: a
 factor of \HwRatioHbmTwoMin--\HwRatioHbmTwoMax{} and
 \HwRatioDramMin--\HwRatioDramMax{} (Fig.~\ref{fig:hardware_context}b). These
-are analytical values, not measurements. For the designer they separate two
+are analytical values, not measurements. On the measured board, streaming
+reads cost \HwMeasTFourStreamPj~pJ per bit gross, inside this range
+(Fig.~\ref{fig:hardware_context}b). For the designer they separate two
 choices: below $R_C=0.5$ capacity or compression must grow; above it, with
 $R_B<1$, hiding the transfer needs $B^*=D/T_{\mathrm{comp}}$---\GpuRFiveMapSeventyPrefillBstarCorr~GB~s$^{-1}$
 for 70-billion-parameter fp16 prefill on an H100 but
@@ -205,18 +207,24 @@ interface was measured.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Datasheet-level operating points and movement-energy floors
-(analytical, not measured).} $R_C=C_{\mathrm{fast}}/W$ and
+\caption{\textbf{Operating points and movement-energy floors: analytical
+datasheet context with one measured board anchor.} The upper four rows are
+analytical: $R_C=C_{\mathrm{fast}}/W$ and
 $T_{\mathrm{transfer}}=D/B$ for weights-only fp16 footprints (7, 70 and 405
 billion parameters) on four vendor-reported memory configurations; KV cache
-and activations are excluded and would lower $R_C$. $E_{\mathrm{move}}$ is the
-floor from the energy floor for one 70-billion-parameter weight pass using
-published per-bit energies: $^\dagger$HBM2 reference \HwHbmTwoPjBit~pJ/bit (not
-a measurement of HBM3 or HBM3e); $^\ddagger$off-chip DRAM
+and activations are excluded and would lower $R_C$. Their $E_{\mathrm{move}}$
+is the floor from the energy floor for one 70-billion-parameter weight pass
+using published per-bit energies: $^\dagger$HBM2 reference \HwHbmTwoPjBit~pJ/bit
+(not a measurement of HBM3 or HBM3e); $^\ddagger$off-chip DRAM
 \HwDramPjBitLow--\HwDramPjBitHigh~pJ/bit (1.3--2.6~nJ per 64-bit access) for
-the LPDDR5 edge tier.
-Specifications are vendor peak values (NVIDIA, AMD) retrieved on 24 December
-2026 and are not sustained measurements.}
+the LPDDR5 edge tier. Specifications are vendor peak values (NVIDIA, AMD)
+retrieved on 24 December 2026 and are not sustained measurements. The bottom
+row is measured on the Tesla T4 board used in this work: device capacity
+\HwMeasTFourCapGB~GB (NVML), streaming bandwidth and per-bit energy from a 512~MiB
+read (\HwMeasTFourStreamN{} timing windows across two sessions;
+\HwMeasTFourStreamPj~pJ/bit board gross, \HwMeasTFourStreamIncPj~pJ/bit
+incremental), giving \HwMeasTFourStreamIncJ--\HwMeasTFourStreamJ~J per
+70-billion-parameter pass.}
 \label{tab:hardware_context}
 \setlength{\tabcolsep}{2pt}
 \footnotesize
@@ -226,15 +234,24 @@ Specifications are vendor peak values (NVIDIA, AMD) retrieved on 24 December
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/orion_hardware_context.png}
-\caption{\textbf{Analytical memory-hierarchy context.} \textbf{a}, Residency
+\caption{\textbf{Analytical memory-hierarchy context with a measured T4
+anchor.} \textbf{a}, Residency
 $R_C=C_{\mathrm{fast}}/W$ for weights-only fp16 footprints (vertical dotted
 lines at 7, 70 and 405 billion parameters) on four vendor-reported memory
 configurations; the dashed line is the convention $\theta_C=0.5$ and the solid
-grey line full residency. \textbf{b}, Energy floor for one
-70-billion-parameter fp16 weight pass (140~GB) at published per-bit energies,
-compared with 140~GFLOP of 32-bit arithmetic at 0.1--0.9~pJ per operation;
-horizontal bars span the published ranges. Both panels are computed from
-datasheet and literature constants; no data are measured here.}
+grey line full residency. The pink line is the 16.1~GB GDDR6 board measured in
+this work (NVML-reported capacity) and stars mark the checkpoints that ran
+resident on it (weight bytes from the checkpoint configuration: OPT-2.7B,
+OPT-6.7B and Mistral-7B; smaller checkpoints lie below the plotted 4~GB span).
+\textbf{b}, Energy for one 70-billion-parameter fp16 weight pass (140~GB): bars
+are the analytical floor at published per-bit energies and 140~GFLOP of 32-bit
+arithmetic at 0.1--0.9~pJ per operation; diamonds are measured on the T4 board
+(board gross): 512~MiB streaming read (\HwMeasTFourStreamPj~pJ/bit; open diamond,
+incremental \HwMeasTFourStreamIncPj~pJ/bit), pinned host transfer
+(\HwMeasTFourHostPj~pJ/bit) and PCIe peer copy (\HwMeasTFourPeerPj~pJ/bit). The
+bars and the four datasheet lines of \textbf{a} are analytical, computed from
+datasheet and literature constants; only the pink line, stars and diamonds are
+measured.}
 \label{fig:hardware_context}
 \end{figure}
 

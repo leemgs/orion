@@ -192,3 +192,46 @@ and `.xlsx`. Mock-review scores: Quality of Data 2.5, Support for Conclusions
    still quote the original Horowitz reading "10–20 pJ/bit"; they are
    preregistration records and were intentionally not rewritten. The current
    analysis and manuscript use 20–40 pJ/bit per 64-bit access.
+
+## Postscript — 2026-12-31: W8 display upgrade and remaining ethical hardening
+
+- **W8 display-item upgrade (completed without new measurements):** Table 1 now
+  has a clearly separated measured anchor row for the Tesla T4 GDDR6 board
+  (capacity 16.1 GB from NVML; 277.2 GB/s streaming read at 30.8 pJ/bit board
+  gross, 16.2 pJ/bit incremental, n=20 windows; 18.1–34.5 J per
+  70-billion-parameter fp16 pass), and Fig. 2 overlays the measured board on the
+  analytical context: the T4 16.1 GB line with measured resident checkpoints
+  (OPT-2.7B, OPT-6.7B, Mistral-7B; panel a) and measured stream, pinned-host
+  (410 pJ/bit, 460 J) and PCIe peer-copy (943 pJ/bit, 1,056 J) diamonds on the
+  same 70B-pass energy axis (panel b). Analytical bars/lines stay labelled
+  analytical; the measured stream anchor (30.8 pJ/bit) falls inside the
+  published 20–40 pJ/bit DRAM range. Display-item count stays 6.
+- **ERRATA.md created:** documents the DRAM 10–20 → 20–40 pJ/bit correction
+  (Horowitz ISSCC 2014, DOI 10.1109/ISSCC.2014.6757323), the KV-cache
+  decode-path correction and the 2026-12-30/31 updates, and states that the
+  historical preregistered `gpu_energy_*_protocol.md` files are preserved
+  unmodified as records.
+- **Diagnostic robustness (committed records only):**
+  `code/experiments/robustness_diagnostics.py` →
+  `code/results/diagnostics/robustness_diagnostics.json` and Supplementary
+  Table 31. Sign-test sensitivity (15/15; leave-one-point-out P = 1.2×10⁻⁴;
+  each device alone 5/5, P = 0.0625; Clopper–Pearson 78.2–100%); bootstrap 95%
+  intervals of the design-law LOMO error tail (energy median 5.8%,
+  5.0–7.1%; P90 46.4%, 22.2–79.7%; 75/90 points within ±30%, all 15 above 30%
+  are resident decode points; R_B median 26.3%, 16.5–33.5%; P90 66.3%,
+  53.3–95.3%); worst-point decomposition (OPT-1.3B decode resident, B=1,
+  S=512: 1.82 J measured vs 4.21 J predicted; idle term 48.6% of measured;
+  predicted dynamic 3.55× measured dynamic). The main-text phrase "dominated
+  by the idle term" was corrected to "where the idle term is 49% of the
+  energy". No new measurement or data point was created.
+- **Metadata:** `.zenodo.json` and `CITATION.cff` titles now match the
+  manuscript, scope wording "one Tesla T4 board with cross-device residency
+  probes", ORCID 0000-0003-1845-7132, MIT licence and aligned keywords;
+  READMEs, portal guide and checklist refreshed; DOI remains pending a Zenodo
+  deposit (none invented). Version of record for review: tag
+  `ne-review-2026-12-31`.
+- **Submission history re-verified in Gmail (2026-12-31):** the only prior
+  submissions of this work are `NATMACHINTELL-A26073965` (decision 2026-07-20
+  EDT), `NCOMMS-26-105117` (withdrawn 2026-12-17) and `NATCOMPUTSCI-26-5657`
+  (decision 2026-12-24 KST); other journal decision threads concern unrelated
+  papers and are not disclosed as prior history.
