@@ -201,12 +201,12 @@ power limit could not be changed in the container.
 
 The target is *Nature Electronics* (Article, traditional subscription route).
 The verified format is within the journal limits (checked against
-nature.com/natelectron on 2026-12-24): 3,499 body words (≤ 3,500, excluding
+nature.com/natelectron on 2026-12-24; updated 2026-12-30): 3,482 body words (≤ 3,500, excluding
 abstract, Methods, references and legends), a 150-word unreferenced abstract
 (≤ 150), 6 display items (≤ 6: Fig. 1 design law, Table 1 hardware context, Fig. 2
 hardware context, Table 2 accelerators, Fig. 3 disk tier, Table 3 reporting
-contract) and 50 references (guideline ≤ 50). The built review package is the
-48-page `paper/main.pdf` and the 31-page `paper/supplementary.pdf`. Figure
+contract) and 50 references (guideline ≤ 50). The rebuilt review package is the
+49-page `paper/main.pdf` and the 31-page `paper/supplementary.pdf` (Tectonic-XeTeX build; 2026-12-30). Figure
 lettering is 5.7-6.5 pt at the printed size (NE asks for 5-7 pt).
 
 The electronics context added for NE is explicitly analytical, not measured:

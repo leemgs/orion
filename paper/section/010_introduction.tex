@@ -6,29 +6,26 @@ When model weights, activations and key--value (KV) caches exceed the memory of
 an accelerator, inference slows down for a reason that has little to do with
 arithmetic: the data must travel across a hierarchy---from on-die SRAM caches,
 through stacked high-bandwidth memory (HBM) on the package, to off-chip DRAM
-and storage~\cite{ma2026inference,gholami2024memorywall}. Each step away from
-the arithmetic costs more electrons: a 32-bit read from on-die SRAM takes a few
-picojoules, an off-chip DRAM access takes about a nanojoule and its interface
-alone more than 20~pJ per bit~\cite{horowitz2014computing}, and a contemporary
-HBM2 stack about 3.9~pJ per bit~\cite{oconnor2017finegrained}. Because
+and storage~\cite{ma2026inference,gholami2024memorywall}. Each step away costs more
+electrons: an on-die SRAM read a few picojoules, an off-chip DRAM access a
+nanojoule and its interface alone over 20~pJ per bit~\cite{horowitz2014computing},
+an HBM2 stack 3.9~pJ per bit~\cite{oconnor2017finegrained}. Because
 inference is the dominant recurring cost and energy of deployed models, this
 has direct economic and environmental
 stakes~\cite{iea2024electricity,stojkovic2025dynamollm,juniewicz2026hyperscaler}
 (\url{https://www.iea.org/reports/electricity-2024};
 \url{https://epoch.ai/data-insights/hyperscaler-capex-vs-cash-flow}), and it
-recurs across autoregressive language
-models~\cite{grattafiori2024llama,jiang2024mixtral}, vision and
-vision--language models~\cite{dosovitskiy2021vit,li2023blip2} and
-retrieval-augmented pipelines~\cite{johnson2019faiss}. Hardware analyses
-identify memory capacity, bandwidth and interconnect latency as the governing
-constraints~\cite{zhou2024survey,li2024llm,miao2025towards}, and device-level
-in-memory computing attacks the same cost by computing where data
-reside~\cite{sebastian2020memory,legallo2018mixed}; any hierarchy still poses
-the placement and movement questions addressed here.
+recurs across language, vision and
+retrieval models~\cite{grattafiori2024llama,jiang2024mixtral,dosovitskiy2021vit,li2023blip2,johnson2019faiss}. Hardware analyses
+identify memory capacity, bandwidth and interconnect latency as governing
+constraints~\cite{zhou2024survey,li2024llm,miao2025towards}, and in-memory
+computing attacks the same cost where data reside~\cite{sebastian2020memory,legallo2018mixed};
+any hierarchy still poses these placement and movement questions.
 
-The memory subsystem is part of the response---stacked HBM packages,
-interposers, host-memory expansion---and systems relieve the pressure along
-many axes. Serving frameworks manage the KV cache and schedule
+The memory subsystem is part of the response---stacked HBM packages such as
+HBM3E~\cite{lee2024hbm3e}, interposers, and CXL-based host-memory expansion
+and pooling~\cite{maruf2023tpp,li2023pond}---and systems relieve the pressure
+along many axes. Serving frameworks manage the KV cache and schedule
 requests~\cite{kwon2023pagedattention,yu2022orca,du2025prefillonly,jin2024p};
 offloading and pooling systems spill weights or activations to host memory or
 storage~\cite{flexgen2023,aminabadi2022deepspeedinference,xu2024pie,neo2024,2025specoffload,ellm2023};
@@ -39,24 +36,24 @@ traffic~\cite{frantar2023sparsegpt,dao2022flashattention,korthikanti2023reducing
 parallelism redistributes memory across
 devices~\cite{huang2019gpipe,shoeybi2019megatronlm}; and host allocators and
 NUMA placement shape the transfer path~\cite{osdi21malloc,yang2023numalloc,milic2017beyond,waldspurger2002ballooning}.
-Surveys~\cite{long2025survey,wang2020convergence} and edge
-studies~\cite{sarkar2023edge,luo2025toward,he2023cpu,beaumont2020optimal} map
-part of this space. Yet the same technique can help or hurt depending on model
-size, batch size, hardware topology and how much compulsory traffic stays on
-the critical path, and comparisons rarely report enough to tell which condition
+Earlier surveys~\cite{wang2020convergence} and edge
+studies~\cite{sarkar2023edge,beaumont2020optimal} map part of this space. Yet
+each technique helps or hurts with model size, batch size, topology and
+compulsory traffic on the critical path, and comparisons rarely report which
 applied.
 
 Classical tools each capture one side of the problem. Working-set
 analysis~\cite{mattson1970evaluation} treats capacity saturation on a single
 tier, and the Roofline model~\cite{williams2009roofline} bounds a fixed workload
-on one tier by $\min(F I, B_{\mathrm{peak}})$; cache-aware and hierarchical
-extensions~\cite{ilic2014cacheaware,yang2020hierarchical} add a ceiling per
-memory level but take the per-level traffic as given. None separates two
-operating points with the same arithmetic intensity and working set when one
-hides its cross-tier traffic and the other cannot; queueing descriptions of
-overlapping services~\cite{kleinrock1975queueing} represent overlap but give no
-portable residency coordinate. We do not replace these tools; we add a
-coordinate system that makes their inputs inspectable.
+on one tier by $\min(F_{\mathrm{peak}},\,I B_{\mathrm{peak}})$, where
+$F_{\mathrm{peak}}$ is peak arithmetic throughput and $I$ arithmetic intensity;
+cache-aware and hierarchical extensions~\cite{ilic2014cacheaware,yang2020hierarchical}
+add a ceiling per memory level but take the per-level traffic as given. None
+separates two operating points with the same arithmetic intensity and working
+set when one hides its cross-tier traffic and the other cannot; queueing
+descriptions of overlapping services~\cite{kleinrock1975queueing} represent
+overlap but give no portable residency coordinate. We add a coordinate system that makes
+their inputs inspectable, not a replacement.
 
 We make three contributions. First, an identifiable operating point: residency
 $R_C$---the share of the active data that fits in fast memory---and overlap
@@ -67,17 +64,21 @@ service-time bound yields a minimum non-resident share $\max(0,1-R_C)$ and an
 unhideable transfer share $\max(0,1-R_B)$, the same non-resident bytes imply an
 energy floor $E_{\mathrm{move}}\geq D_{\mathrm{nr}}e_{\mathrm{bit}}$ with
 $e_{\mathrm{bit}}$ the energy per bit moved on the limiting link, and only
-$R_B=1$ is a derived crossover whereas $R_C=0.5$ is a declared convention.
-Third, a falsifiable cross-architecture design law with measured boundaries: three
-globally fitted constants---achieved arithmetic throughput, a streaming
-fraction and a dynamic energy per FLOP and per byte---predict latency, energy
-and the operating points $f^*$ (offloaded weight fraction where $R_B$ reaches
-1), $(B\cdot S)^*$ (batch times context where KV caches outweigh weights) and
-$s^*$ (speed-up at which a second package repays its idle power). We test it
-with leave-one-model-out and leave-one-regime-out errors across released
-checkpoints of four model families, a host processor, three accelerators, a
-disk-streaming decoder and batched serving, and report one failed prediction
-and every hardware wall met. The evidence establishes a quantitative design
-law with stated scope, not policy rankings for production systems.
+$R_B=1$ is a derived crossover whereas $R_C=0.5$ is a declared convention. For
+an electronics designer the coordinate names the lever: at $R_C<0.5$
+capacity or stored bytes must change; at $R_C\geq0.5$ and $R_B<1$ the link sets
+latency and hiding it needs $B^*=D/T_{\mathrm{comp}}$, comparable with a
+package's sustained bandwidth. Third, a falsifiable design law with measured
+boundaries: three globally fitted constants---achieved arithmetic throughput,
+a streaming fraction and a dynamic energy per FLOP and per byte---predict
+latency, energy and the operating points $f^*$ (offloaded weight fraction where
+$R_B$ reaches 1), $(B\cdot S)^*$ (batch times context where KV caches outweigh
+weights) and $s^*$ (speed-up at which a second package repays its idle power).
+We test it with leave-one-model-out and regime-out errors across four model
+families, a host processor, three accelerators, a disk-streaming decoder and
+batched serving, reporting one failed prediction and every hardware wall met. The constants are fitted and
+validated on one Tesla T4 board and other accelerators probe only residency;
+the scope is therefore a one-board design law with cross-device probes, not
+policy rankings.
 
 \FloatBarrier

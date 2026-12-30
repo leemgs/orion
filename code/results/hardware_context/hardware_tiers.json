@@ -60,7 +60,7 @@
   "energy_references": {
     "sram_pj_per_bit": {"low": 0.16, "high": 1.6, "basis": "Horowitz (2014): 32-bit SRAM read 5 pJ (~0.16 pJ/bit); 64-bit read from 1 MB cache 100 pJ (~1.6 pJ/bit).", "doi": "10.1109/ISSCC.2014.6757323"},
     "hbm2_pj_per_bit": {"value": 3.9, "basis": "O'Connor et al. (2017): HBM2 access ~3.9 pJ/bit (3.92-3.97 pJ/bit in the text). Used as an on-package stacked-DRAM reference; HBM3/HBM3e per-bit energy is NOT assumed equal.", "doi": "10.1145/3123939.3124545"},
-    "offchip_dram_pj_per_bit": {"low": 10.0, "high": 20.0, "basis": "Horowitz (2014): DRAM I/O >20 pJ/bit today; even with efficient I/O the DRAM access remains ~10 pJ/bit.", "doi": "10.1109/ISSCC.2014.6757323"},
+    "offchip_dram_pj_per_bit": {"low": 20.0, "high": 40.0, "basis": "Horowitz (2014): a DRAM access costs 1.3-2.6 nJ per 64-bit word (20-40 pJ/bit); the text states that DRAM I/O today takes over 20 pJ/bit and about 10 pJ/bit with efficient I/O. The reference range is the 20-40 pJ/bit 64-bit-access figure, not the 10 pJ/bit improved-I/O lower bound.", "doi": "10.1109/ISSCC.2014.6757323"},
     "logic_pj_per_op_45nm": {"int32_add": 0.1, "fp32_add": 0.9, "basis": "Horowitz (2014), 45 nm, 0.9 V: 32-bit integer add 0.1 pJ; 32-bit floating-point add 0.9 pJ.", "doi": "10.1109/ISSCC.2014.6757323"}
   }
 }

@@ -282,11 +282,12 @@ def make_figure(res: dict, out: Path) -> None:
 
     # b: movement-energy floor vs arithmetic energy for a 70B fp16 weight pass
     ej = res["energy_70b_j"]
+    er = res["energy_pj_per_bit"]
     items = [
         ("Arithmetic\n(140 GFLOP)", ej["arithmetic"][0], ej["arithmetic"][1], "0.3"),
         ("On-die SRAM\n(0.16-1.6 pJ/bit)", ej["sram"][0], ej["sram"][1], "#56B4E9"),
         ("HBM2 ref.\n(3.9 pJ/bit)", ej["hbm2"], ej["hbm2"], "#009E73"),
-        ("Off-chip DRAM\n(10-20 pJ/bit)", ej["dram"][0], ej["dram"][1], "#D55E00"),
+        (f"Off-chip DRAM\n({er['dram'][0]:g}-{er['dram'][1]:g} pJ/bit)", ej["dram"][0], ej["dram"][1], "#D55E00"),
     ]
     ys = np.arange(len(items))
     for y, (label, lo, hi, colour) in zip(ys, items):

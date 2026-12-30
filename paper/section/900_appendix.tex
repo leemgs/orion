@@ -289,7 +289,7 @@ $R_B$ varies \texttt{comp\_repeats} at $R_C=14/24$.}
 \input{generated_gpu_energy_policy_table}
 \end{table}
 
-\subsection{Round-3 measurements: decomposition, multi-board and real-checkpoint offloading}
+\subsection{Session 3: decomposition, multi-board and real-checkpoint offloading}
 
 A second preregistered protocol (\path{paper/submission/gpu_energy_r3_protocol.md},
 committed before measurement) asked the Kaggle free GPU runtime for an NVIDIA
@@ -474,7 +474,7 @@ retired the P100 shape and ran the session on T4$\times$2.}
 \input{generated_gpu_energy_r3_transfer_table}
 \end{table}
 
-\subsection{Round-4 measurements: interconnect, a second package, precision, a larger checkpoint and board DVFS}
+\subsection{Session 4: interconnect, a second package, precision, a larger checkpoint and board DVFS}
 
 A fourth preregistered protocol (\path{paper/submission/gpu_energy_r4_protocol.md},
 committed before measurement) fixed five blocks on the same Kaggle Tesla
@@ -614,15 +614,13 @@ increased latency \GpuRFourPrefillSyncCapRatio$\times$ at the capacity-limited
 points ($R_B$ from 1.00 at $f=0$ to 4.16 at $f=0.75$), overlapped staging
 stayed at \GpuRFourPrefillOverlapSpeedup$\times$ faster than synchronous at
 $f=0.5$ and ran near or below the resident latency (441--419~ms) once transfer
-was hidden. In decode (64 single-token steps after a 512-token prefill), resident
-latency was \GpuRFourLargeDecodeResidentTokMs~ms and
-\GpuRFourLargeDecodeResidentTokJ~J per token, \GpuRFourPhaseTimeRatio$\times$
-slower and \GpuRFourPhaseEnergyRatio$\times$ more energy per token than prefill;
-all offloaded decode points had $R_B$ between \GpuRFourDecodeRbMin{} and
-\GpuRFourDecodeRbMax{} (below one at every point,
-\GpuRFourDecodeRbBelowOneFrac{} fraction), synchronous offloading cost
-\GpuRFourDecodeOffRatioMin--\GpuRFourDecodeOffRatioMax$\times$ resident latency
-and overlap recovered only \GpuRFourDecodeOverlapSpeedup$\times$. Logits at the
+was hidden. In decode (64 single-token steps after a 512-token prefill) this session ran
+without an effective KV cache (the runtime ignored \texttt{cache=}; Session 6
+audit). The decode rows of Supplementary Table~\ref{stab:gpu_r4_large} are
+therefore archived as invalid and superseded by the corrected cached-decode
+re-measurement in Session 6: resident \GpuRSixCorrGapResMs~ms per token,
+offloaded \GpuRSixCorrGapOffMinRatio--\GpuRSixCorrGapOffMaxRatio$\times$ that,
+$R_B=\GpuRSixCorrGapRbMin$--$\GpuRSixCorrGapRbMax$. Logits at the
 last prefill position and at decode step 64 matched the same-precision resident
 reference in every window (maximum absolute difference $0$; fp16 against its
 fp16 resident reference). The fp16 $f=0.5$ prefill points took
@@ -638,7 +636,9 @@ measured).} Prefill: one forward over 512 tokens. Decode: 64 single-token steps
 after a 512-token prefill, latency and energy per token. $T$ is the mean step
 time; logit validity is the fraction of windows within $10^{-3}$ of the
 same-precision resident reference ($n=\GpuRFourWindows$ per point). The decode
-grid has no point below $\theta_C=0.5$.}
+grid has no point below $\theta_C=0.5$. Decode rows are archived uncached-path
+records: they are superseded by the corrected cached-decode re-measurement of
+Session 6 (main-text Table~2, decode row).}
 \label{stab:gpu_r4_large}
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
@@ -721,7 +721,7 @@ package (KV cache and activations excluded).}
 \input{generated_gpu_energy_r4_map_table}
 \end{table}
 
-\subsection{Round-5 measurements: host processor, 2.7--6.7 billion-parameter checkpoints, the Round-4 gaps, batch/KV-cache movement and the idle-power floor}
+\subsection{Session 5: host processor, 2.7--6.7 billion-parameter checkpoints, the earlier gaps, batch/KV-cache movement and the idle-power floor}
 
 A fifth preregistered session (\texttt{geunsiklim/orion-r5-t4}, private;
 \path{code/experiments/gpu_energy_r5_probe.py}; SHA-256 recorded in the run
@@ -841,7 +841,9 @@ wall-clock latency ($n=10$). Host RAPL is absent, so no CPU energy is reported;
 \caption{\textbf{Industrial-scale released checkpoints (Round-5 Y2, measured).}
 fp16 weights on one T4; prefill $T=512$, decode is per token (pilot-calibrated
 window of 16--128 steps); $n=10$ windows per point; every logit check is exact
-(0). The projection errors (X6 formula) are computed in the analysis.}
+(0). Decode rows are archived uncached-path records (Session-6 audit) and are
+superseded by the corrected cached-decode values in the main text. The
+projection errors (X6 formula) are computed in the analysis.}
 \label{stab:gpu_r5_scale}
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
@@ -909,7 +911,7 @@ circuit, silicon or interposer was fabricated.}
 \input{generated_gpu_energy_r5_boundary_table}
 \end{table}
 
-\subsection{Round-6 measurements: the cross-architecture design law, batched KV-cache decode, a second model family and a second session}
+\subsection{Session 6: the one-board design law, batched KV-cache decode, a second model family and a second session}
 
 A sixth preregistered session (\texttt{geunsiklim/orion-r6-t4}, private;
 \path{code/experiments/gpu_energy_r6_probe.py}, SHA-256 recorded in the run
@@ -1049,7 +1051,7 @@ $s^*=\GpuRSixCrossHostSStar$, error \GpuRSixCrossHostPredErrPct\%).
 \emph{Energy--bandwidth boundary (Fig.~1d).} Measured links
 (Round-4 X1, 512~MiB: GPU DRAM copy, GPU0$\to$GPU1, pinned host$\leftrightarrow$device),
 literature per-bit energies (HBM2 3.9~pJ/bit, O'Connor 2017; on-die SRAM
-0.16--1.6~pJ/bit and off-chip DRAM I/O 10--20~pJ/bit, Horowitz 2014) and
+0.16--1.6~pJ/bit and off-chip DRAM I/O 20--40~pJ/bit (1.3--2.6~nJ per 64-bit access), Horowitz 2014) and
 datasheet bandwidths (HBM3 3{,}350, HBM3e 4{,}800, PCIe Gen5 $\times$16
 63~GB~s$^{-1}$) are plotted separately; datasheet points carry no measured
 per-bit energy and are drawn at the HBM2 reference only as bandwidth anchors.
@@ -1065,7 +1067,7 @@ No device, circuit, silicon or interposer was fabricated.
 
 \input{generated_gpu_energy_r6_repeat_table}
 
-\subsection{Round-7 measurements: clock-aware dynamic energy, the reachable KV-cache boundary and a third model family}
+\subsection{Session 7: clock-aware dynamic energy, the reachable KV-cache boundary and a third model family}
 
 The Round-7 protocol (\path{paper/submission/gpu_energy_r7_protocol.md},
 committed at \texttt{d2c0b04}) added three items on the same Kaggle Tesla T4

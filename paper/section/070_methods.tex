@@ -58,7 +58,8 @@ use 2 bytes per parameter (fp16) and exclude the key--value cache and
 activations. $R_C$ and $T_{\mathrm{transfer}}$ follow Eq.~\eqref{eq:ratios} and
 use vendor peak rather than sustained bandwidth. The energy floor
 (Eq.~\eqref{eq:energy_floor}) uses published 45-nm estimates: 0.16--1.6~pJ/bit
-for on-die SRAM reads and 10--20~pJ/bit for off-chip DRAM, 0.1 and 0.9~pJ per
+for on-die SRAM reads and 20--40~pJ/bit for off-chip DRAM I/O (1.3--2.6~nJ per
+64-bit access), 0.1 and 0.9~pJ per
 32-bit integer and floating-point add, and the HBM2 value of 3.9~pJ/bit as an
 on-package reference (HBM3 and HBM3e are not assumed to share it). Arithmetic
 energy for a 70-billion-parameter pass uses 2~FLOPs per parameter. All values
@@ -176,8 +177,13 @@ were not retained from those runs. For the T4 energy sessions per-window
 records are retained and we report mean $\pm$ s.d. and 95\% percentile bootstrap
 intervals (10{,}000 resamples, seed 20261224) across the ten windows per
 session and pooled across the two independent sessions ($n=20$), with window
-count and session count stated beside every summary. No claim of statistical
-significance is made. Supplementary Table~1 reports all 14 pointer-chain points with mean $\pm$ s.d.
+count and session count stated beside every summary. No population-level claim of statistical
+significance is made: the sign test quoted in the main text is an exact
+two-sided binomial test of direction on the 15 single-run capacity-limited
+points ($P=2^{-14}=6.1\times10^{-5}$) and is descriptive. Between-session
+variance is the largest uncertainty, but only one or two independent sessions
+exist per configuration; session-level spread is therefore reported explicitly
+rather than as an error bar. Supplementary Table~1 reports all 14 pointer-chain points with mean $\pm$ s.d.
 and a 95\% percentile bootstrap interval for the mean. For the two-tier
 decoding grid, a cell-level bootstrap of $R_B$ resamples the ten measured runs
 per cell (10{,}000 resamples, seed $20261201+100\times$batch$+$pinned blocks)
@@ -254,7 +260,7 @@ time divided by the window's step count (each window at least about 1~s).
 $R_B=T_{\mathrm{comp}}/T_{\mathrm{transfer}}$ is computed per window and
 $R_C=n_{\mathrm{resident}}/24$.
 
-\subsection*{Round-3 measurements: decomposition, multi-board and real-checkpoint offloading}
+\subsection*{Session 3: decomposition, multi-board and real-checkpoint offloading}
 
 A second preregistered protocol (\path{paper/submission/gpu_energy_r3_protocol.md})
 requested an NVIDIA Tesla P100 (16~GB HBM2) via \texttt{machine\_shape:
@@ -294,12 +300,12 @@ and \texttt{overlap\_pinned} with a resident point at every $L$. Each point used
 three warm-up steps and ten timed windows (about 1~s). Movement increments were
 policy step energy minus the pooled resident energy at the same $L$ (both
 sweeps' resident windows at $L=512$), compared with Eq.~\eqref{eq:energy_floor}
-at 3.9 and 10--20~pJ/bit. The board was power-capped throughout; SM clocks
+at 3.9 and 20--40~pJ/bit. The board was power-capped throughout; SM clocks
 ranged \GpuRThreeClockMin--\GpuRThreeClockMax~MHz in real-model windows and the
 throttle-reason register was non-zero in \GpuRThreeThrottlePct\% of them, so
 isolated component bursts and sustained windows could run at different clocks.
 
-\subsection*{Round-4 measurements: interconnect, precision, a larger checkpoint and board DVFS}
+\subsection*{Session 4: interconnect, precision, a larger checkpoint and board DVFS}
 
 A fourth preregistered protocol (\path{paper/submission/gpu_energy_r4_protocol.md})
 fixed every grid, criterion and failure rule before measurement on the same
@@ -388,7 +394,7 @@ $e_{\mathrm{bit}}^*=N_{\mathrm{ops}}e_{\mathrm{op}}/(8D)$ at 0.1--0.9~pJ per
 32-bit operation. These values are datasheet projections, not measurements of
 those technologies, and are labelled as such in Supplementary Table~15.
 
-\subsection*{Round-5 measurements: a host processor, industrial-scale checkpoints, batch and KV-cache movement, and the idle-power floor}
+\subsection*{Session 5: a host processor, larger checkpoints, batch and KV-cache movement, and the idle-power floor}
 
 A fifth preregistered protocol (\path{paper/submission/gpu_energy_r5_protocol.md},
 with two pre-measurement amendments recorded in the same file; the
@@ -470,7 +476,7 @@ move one 14~GB fp16 7~B weight pass. Measured, literature and datasheet rows
 are labelled separately; no device, circuit, silicon or interposer was
 fabricated.
 
-\subsection*{Round-6 measurements: a cross-architecture design law, batched KV-cache decode, a second model family and a second session}
+\subsection*{Session 6: a one-board design law, batched KV-cache decode, a second model family and a second session}
 
 A sixth preregistered protocol (\path{paper/submission/gpu_energy_r6_protocol.md}; the
 sentence-by-sentence classification of the Round-5 review is in
@@ -596,7 +602,7 @@ panel~b the offload boundary, panel~c the batched decode grid against the
 predicted weight-to-KV transition, and panel~d the energy--bandwidth boundary
 with the measured two-package crossover.
 
-\subsection*{Round-7 measurements: a clock-aware energy law, the reachable KV-cache boundary and a third model family}
+\subsection*{Session 7: a clock-aware energy law, the reachable KV-cache boundary and a third model family}
 
 A seventh preregistered protocol (\path{paper/submission/gpu_energy_r7_protocol.md},
 committed at \texttt{d2c0b04} before any Round-7 measurement) fixed the analysis
@@ -622,7 +628,11 @@ used, and the same test is applied to the arithmetic throughput
 in-fold) and to the stream term ($\theta^{\beta}$). Predicted dynamic energy is
 compared with the measured $(\overline{P}_{\mathrm{window}}-P_{\mathrm{idle}})
 T_{\mathrm{step}}$ from the power series as a validation (not a fit term), and
-the residual is correlated with the window-mean temperature.
+the residual is correlated with the window-mean temperature. This clock term is
+an exploratory post hoc model refinement: it was defined after inspecting the
+residuals of the 90-point session-6 fit and evaluated on those same 90 points
+without new measurement, so it requires validation on new data before
+predictive use.
 
 \emph{Batched KV-cache boundary (W2).} With the corrected cached-decode path,
 OPT-1.3B fp16 was pushed above the Round-6 maximum $B\cdot S=16{,}384$ tokens:
@@ -666,11 +676,12 @@ block ran as two separate kernels (\texttt{geunsiklim/orion-r7-z2b},
 
 \subsection*{Use of AI tools and data provenance}
 
-AI coding assistants---Anthropic Claude (through Claude Code) and OpenAI
-Codex---were used throughout the project, as recorded in the repository
-history. They wrote and revised the measurement and analysis code, the tests,
-the reference-checking scripts and the text of this manuscript. No other AI
-tools were used. The processor
+AI assistants were used throughout the project: Anthropic Claude through
+Claude Code and, earlier in the project, through the claude.ai chat interface
+(used for text revision and reference-list checking), and OpenAI Codex through
+its coding interface. No other AI tools were used. They wrote and revised the
+measurement and analysis code, the tests, the reference-checking scripts and
+the text of this manuscript. The processor
 measurements (Supplementary Table~1) and the two-tier decoding
 experiment were executed in cloud sandbox sessions, run through these
 assistants using the released scripts. The
@@ -702,14 +713,15 @@ The repository contains the CPU and two-tier decoding raw JSONL records,
 the raw per-window JSONL records of the two T4 energy sessions and of the
 Round-3, Round-4 and Round-5 sessions, the
 per-accelerator JSON summaries, machine-readable aggregate summaries, and the export scripts that
-generate Tables~\ref{tab:accel} and Supplementary Tables~1--22 and the numerical
+generate Table~\ref{tab:accel}, the main figures, and Supplementary Tables~1--30 and the numerical
 macros in the text. It also contains a simulated backend for testing the
 analysis pipeline; simulated output is labelled as such and is not used as
 evidence. The accelerator summaries support only the proof-of-concept
 comparisons reported here and are not a substitute for raw event traces or
 independent hardware replication; the T4 energy sessions retain raw
-per-window records (two independent Round-2 sessions and one Round-3, one
-Round-4 and one Round-5 session) but cover one board model and one host x86
-CPU, with no chip-only sensor, no host RAPL energy and no HBM2 device.
+per-window records (two independent first sessions, one session each of
+sessions 3--5, the corrected session 6 and the two session-7 kernels) but cover
+one board model and one host x86 CPU, with no chip-only sensor, no host RAPL
+energy and no HBM2 device.
 
 

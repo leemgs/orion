@@ -88,7 +88,7 @@ def render_letter_pdf(markdown: str, out: Path) -> bool:
 
     styles = getSampleStyleSheet()
     body = ParagraphStyle("body", parent=styles["BodyText"], fontName="Times-Roman",
-                          fontSize=11, leading=15, spaceAfter=6)
+                          fontSize=11, leading=14, spaceAfter=5)
     head = ParagraphStyle("head", parent=body, fontName="Times-Bold", fontSize=14,
                           leading=18, spaceAfter=8)
     story = []
@@ -106,7 +106,7 @@ def render_letter_pdf(markdown: str, out: Path) -> bool:
         text = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<i>\1</i>", text)
         story.append(Paragraph(text, style))
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=25 * mm,
-                            rightMargin=25 * mm, topMargin=22 * mm, bottomMargin=22 * mm,
+                            rightMargin=25 * mm, topMargin=18 * mm, bottomMargin=18 * mm,
                             title="Cover letter — Nature Electronics",
                             author="Geunsik Lim")
     doc.build(story)

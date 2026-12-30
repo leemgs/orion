@@ -59,7 +59,7 @@ PREFILL_TOKENS = 512
 # Literature / datasheet constants for Y5 (from hardware_tiers.json)
 E_SRAM_PJ_BIT = (0.16, 1.6)
 E_HBM2_PJ_BIT = 3.9
-E_DRAM_IO_PJ_BIT = (10.0, 20.0)
+E_DRAM_IO_PJ_BIT = (20.0, 40.0)
 WEIGHT_PASS_BYTES = 14.0e9  # one fp16 7B weight pass (labelled)
 
 
@@ -589,7 +589,7 @@ def analyze_boundary(r4_summary: dict, r2_summary: dict, r5_cpu: dict,
         "energy_lit_lo": hbm2.get("value"), "energy_lit_hi": hbm2.get("value"),
     })
     rows.append({
-        "class": "off-chip DRAM I/O (literature)", "link": "DRAM I/O, 10-20 pJ/bit (Horowitz 2014)",
+        "class": "off-chip DRAM I/O (literature)", "link": "DRAM I/O, 20-40 pJ/bit (Horowitz 2014)",
         "basis": "literature", "bandwidth_gbs": None,
         "energy_gross_pj_bit": None, "energy_inc_pj_bit": None,
         "energy_lit_lo": dramio.get("low"), "energy_lit_hi": dramio.get("high"),
@@ -1064,7 +1064,7 @@ def table_boundary(summary: dict) -> str:
         "Host DRAM copy (512 MiB, numpy)": "512 MiB copy",
         "SRAM read, 0.16-1.6 pJ/bit (Horowitz 2014)": "Horowitz 2014",
         "HBM2 access, 3.9 pJ/bit (O'Connor 2017)": "O'Connor 2017",
-        "DRAM I/O, 10-20 pJ/bit (Horowitz 2014)": "Horowitz 2014",
+        "DRAM I/O, 20-40 pJ/bit (Horowitz 2014)": "Horowitz 2014",
     }
     short_ds = {
         "HBM3 (H100 SXM, 80 GB)": "H100 HBM3 80 GB",

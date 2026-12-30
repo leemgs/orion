@@ -5775,7 +5775,7 @@
       {
         "short": "DRAM I/O (lit.)",
         "bandwidth_gbs": 51.2,
-        "pj_per_bit": 15.0,
+        "pj_per_bit": 30.0,
         "class": "literature"
       },
       {
@@ -5803,7 +5803,7 @@
         "class": "datasheet"
       }
     ],
-    "note": "measured links from R4 X1 512 MiB; literature HBM2 3.9 pJ/bit (O'Connor 2017), DRAM I/O 10-20 pJ/bit and SRAM 0.16-1.6 pJ/bit (Horowitz 2014); datasheet bandwidths NVIDIA H100/H200 and PCIe Gen5; datasheet points carry no measured per-bit energy and are drawn at the HBM2 reference only as bandwidth anchors (labelled datasheet)."
+    "note": "measured links from R4 X1 512 MiB; literature HBM2 3.9 pJ/bit (O'Connor 2017), DRAM I/O 20-40 pJ/bit (plotted at the 30 pJ/bit midpoint) and SRAM 0.16-1.6 pJ/bit (Horowitz 2014); datasheet bandwidths NVIDIA H100/H200 and PCIe Gen5; datasheet points carry no measured per-bit energy and are drawn at the HBM2 reference only as bandwidth anchors (labelled datasheet)."
   },
   "n_points_law": 90,
   "clock_r6": {

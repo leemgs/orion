@@ -178,34 +178,27 @@ def main() -> None:
                 f"{cap_mean / res_mean:.1f}$\\times$ & "
                 f"{cap_mean / res_mean:.1f}$\\times$ & real checkpoint \\\\")
 
-    # Round-4 Kaggle T4 session (larger released checkpoint, prefill and decode).
+    # OPT-1.3B rows for Table 2. The prefill row comes from the Round-4 session
+    # (prefill does not use a KV cache and is unaffected by the cache-path
+    # defect). The decode row is the corrected cached-decode re-measurement
+    # (Round-6 session Z3C, cache length verified to grow); the Round-4 and
+    # Round-5 decode records ran without an effective KV cache, are archived as
+    # invalid (Methods) and are never tabulated here.
     r4_rows: list[str] = []
     gpu_r4_summary = ROOT / "code/results/gpu_energy_r4/summary.json"
     if gpu_r4_summary.exists():
         r4s = json.loads(gpu_r4_summary.read_text(encoding="utf-8"))
         lm = r4s.get("large_model", {})
-        for phase, label, note in (
-            ("prefill", "1.3B prefill", "prefill"),
-            ("decode", "1.3B decode", "decode, $f{=}0.5$"),
-        ):
-            table_rows = lm.get(phase, [])
-            res = next((r for r in table_rows
-                        if r["policy"] == "resident"
-                        and r.get("precision", "fp32") == "fp32"), None)
-            sync_rows = [r for r in table_rows
-                         if r["policy"] == "sync_pinned"
-                         and r.get("planned_f") is not None
-                         and r["planned_f"] < 0.5
-                         and r.get("precision", "fp32") == "fp32"]
-            if phase == "decode":
-                # the decode grid has no point below theta_C: use the f=0.5
-                # synchronous offload point and state that in the row note
-                sync_rows = [r for r in table_rows
-                             if r["policy"] == "sync_pinned"
-                             and r.get("planned_f") == 0.5
-                             and r.get("precision", "fp32") == "fp32"]
-            if not (res and sync_rows):
-                continue
+        table_rows = lm.get("prefill", [])
+        res = next((r for r in table_rows
+                    if r["policy"] == "resident"
+                    and r.get("precision", "fp32") == "fp32"), None)
+        sync_rows = [r for r in table_rows
+                     if r["policy"] == "sync_pinned"
+                     and r.get("planned_f") is not None
+                     and r["planned_f"] < 0.5
+                     and r.get("precision", "fp32") == "fp32"]
+        if res and sync_rows:
             res_mean = res["t_step_ms"]["mean"]
             res_sd = res["t_step_ms"]["sd"]
             cap_vals = [r["t_step_ms"]["mean"] for r in sync_rows]
@@ -213,11 +206,31 @@ def main() -> None:
             cap_sd = statistics.stdev(cap_vals) if len(cap_vals) > 1 else 0.0
             n_win = res["n_windows"]
             r4_rows.append(
-                f"Tesla T4 ({label}) & "
+                f"Tesla T4 (1.3B prefill) & "
                 f"{res_mean:.1f}$\\pm${res_sd:.1f} & "
                 f"{cap_mean:.1f}$\\pm${cap_sd:.1f} & "
                 f"{cap_mean / res_mean:.1f}$\\times$ & "
-                f"{cap_mean / res_mean:.1f}$\\times$ & {note} \\\\")
+                f"{cap_mean / res_mean:.1f}$\\times$ & prefill \\\\")
+    r6b_records = ROOT / "code/results/gpu_energy_r6/records_r6b_t4.jsonl"
+    if r6b_records.exists():
+        recs = [json.loads(line) for line in r6b_records.read_text(encoding="utf-8").splitlines()
+                if line.strip()]
+        gap = [r for r in recs if r.get("experiment") == "gap_decode"]
+        res_recs = [r for r in gap if r.get("policy") == "resident"]
+        sync_recs = [r for r in gap if r.get("policy") == "sync_pinned"
+                     and r.get("planned_f") == 0.5]
+        if res_recs and sync_recs:
+            def _ms(vals):
+                vals = [v * 1e3 for v in vals if v is not None]
+                return statistics.mean(vals), (statistics.stdev(vals) if len(vals) > 1 else 0.0)
+            res_mean, res_sd = _ms([r.get("t_step_s") for r in res_recs])
+            cap_mean, cap_sd = _ms([r.get("t_step_s") for r in sync_recs])
+            r4_rows.append(
+                f"Tesla T4 (1.3B decode) & "
+                f"{res_mean:.1f}$\\pm${res_sd:.1f} & "
+                f"{cap_mean:.1f}$\\pm${cap_sd:.1f} & "
+                f"{cap_mean / res_mean:.1f}$\\times$ & "
+                f"{cap_mean / res_mean:.1f}$\\times$ & $f{{=}}0.5$, cached \\\\")
 
     # Cross-accelerator comparison table (device, capacity crossover ratio).
     rows = []

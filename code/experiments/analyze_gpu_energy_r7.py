@@ -75,7 +75,7 @@ B_FAST_FALLBACK = 277.2e9
 # literature / datasheet constants for the energy-bandwidth boundary panel
 E_HBM2_PJ_BIT = 3.9
 E_SRAM_PJ_BIT = (0.16, 1.6)
-E_DRAM_IO_PJ_BIT = (10.0, 20.0)
+E_DRAM_IO_PJ_BIT = (20.0, 40.0)
 
 
 def bootstrap_mean_ci(values, seed: int = BOOTSTRAP_SEED,
@@ -1651,7 +1651,7 @@ def boundary_rows(r4_summary, r2_summary, r5_summary, r6_summary, tiers) -> dict
     # literature constants
     rows.append({"short": "HBM2 (lit.)", "bandwidth_gbs": 900.0, "pj_per_bit": E_HBM2_PJ_BIT,
                  "class": "literature"})
-    rows.append({"short": "DRAM I/O (lit.)", "bandwidth_gbs": 51.2, "pj_per_bit": 15.0,
+    rows.append({"short": "DRAM I/O (lit.)", "bandwidth_gbs": 51.2, "pj_per_bit": 30.0,
                  "class": "literature"})
     rows.append({"short": "SRAM (lit.)", "bandwidth_gbs": 4000.0, "pj_per_bit": 0.9,
                  "class": "literature"})
@@ -1666,7 +1666,7 @@ def boundary_rows(r4_summary, r2_summary, r5_summary, r6_summary, tiers) -> dict
                  "class": "datasheet"})
     return {"rows": rows,
             "note": "measured links from R4 X1 512 MiB; literature HBM2 3.9 pJ/bit (O'Connor 2017), "
-                    "DRAM I/O 10-20 pJ/bit and SRAM 0.16-1.6 pJ/bit (Horowitz 2014); datasheet bandwidths "
+                    "DRAM I/O 20-40 pJ/bit (plotted at the 30 pJ/bit midpoint) and SRAM 0.16-1.6 pJ/bit (Horowitz 2014); datasheet bandwidths "
                     "NVIDIA H100/H200 and PCIe Gen5; datasheet points carry no measured per-bit energy and are "
                     "drawn at the HBM2 reference only as bandwidth anchors (labelled datasheet)."}
 

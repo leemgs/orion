@@ -9,14 +9,16 @@ points: the offloaded fraction $f^*$ where coordination begins, the batch times
 context $(B\cdot S)^*$ where KV caches outweigh weights, and the speed-up $s^*$
 at which a second package repays its idle power. Held out one checkpoint or one
 regime at a time, the energy equation has a median error of
-\GpuRSixLawEnLomoMedPct\%, the prefill compute time \GpuRSixLawPreLomoMedPct\%
+\GpuRSixLawEnLomoMedPct\% (90th percentile \GpuRSixLawEnLomoPninPct\% and maximum
+\GpuRSixLawEnLomoMaxPct\%), the prefill compute time \GpuRSixLawPreLomoMedPct\%
 and the synchronous step \GpuRSixLawStepLomoMedPct\% across five checkpoints of
-two families (the clock state of resident decode is now a term, cutting the
-held-out 90th percentile to \GpuRSevenClkEnLomoPnin\%), and the remaining
-failure modes are named: attained overlap in double buffering, and queueing,
-which no term contains.
+two families; an exploratory post hoc clock term reduces the held-out 90th
+percentile to \GpuRSevenClkEnLomoPnin\% but awaits validation on new data. The
+remaining failure modes are named: attained overlap in double buffering, and
+queueing, which no term contains. The constants are fitted and validated on one
+Tesla T4 board; other accelerators probe only the residency direction.
 
-For the electronics reader the levers are concrete. Moving one fp16
+The levers are concrete. Moving one fp16
 7-billion-parameter weight pass through the measured host path costs
 \GpuRFiveBoundHostJ--\GpuRFiveBoundHostGrossJ~J against \GpuRFiveBoundHbmJ~J at
 the literature HBM2 energy density; reducing the moved bits (fp16 halves
@@ -34,9 +36,7 @@ $R_B$ alongside latency makes residency and overlap assumptions inspectable and
 prevents a circular bandwidth ratio that reuses the latency it explains. The
 reporting contract of Table~\ref{tab:contract} fixes each denominator, lets a
 failed directional prediction be told apart from a small effect, and lets
-$(R_C,R_B)$ be recomputed without the original trace. It is not specific to
-machine learning: an out-of-core sparse solver or a staging pipeline can report
-the same five quantities. The evidence remains confined to inference.
+$(R_C,R_B)$ be recomputed without the original trace.
 
 Several limitations are material. The measurements cover one host processor,
 three accelerators, released checkpoints from 350 million to 7.25 billion
@@ -56,8 +56,9 @@ at least two accelerator architectures with repeated sessions, extend the
 batched grid to grouped-query and paged caches with concurrent requests, and
 measure a stack with on-package memory at the link energies the boundary
 predicts. Until then the contribution is the identifiable coordinate, its
-floors and reporting contract, a cross-architecture law with measured
-boundaries, and a bounded falsification attempt that keeps its failures.
+floors and reporting contract, a one-board design law with measured boundaries
+and cross-device residency probes, and a bounded falsification attempt that
+keeps its failures.
 
 \begin{table}[t]
 \centering

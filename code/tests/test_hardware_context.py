@@ -44,7 +44,7 @@ def test_analysis_values_and_ranges():
     assert rows["NVIDIA Jetson AGX Orin 64GB"]["rc_70b"] == pytest.approx(64 / 140)
     assert rows["NVIDIA H100 SXM"]["energy_70b_lo_j"] == pytest.approx(4.368)
     assert rows["NVIDIA Jetson AGX Orin 64GB"]["energy_70b_lo_j"] == pytest.approx(
-        140e9 * 8 * 10e-12)
+        140e9 * 8 * 20e-12)
     assert res["crossover_flop_per_byte"]["hbm2"][0] == pytest.approx(0.5417, rel=1e-3)
     assert res["ridge_flop_per_byte"]["h100_fp32"] == pytest.approx(20.0)
     assert res["ridge_flop_per_byte"]["h200_fp32"] == pytest.approx(13.958, rel=1e-3)

@@ -86,7 +86,7 @@ X6_PREFILL_TOKENS = 512
 # Energy references from hardware_tiers.json (pJ per bit, 32-bit op pJ)
 E_SRAM_PJ_BIT = (0.16, 1.6)
 E_HBM2_PJ_BIT = 3.9
-E_DRAM_PJ_BIT = (10.0, 20.0)
+E_DRAM_PJ_BIT = (20.0, 40.0)
 E_OP_PJ = (0.1, 0.9)
 
 

@@ -29,9 +29,9 @@ the evidence. Crossing $R_B=1$ changes the sign of the ideal-overlap
 remainder: for $R_B<1$ at least $T_{\mathrm{transfer}}-T_{\mathrm{comp}}$
 cannot be hidden. Because the residency convention is arbitrary, both two-tier
 sessions were re-labelled from raw records over $\SensThetaLow\leq\theta_C\leq
-\SensThetaHigh$: \SensChangedLow{} of \SensCells{} cells change label, always
-between the capacity-limited and I/O-limited labels, and no cell enters or
-leaves the coordination-dominated label (Supplementary Table~2).
+\SensThetaHigh$: \SensChangedLow{} of \SensCells{} cells change label, only
+between capacity- and I/O-limited labels, and no cell enters or leaves the
+coordination-dominated label (Supplementary Table~2).
 
 With the non-overlapping decomposition $T_{\mathrm{total}}=T_{\mathrm{comp}}+
 T_{\mathrm{mem}}+T_{\mathrm{swap}}+T_{\mathrm{sync}}$, a service-time lower
@@ -51,11 +51,9 @@ schedule leaves the exposed share $f_{\mathrm{exposed}}\geq\max(0,1-R_B)$.
 The diagnostic follows: $R_C<0.5$ points to the working set, usable capacity or
 bytes touched; $R_C\geq0.5$ with $R_B<1$ cannot be fixed by overlap alone, so
 compulsory traffic or sustained bandwidth must change; when both pass, the
-residual lies in synchronisation, launch or locality. Equal $(R_C,R_B)$ need
-not give equal latency, so the residual is measured, never attributed in
-advance.
+residual lies in synchronisation, launch or locality. 
 
-\section*{A cross-architecture design law}
+\section*{A design law measured on one board}
 \label{sec:law}
 
 The ratios become predictive once three machine quantities are measured on the
@@ -88,15 +86,15 @@ s^*=\frac{2}{1-(\gamma-1)\phi},
 \label{eq:law_boundaries}
 \end{equation}
 where $f^*$ is the offloaded weight fraction at which $R_B$ reaches 1: for
-$f<f^*$ little is offloaded and coordination dominates, while for $f>f^*$ the
-link can hide behind computation ($R_B<1$),
+$f<f^*$ the transfer can hide behind computation ($R_B>1$), whereas for
+$f>f^*$ the transfer exceeds computation ($R_B<1$) and is exposed,
 $(B\cdot S)^*$ the batch-times-context at which the KV cache begins to
 outweigh the weights, and $s^*$ the speed-up at which a second package repays
 its doubled idle power via $\phi=E_{\mathrm{dyn},1}/(P_{\mathrm{idle}}T_1)$
 and $\gamma=E_{\mathrm{dyn},2}/E_{\mathrm{dyn},1}$.
 
-All constants except the three fitted ones ($A_{\mathrm{dtype}}$, $\psi$ and
-the two energy coefficients) are independent measurements: the pinned
+All constants except the fitted ones ($A_{\mathrm{dtype}}$, $\psi$, the energy
+coefficients) are independent measurements: the pinned
 host-to-device link $B_{\mathrm{slow}}$ (\GpuRFourHTwoDPinnedBw~GB~s$^{-1}$),
 the device streaming bandwidth $B_{\mathrm{fast}}$
 (\GpuStreamDrBw~GB~s$^{-1}$), the datasheet peak (65~TFLOPS fp16, 8.1~TFLOPS
@@ -108,47 +106,53 @@ and dynamic energies of \GpuRSixLawEFlopFpSixteen~pJ per fp16 FLOP,
 moved (Fig.~\ref{fig:design_law}a; Supplementary Table~23).
 Held out completely, one checkpoint at a time (leave-one-model-out over five
 checkpoints of two families), the prefill compute time is predicted with median
-\GpuRSixLawPreLomoMedPct\% and maximum \GpuRSixLawPreLomoMaxPct\% error, the
-energy of all \GpuRSixLawEnN{} measured operating points with median
-\GpuRSixLawEnLomoMedPct\% (90th percentile \GpuRSixLawEnLomoPninPct\%,
-maximum \GpuRSixLawEnLomoMaxPct\%), and the synchronous step latency built
-from the predicted compute time and $D/B_{\mathrm{slow}}$ with median
-\GpuRSixLawStepLomoMedPct\%. Held out regime by regime (resident and offloaded
-prefill, resident and offloaded decode, batched decode), the energy error is
-\GpuRSixLawEnLoroMedPct\% and the compute time \GpuRSixLawTcompLoroMedPct\%.
-With measured inputs the additive bound is conservative (measured step
-\GpuRSixLawAddMedPct\% below $T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ for
-synchronous staging) and the overlap bound tight (step \GpuRSixLawOvlMedPct\%
-above $\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$). Clock state, the largest unmodelled term, now enters the law: the in-window
-SM clock (\GpuRSevenClkWindowMin--\GpuRSevenClkWindowMax~MHz) scales the
-dynamic energy per byte as $\theta^2$ (DVFS), lowering the held-out energy
-error to \GpuRSevenClkEnLomoMed\% median (90th percentile
-\GpuRSevenClkEnLomoPnin\%, maximum \GpuRSevenClkEnLomoMax\%; regime-out
-maximum \GpuRSevenClkEnLoroMax\%), while throughput stays clock-invariant
-(fitted exponent \GpuRSevenAlphaFitSixteen), the board being power-capped.
+\GpuRSixLawPreLomoMedPct\% and maximum \GpuRSixLawPreLomoMaxPct\% error (the
+largest held-out checkpoint, OPT-6.7B, runs faster than the fitted
+throughput), the energy of all \GpuRSixLawEnN{} measured operating points with
+median \GpuRSixLawEnLomoMedPct\% (90th percentile \GpuRSixLawEnLomoPninPct\%,
+maximum \GpuRSixLawEnLomoMaxPct\%, at an OPT-1.3B resident decode point
+dominated by the idle term), and synchronous step latency with median
+\GpuRSixLawStepLomoMedPct\%; regime-out errors are \GpuRSixLawEnLoroMedPct\%
+(energy) and \GpuRSixLawTcompLoroMedPct\% (compute). With measured inputs the
+additive bound is conservative (measured step \GpuRSixLawAddMedPct\% below
+$T_{\mathrm{comp}}+T_{\mathrm{transfer}}$ for synchronous staging) and the
+overlap bound tight (+5.5\% above $\max(T_{\mathrm{comp}},T_{\mathrm{transfer}})$).
+Clock state enters as an exploratory post hoc term: the in-window SM clock
+(\GpuRSevenClkWindowMin--\GpuRSevenClkWindowMax~MHz) scales the dynamic energy
+per byte as $\theta^2$ (DVFS), lowering the held-out energy error to
+\GpuRSevenClkEnLomoMed\% median (90th percentile \GpuRSevenClkEnLomoPnin\%,
+maximum \GpuRSevenClkEnLomoMax\%; regime-out maximum \GpuRSevenClkEnLoroMax\%),
+while throughput stays clock-invariant (fitted exponent
+\GpuRSevenAlphaFitSixteen), the board being power-capped. This $\theta^2$ term
+was chosen after inspecting the residuals of the same \GpuRSixLawEnN{} points
+and is not yet validated on new data; the law is scoped to this board and
+runtime.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/orion_design_law.png}
-\caption{\textbf{A measured cross-architecture design law and its boundaries.}
+\caption{\textbf{A measured design law on one Tesla T4 board and its boundaries.}
 \textbf{a}, Step energy predicted by Eq.~\eqref{eq:law_energy} against the
-measured board energy for every measured operating point of Rounds~4--6
+measured board energy for every measured operating point of the energy sessions
 (OPT-350M/1.3B/2.7B/6.7B and Qwen2.5-1.5B, T4 boards, host CPU not shown
-because its energy is unmeasurable); dotted lines are $\pm30\%$; the
-leave-one-model-out median is \GpuRSixLawEnLomoMedPct\% (\GpuRSevenClkEnLomoMed\% with the
-clock-aware $\theta^2$ energy term of Round~7). \textbf{b}, Overlap
-ratio $R_B$ against the offloaded weight fraction $f$; the boundary
+because its energy is unmeasurable); error bars are 1 s.d. across the $n=10$
+timing windows; dotted lines are $\pm30\%$; the leave-one-model-out median is
+\GpuRSixLawEnLomoMedPct\% (\GpuRSevenClkEnLomoMed\% with the exploratory
+clock-aware $\theta^2$ energy term). \textbf{b}, Overlap ratio $R_B$ against
+the offloaded weight fraction $f$; the boundary
 $f^*=T_{\mathrm{comp}}B_{\mathrm{slow}}/W_{\mathrm{dec}}$ (Eq.~\eqref{eq:law_boundaries})
 places the measured points on their side of $R_B=1$ (\GpuRSixLawBoundAgree{} of
-\GpuRSixLawBoundN{} measured points agree). \textbf{c}, Decode step time of
-OPT-1.3B fp16 against batch times context $B\cdot S$ (resident and
-synchronous $f=0.5$); the dashed line is $(W_{\mathrm{dec}}+k_{\mathrm{KV}}BS)/B_{\mathrm{eff}}$
-at the rate measured at the smallest point and the dotted line the predicted
-weight-to-KV transition $(B\cdot S)^*$. \textbf{d}, Energy per bit against
-bandwidth: measured links (circles) and literature per-bit energies (diamonds);
-datasheet bandwidths carry no measured per-bit energy and are listed without
-such a value in Supplementary Table~22. The inset gives the two-package
-crossover $s^*$ law with the Round-6 idle power. All measured points come from committed
+\GpuRSixLawBoundN{} measured points agree; a consistency check, since
+$T_{\mathrm{comp}}$ is measured). \textbf{c}, Decode step time of OPT-1.3B fp16
+against batch times context $B\cdot S$ (resident and synchronous $f=0.5$);
+stars mark the extended grid where $R_B$ reaches 1.34; the dashed line is
+$(W_{\mathrm{dec}}+k_{\mathrm{KV}}BS)/B_{\mathrm{eff}}$ at the rate measured at
+the smallest point and the dotted line the predicted weight-to-KV crossover
+$(B\cdot S)^*$. \textbf{d}, Energy per bit against bandwidth: measured links
+(circles) and literature per-bit energies (diamonds); datasheet bandwidths
+carry no measured per-bit energy and are listed without such a value in
+Supplementary Table~22. The inset gives the two-package crossover $s^*$ law
+with the second-session idle power. All measured points come from committed
 raw records; no device or circuit was fabricated.}
 \label{fig:design_law}
 \end{figure}
@@ -158,14 +162,14 @@ raw records; no device or circuit was fabricated.}
 
 Weights dominate the hierarchy. A 70-billion-parameter model in 16-bit
 precision holds \HwModelSeventyGB~GB of weights: it exceeds the 80~GB HBM3 of
-an NVIDIA H100 SXM ($R_C=\HwRcHOneSeventy$), nearly fills an NVIDIA H200 SXM
-with 141~GB HBM3e ($R_C=\HwRcHTwoSeventy$) and an AMD Instinct MI300X with
-192~GB HBM3 ($R_C=\HwRcMITwoSeventy$), and does not fit a 64~GB LPDDR5 edge
-module ($R_C=\HwRcOrinSeventy$); KV cache and activations lower every value. A
-405-billion-parameter footprint of \HwModelFourOhFiveGB~GB exceeds any single
-accelerator in Table~\ref{tab:hardware_context}
-($R_C\leq\HwRcMITwoFourOhFive$), so weights must be evicted or sharded. One
-pass of the 70-billion-parameter weights takes
+an NVIDIA H100 SXM ($R_C=\HwRcHOneSeventy$), fits an NVIDIA H200 SXM with
+141~GB HBM3e ($R_C=\HwRcHTwoSeventy$) and an AMD Instinct MI300X with 192~GB
+HBM3 ($R_C=\HwRcMITwoSeventy$) with weights only, and does not fit a 64~GB
+LPDDR5 edge module ($R_C=\HwRcOrinSeventy$); KV cache and activations lower
+every value. A 405-billion-parameter footprint of \HwModelFourOhFiveGB~GB
+exceeds any single accelerator in Table~\ref{tab:hardware_context}
+($R_C\leq\HwRcMITwoFourOhFive$), so weights must be evicted or sharded. One pass
+of the 70-billion-parameter weights takes
 \HwTransferSeventyMITwo--\HwTransferSeventyHOne~ms at HBM bandwidths against
 \HwTransferSeventyOrin~ms over the edge LPDDR5 interface
 (Fig.~\ref{fig:hardware_context}a).
@@ -176,12 +180,12 @@ E_{\mathrm{move}}\geq D_{\mathrm{nr}}\,e_{\mathrm{bit}},
 \label{eq:energy_floor}
 \end{equation}
 where $e_{\mathrm{bit}}$ is the energy per bit moved on the limiting link.
-Published estimates
-put $e_{\mathrm{bit}}$ at \HwSramPjBitLow--\HwSramPjBitHigh~pJ per bit for
-on-die SRAM reads~\cite{horowitz2014computing}, about \HwHbmTwoPjBit~pJ per
-bit for an HBM2 stack~\cite{oconnor2017finegrained} and
-\HwDramPjBitLow--\HwDramPjBitHigh~pJ per bit for off-chip DRAM
-I/O~\cite{horowitz2014computing}; movement equals 32-bit arithmetic at 45~nm
+Published estimates put $e_{\mathrm{bit}}$ at \HwSramPjBitLow--\HwSramPjBitHigh~pJ
+per bit for on-die SRAM reads~\cite{horowitz2014computing}, about
+\HwHbmTwoPjBit~pJ per bit for an HBM2 stack~\cite{oconnor2017finegrained} and
+\HwDramPjBitLow--\HwDramPjBitHigh~pJ per bit for off-chip DRAM I/O (1.3--2.6~nJ
+per 64-bit access)~\cite{horowitz2014computing}; movement equals 32-bit
+arithmetic at 45~nm
 (\HwOpIntPj--\HwOpFpPj~pJ per operation) at only
 \HwCrossoverHbmTwoMin--\HwCrossoverHbmTwoMax{} operations per byte for HBM2 and
 \HwCrossoverDramMin--\HwCrossoverDramMax{} for off-chip DRAM, below the FP32
@@ -191,7 +195,13 @@ HBM2 reference and \HwEnergyDramLowJ--\HwEnergyDramHighJ~J for off-chip DRAM,
 against \HwEnergyComputeLowJ--\HwEnergyComputeHighJ~J of 32-bit arithmetic: a
 factor of \HwRatioHbmTwoMin--\HwRatioHbmTwoMax{} and
 \HwRatioDramMin--\HwRatioDramMax{} (Fig.~\ref{fig:hardware_context}b). These
-are analytical values, not measurements.
+are analytical values, not measurements. For the designer they separate two
+choices: below $R_C=0.5$ capacity or compression must grow; above it, with
+$R_B<1$, hiding the transfer needs $B^*=D/T_{\mathrm{comp}}$---\GpuRFiveMapSeventyPrefillBstarCorr~GB~s$^{-1}$
+for 70-billion-parameter fp16 prefill on an H100 but
+\GpuRFiveMapSeventyDecodeBstarCorr~GB~s$^{-1}$ in decode (a corrected
+projection). All of this is analytical; no device, circuit, package or HBM
+interface was measured.
 
 \begin{table}[t]
 \centering
@@ -203,7 +213,8 @@ and activations are excluded and would lower $R_C$. $E_{\mathrm{move}}$ is the
 floor from the energy floor for one 70-billion-parameter weight pass using
 published per-bit energies: $^\dagger$HBM2 reference \HwHbmTwoPjBit~pJ/bit (not
 a measurement of HBM3 or HBM3e); $^\ddagger$off-chip DRAM
-\HwDramPjBitLow--\HwDramPjBitHigh~pJ/bit for the LPDDR5 edge tier.
+\HwDramPjBitLow--\HwDramPjBitHigh~pJ/bit (1.3--2.6~nJ per 64-bit access) for
+the LPDDR5 edge tier.
 Specifications are vendor peak values (NVIDIA, AMD) retrieved on 24 December
 2026 and are not sustained measurements.}
 \label{tab:hardware_context}
@@ -227,41 +238,40 @@ datasheet and literature constants; no data are measured here.}
 \label{fig:hardware_context}
 \end{figure}
 
-\section*{Where the law holds: four probes}
+\section*{Where the law holds: probes on four tiers}
 \label{sec:experiments}
 
-The law's inputs were measured first on small probes whose operating point
-could be moved by construction. On an Intel Xeon Platinum 8370C processor a
+The law's inputs were first measured on probes whose operating point could
+be moved by construction. On an Intel Xeon Platinum 8370C processor a
 randomised pointer chain over 0.5--256~MiB (48~MiB last-level cache as
 $C_{\mathrm{fast}}$, an upper bound) gave mean dependent-load times from
 \CpuSmallMean{}~ns at $R_C=96$ to \CpuLargeMean{}~ns at $R_C=0.188$, with no
-discontinuity at $R_C=0.5$ and a layered-matrix harness in the same direction
-(Supplementary Table~1). On \NumAccel{} accelerators of two vendors a 24-layer
-layered program ($d=2048$, batch 8) confirmed the residency direction on every
-device: capacity-limited latency exceeded full residency by
-\AccelCapRatioMin--\AccelCapRatioMax$\times$ (Table~\ref{tab:accel}), and an
-overlap sweep on the T4 spanned $R_B=0.21$ to 1.76, reaching both sides of the
-derived boundary.
+discontinuity at $R_C=0.5$ (Supplementary Table~1). On \NumAccel{} accelerators
+of two vendors a 24-layer layered program ($d=2048$, batch 8) confirmed the
+residency direction on every device: capacity-limited latency exceeded full
+residency by \AccelCapRatioMin--\AccelCapRatioMax$\times$
+(Table~\ref{tab:accel}), all \AccelCapPointWords{} capacity-limited points lay
+above the fully resident point (two-sided sign test, $P=6\times10^{-5}$), and
+an overlap sweep on the T4 spanned $R_B=0.21$ to 1.76.
 
-\emph{Board energy, overlap and the two failed predictions.} In two
-preregistered T4 sessions, streaming reads reached
-\GpuStreamDrBw~GB~s$^{-1}$ at \GpuStreamDrPj~pJ per bit (512~MiB, board gross)
-and \GpuStreamLTwoBw~GB~s$^{-1}$ at \GpuStreamLTwoPj~pJ per bit (4~MiB,
-L2-resident); pinned host-to-device copies reached
-\GpuHTwoDPinnedBw~GB~s$^{-1}$ at \GpuHTwoDPinnedPj~pJ per bit gross. Step
-energy fell from \GpuRcZeroSyncJ~J at $R_C=0$ to \GpuResidentJ~J resident,
-\GpuFloorRatioMin--\GpuFloorRatioMax$\times$ above the energy floor, and the
-additive prediction held within \GpuSyncAddErrMaxPct\%. Pinned double-buffered
-overlap matched the ideal $1+\min(R_B,1/R_B)$ within \GpuOvlIdealErrMaxPct\% for
-$R_B<1$ (up to \GpuOvlRcMax$\times$) but fell short near $R_B\approx1$, and the
-same prediction failed outright in a 355-million-parameter GPT-2 decoder
-streaming blocks from disk: speed-up did not peak at $R_B=1$ (Pearson
-$r=\DtOneEFourR$ and $\DtTwoEFourR$ across \DtCells{} cells) and changed sign
-between sessions at identical configuration
-(Fig.~\ref{fig:disk_tier}; Supplementary Note). The overlap bound is a lower
-bound on exposure, not a forecast of attained overlap.
+\emph{Board energy, overlap and one failed prediction.} In two preregistered
+T4 sessions, streaming reads reached \GpuStreamDrBw~GB~s$^{-1}$ at
+\GpuStreamDrPj~pJ per bit (512~MiB, board gross) and \GpuStreamLTwoBw~GB~s$^{-1}$
+at \GpuStreamLTwoPj~pJ per bit (4~MiB, L2-resident); pinned host-to-device
+copies reached \GpuHTwoDPinnedBw~GB~s$^{-1}$ at \GpuHTwoDPinnedPj~pJ per bit
+gross. Step energy fell from \GpuRcZeroSyncJ~J at $R_C=0$ to \GpuResidentJ~J
+resident, \GpuFloorRatioMin--\GpuFloorRatioMax$\times$ above the energy floor,
+and the additive prediction held within \GpuSyncAddErrMaxPct\%. Pinned
+double-buffered overlap matched the ideal $1+\min(R_B,1/R_B)$ within
+\GpuOvlIdealErrMaxPct\% for $R_B<1$ (up to \GpuOvlRcMax$\times$) but fell short
+near $R_B\approx1$, and the same prediction failed outright in a
+355-million-parameter GPT-2 decoder streaming blocks from disk: speed-up did
+not peak at $R_B=1$ (Pearson $r=\DtOneEFourR$ and $\DtTwoEFourR$ across
+\DtCells{} cells per session) and changed sign between sessions at one
+configuration (Fig.~\ref{fig:disk_tier}; Supplementary Note). The overlap bound
+is a lower bound on exposure, not a forecast of attained overlap.
 
-\emph{Interconnect, bit-width, a second package and clock state.} A fourth
+\emph{Interconnect, bit-width, a second package and clock state.} A later
 session measured the levers behind $R_C$, $R_B$ and $e_{\mathrm{bit}}$. A
 GPU0$\to$GPU1 copy ran at \GpuRFourPeerBw~GB~s$^{-1}$ and
 \GpuRFourPeerPj~pJ per bit gross against \GpuRFourHTwoDPinnedBw~GB~s$^{-1}$
@@ -272,40 +282,23 @@ was \GpuRFourDualVsHostTime$\times$ host-staged and
 \GpuRFourDualVsHostEnergy$\times$ and \GpuRFourDualVsResidentEnergy$\times$, so
 the predicted saving did not appear. fp16 halved decoder bytes
 (\GpuRFourPrecFpThreeTwoMB{} to \GpuRFourPrecFpOneSixMB~MB) and moved offloaded
-$R_B$ from \GpuRFourPrecRbFpThreeTwo{} to \GpuRFourPrecRbFpOneSix; bf16 and
-int8 raised residency further but ran slower. In the corrected cache-path
-re-measurement, OPT-1.3B fp32 decode took \GpuRSixCorrGapResMs~ms per token
-resident (prefill \GpuRFourLargePrefillResidentTokMs~ms per token:
-\GpuRFourPhaseTimeRatio$\times$) and
-\GpuRSixCorrGapOffMinRatio--\GpuRSixCorrGapOffMaxRatio$\times$ that when part of
-the weights was host-pinned ($R_B=\GpuRSixCorrGapRbMin$--$\GpuRSixCorrGapRbMax$),
-overlap recovering only
-\GpuRSixCorrGapOvlSpeedup$\times$ at $f=0.25$ and
-\GpuRSixCorrGapOvlSpeedupHalf$\times$ at $f=0.5$: in decode the exposed
-transfer is nearly the whole step. Board clocks moved
-between \GpuRFourDvfsClockMin{} and \GpuRFourDvfsClockMax~MHz at a
-\GpuRFourDvfsTokRatio$\times$ energy-per-token span: a static roofline misses
-the clock state of Eq.~\eqref{eq:law_energy}. The fifth session added the host
-x86 processor as a second architecture and scaled the released checkpoints to
-2.7 and 6.7 billion parameters: host DRAM copy ran at \GpuRFiveCpuDramBw~GB~s$^{-1}$
-and CPU decode at \GpuRFiveCpuDecodeTokMs~ms per token
-(\GpuRFiveCpuDecodeBwFrac{} of it; CPU energy unmeasurable, no RAPL domain);
-fp16 OPT-6.7B ran prefill at \GpuRFiveSixSevenPrefillMs~ms and decode at
-\GpuRFiveSixSevenDecodeMs~ms (\GpuRFiveSixSevenDecodeTokJ~J) per token, with
-$R_B=\GpuRFiveSixSevenOffRb$ when half the layers were host-pinned. The
-projection used earlier erred by \GpuRFiveSixSevenCompProjErr\% on compute and
-\GpuRFiveSixSevenTransferProjErr\% on transfer, so the corrected 70-billion-
-parameter H100 thresholds become \GpuRFiveMapSeventyPrefillBstarCorr~GB~s$^{-1}$
-for prefill and \GpuRFiveMapSeventyDecodeBstarCorr~GB~s$^{-1}$ for decode, still
-about 20$\times$ HBM3e (a projection). Batch $B=1\to8$ lifted $R_B$ from
-\GpuRFiveBatchRbOne{} to \GpuRFiveBatchRbEight. A post-session audit then found
-that the decode steps of the Round-5 blocks and of the first Round-6 session
-had run without a KV cache: the runtime (transformers 5.20) takes
-\texttt{past\_key\_values} and silently ignores \texttt{cache=}, and the
-helper's fallback never fired. The prefill records are unaffected; the decode
-blocks were re-measured with a cache call that is accepted only if the cache
-length grew, and every decode number in this article is from that corrected
-session (Methods; Supplementary Note~1).
+$R_B$ from \GpuRFourPrecRbFpThreeTwo{} to \GpuRFourPrecRbFpOneSix. Board clocks
+moved between \GpuRFourDvfsClockMin{} and \GpuRFourDvfsClockMax~MHz at a
+\GpuRFourDvfsTokRatio$\times$ energy-per-token span, so a static roofline misses
+the clock state of Eq.~\eqref{eq:law_energy}. A further session added the host
+x86 processor (DRAM copy \GpuRFiveCpuDramBw~GB~s$^{-1}$; CPU decode
+\GpuRFiveCpuDecodeTokMs~ms per token; CPU energy unmeasurable, no RAPL domain)
+and scaled the released checkpoints to 2.7 and 6.7 billion parameters.
+OPT-6.7B fp16 ran prefill at
+\GpuRFiveSixSevenPrefillMs~ms and cached decode at
+\GpuRSixRepSixSevenDecResMs~ms (\GpuRSixRepSixSevenDecResJ~J) per token, with
+$R_B=\GpuRFiveSixSevenOffRb$ when half its layers were host-pinned in prefill.
+A post-session audit found that decode steps of earlier sessions had run without
+a KV cache: the runtime (transformers 5.20) accepts and silently ignores
+\texttt{cache=}, while its fallback never fired. The prefill records are
+unaffected; every decode number in this article is from the corrected cached
+path, where a call is accepted only if the cache length grew (Methods;
+Supplementary Note~1).
 
 \begin{table}[t]
 \centering
@@ -315,16 +308,14 @@ per-step latency; ``Ratio'' is capacity-limited over resident. The direction
 (ratio $>1$) is the predicted effect; magnitudes are device-dependent. The two
 Kaggle T4 rows are the preregistered two-session energy and policy probe
 (policy \texttt{sync\_pinned}; $n=10$ timing windows per point in each of two
-independent sessions); the Round-3 synthetic row is a single session; the
-OPT-350M row is the released-checkpoint forward at $L=512$; the Round-4
-OPT-1.3B rows are prefill and single-token decode forwards ($n=10$). The Tesla
-T4 Colab, A100 and TPU~v5e rows are earlier single-session runs with
-per-point summaries only. Round-3 tables are Supplementary Tables~6--8; Round-4
-tables are Supplementary Tables~9--15; Round-5 tables are Supplementary
-Tables~16--22; Round-6 tables are Supplementary Tables~23--27; Round-7 tables
-are Supplementary Tables~28--30.}
+independent sessions); the synthetic probe row is a single session; the
+OPT-350M row is the released-checkpoint forward at $L=512$; the OPT-1.3B rows
+are the prefill forward and the corrected cached-decode re-measurement
+(synchronous $f=0.5$; $n=10$). The Tesla T4 Colab, A100 and TPU~v5e rows are
+earlier single-session runs with per-point summaries only. Measurement tables
+for every session are Supplementary Tables~6--30.}
 \label{tab:accel}
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{1.5pt}
 \footnotesize
 \input{generated_accel_table.tex}
 \end{table}
@@ -344,50 +335,52 @@ both sessions with the ideal $1+\min(R_B,1/R_B)$ curve.}
 \section*{Where the boundaries sit}
 \label{sec:boundaries}
 
-\emph{The offload boundary $f^*$.} Across every measured offloaded point of
-Rounds~4--6 (four checkpoints, two precisions, prefill and decode, $f$ from
-0.25 to 0.75), the measured side of $R_B=1$ agreed with
+\emph{The offload boundary $f^*$.} Across every offloaded measured point (four
+checkpoints, two precisions, prefill and decode, $f$ 0.25--0.75), the measured
+side of $R_B=1$ agreed with
 $R_B\geq1$ iff $f\leq f^*=T_{\mathrm{comp}}B_{\mathrm{slow}}/W_{\mathrm{dec}}$ in
-\GpuRSixLawBoundAgree{} of \GpuRSixLawBoundN{} points
-(\GpuRSixLawBoundAccPct\%; Supplementary Table~24), and the form
+\GpuRSixLawBoundAgree{} of \GpuRSixLawBoundN{} points (Supplementary Table~24),
+and the form
 $R_B=T_{\mathrm{comp}}/(fW_{\mathrm{dec}}/B_{\mathrm{slow}})$ reproduces the
-measured $R_B$ with median \GpuRSixLawRbFromFMedPct\% error: for fp16 OPT
-prefill $f^*\approx0.4$, so half offloading stays I/O-limited, whereas for
-fp32 decode $f^*\approx0.06$, which is why every measured decode point
-($f\geq0.25$) lies above the boundary and stays I/O-limited.
+measured $R_B$ with median \GpuRSixLawRbFromFMedPct\% error. This agreement is
+an internal consistency check rather than an independent prediction, because
+$f^*$ uses the same separately timed $T_{\mathrm{comp}}$ (against a
+$B_{\mathrm{slow}}$ measured in another session); when $T_{\mathrm{comp}}$ is
+predicted from the held-out law, $R_B$ is reproduced within median
+\GpuRSixLawRbLomoMedPct\% (maximum \GpuRSixLawRbLomoMaxPct\%). For fp16 OPT
+prefill $f^*\approx0.4$ and fp32 decode $f^*\approx0.06$, so every decode point
+($f\geq0.25$) lies above the boundary.
 
-\emph{The KV-cache transition $(B\cdot S)^*$.} The Round-5 KV sweep was
-batch~1 and flat; the batched grid moves the operating point. With
+\emph{The KV-cache crossover $(B\cdot S)^*$.} A batch-1 KV sweep was flat;
+batching moves the operating point. With
 $k_{\mathrm{KV}}=\GpuRSixKvPerTokenB$~B per token against
-\GpuRSixKvWeightBytesGB~GB of decoder weights, the predicted transition is
-$(B\cdot S)^*=\GpuRSixKvTransitionTokens$ tokens. Across the Z2 grid
-($B\le16$, $S\le2048$; KV up to \GpuRSixKvMaxKvOverWeight$\times$ the weights;
-fully valid logits, \GpuRSixKvLogitValidPct\%) resident decode step time rose
-from \GpuRSixKvResMinMs{} to \GpuRSixKvResMaxMs~ms and synchronous step time
-from \GpuRSixKvSyncMinMs{} to \GpuRSixKvSyncMaxMs~ms as $B\cdot S$ grew from 128
-to 16{,}384 tokens, tracking $(W_{\mathrm{dec}}+k_{\mathrm{KV}}BS)/B_{\mathrm{eff}}$
-at the rate measured at the smallest point within median
-\GpuRSixKvPredMedPct\% (maximum \GpuRSixKvPredMaxPct\%; Fig.~\ref{fig:design_law}c,
-Supplementary Table~25). Energy per token fell from \GpuRSixKvEtokMax~J
-($B=\GpuRSixKvEtokMaxB$, $S=\GpuRSixKvEtokMaxS$) to \GpuRSixKvEtokMin~J
-($B=\GpuRSixKvEtokMinB$, $S=\GpuRSixKvEtokMinS$): batching amortises the weight
-stream. A Round-7 grid pushed above it (ten candidates, 24,576--32,768
-tokens): two were feasible, $(16,1536)$ and $(12,2048)$
-($B\cdot S=24{,}576$, KV twice the weights, peak \GpuRSevenBPeakGB~GB);
-eight raised CUDA out of memory by 24--118~MiB (Supplementary Table~28). At
-the feasible maximum synchronous $R_B$ reached $R_B=\GpuRSevenBRbMax$ ($T_{\mathrm{comp}}=\GpuRSevenBTcompMs$~ms against
-$T_{\mathrm{transfer}}=\GpuRSevenBTxferMs$~ms): the boundary $R_B=1$ lies
-inside a 16~GB board and coordination dominance in decode becomes reachable
-once $B\cdot S$ exceeds about 18,000 tokens, where energy per token stops
-falling ($\GpuRSevenBEtokRes$~J at the maximum).
+\GpuRSixKvWeightBytesGB~GB of decoder weights, the closed-form crossover
+$(B\cdot S)^*=W_{\mathrm{dec}}/k_{\mathrm{KV}}$ is
+\GpuRSixKvTransitionTokens{} tokens. Across the batched grid ($B\le16$,
+$S\le2048$; KV up to \GpuRSixKvMaxKvOverWeight$\times$ the weights; fully
+valid logits, \GpuRSixKvLogitValidPct\%) resident decode step time rose from
+\GpuRSixKvResMinMs{} to \GpuRSixKvResMaxMs~ms and synchronous step time from
+\GpuRSixKvSyncMinMs{} to \GpuRSixKvSyncMaxMs~ms as $B\cdot S$ grew from 128 to
+16{,}384 tokens, tracking $(W_{\mathrm{dec}}+k_{\mathrm{KV}}BS)/B_{\mathrm{eff}}$
+within median \GpuRSixKvPredMedPct\% (maximum \GpuRSixKvPredMaxPct\%;
+Fig.~\ref{fig:design_law}c, Supplementary Table~25). Because $(B\cdot S)^*$ is
+a closed-form crossover, this smooth rise marks a gradual crossover, not a
+sharp transition. Energy per token fell from
+\GpuRSixKvEtokMax~J to \GpuRSixKvEtokMin~J: batching amortises the weight
+stream. An extended grid pushed above it (ten candidates, 24,576--32,768
+tokens): two were feasible at $B\cdot S=24{,}576$ (KV twice the weights, peak
+\GpuRSevenBPeakGB~GB); eight raised CUDA out of memory by 24--118~MiB
+(Supplementary Table~28). At the feasible maximum synchronous $R_B$ reached
+\GpuRSevenBRbMax{} ($T_{\mathrm{comp}}=\GpuRSevenBTcompMs$~ms against
+$T_{\mathrm{transfer}}=\GpuRSevenBTxferMs$~ms); $R_B=1$ therefore lies inside a
+16~GB board, and energy per token stops falling (\GpuRSevenBEtokRes~J).
 
-\emph{A second model family.} Qwen2.5-1.5B (GQA with \GpuRSixQwenKvHeads{} KV
+\emph{Model families.} Qwen2.5-1.5B (GQA with \GpuRSixQwenKvHeads{} KV
 heads against \GpuRSixQwenHeads{} query heads, SwiGLU, RMSNorm, rotary
 positions; \GpuRSixQwenParamsB~B parameters) ran through the same probe path
 with exact logits (\GpuRSixQwenLogitValidPct\%). Its prefill reached
 \GpuRSixQwenTflops~TFLOPS (\GpuRSixQwenPrefillMs~ms for 512 tokens,
-$\kappa=\GpuRSixQwenKappa$ of the datasheet peak), the same efficiency
-coefficient as OPT, so the projection correction transfers across families; the
+$\kappa=\GpuRSixQwenKappa$ of the datasheet peak, matching OPT), the
 transfer time is predicted within \GpuRSixQwenTransferErrPre\% (prefill) and
 \GpuRSixQwenTransferErrDec\% (decode), and the residency direction held in
 both phases (sync over resident \GpuRSixQwenSyncOverResPre$\times$ prefill,
@@ -395,37 +388,35 @@ both phases (sync over resident \GpuRSixQwenSyncOverResPre$\times$ prefill,
 grouped-query attention cuts the KV cache to \GpuRSixQwenKvTokenB~B per token,
 \GpuRSixQwenKvRatio$\times$ smaller than OPT's multi-head cache, and moves
 $(B\cdot S)^*$ out by the same factor: at equal memory, KV compression buys
-context length linearly.
-A third family, \GpuRSevenFamilyName{} (\GpuRSevenFamilyParamsB~B, multi-head
-attention), ran the same six-point layout with exact logits: prefill
-\GpuRSevenFamilyTflops~TFLOPS ($\kappa=\GpuRSevenFamilyKappa$), transfer
-within \GpuRSevenFamilyTransferErrPre\%, $R_B<1$. Held out
-entirely, OPT-and-Qwen2.5 constants predict its compute time within
-\GpuRSevenOosTcompMax\% and step energy within \GpuRSevenOosEnClkMed\%
-(\GpuRSevenOosEnClkMax\% maximum). \GpuRSevenMistralName{}
-(\GpuRSevenMistralParamsB~B, \GpuRSevenMistralKvHeads{} KV heads) was
-resident only (host-pinned offload exceeded the board): prefill
-\GpuRSevenMistralTflops~TFLOPS at the same $\kappa=\GpuRSevenMistralKappa$,
-decode \GpuRSevenMistralDecodeMs~ms per token, KV cache
-\GpuRSevenMistralKvRatio$\times$ smaller than OPT's.
+context length linearly. A third family, \GpuRSevenFamilyName{}
+(\GpuRSevenFamilyParamsB~B, multi-head attention), ran the same six-point
+layout with exact logits: prefill \GpuRSevenFamilyTflops~TFLOPS
+($\kappa=\GpuRSevenFamilyKappa$), transfer within
+\GpuRSevenFamilyTransferErrPre\%, $R_B<1$. Held out entirely, OPT-and-Qwen2.5
+constants predict its compute time within \GpuRSevenOosTcompMax\% and step
+energy within \GpuRSevenOosEnClkMed\% (\GpuRSevenOosEnClkMax\% maximum).
+\GpuRSevenMistralName{} (\GpuRSevenMistralParamsB~B,
+\GpuRSevenMistralKvHeads{} KV heads) was resident only (host-pinned offload
+exceeded the board): prefill \GpuRSevenMistralTflops~TFLOPS at the same
+$\kappa=\GpuRSevenMistralKappa$, decode \GpuRSevenMistralDecodeMs~ms per
+token, KV cache \GpuRSevenMistralKvRatio$\times$ smaller than OPT's.
 
-\emph{A second session.} The repeat session measured idle power at
-\GpuRSixRepIdleW~W per board (Round~5 \GpuRSixRepIdleRFiveW~W,
-\GpuRSixRepIdleDiffPct\%) and re-measured every OPT-2.7B and OPT-6.7B anchor
-(OPT-6.7B prefill \GpuRSixRepSixSevenPreResMs~ms resident and
-\GpuRSixRepSixSevenPreSyncMs~ms offloaded; decode \GpuRSixRepSixSevenDecResMs~ms
-resident and \GpuRSixRepSixSevenDecSyncMs~ms offloaded; logits exact,
-\GpuRSixRepLogitValidPct\%): step times differ by a median of
-\GpuRSixRepStepMedPct\% (maximum \GpuRSixRepStepMaxPct\%) and step energies by
-\GpuRSixRepEnMedPct\% (maximum \GpuRSixRepEnMaxPct\%; Supplementary
-Table~27). Recomputing the two-package law with the Round-6 idle power keeps
-the crossover at $s^*=\GpuRSixCrossSStar$ against the measured
+\emph{Session-to-session spread.} The repeat session measured idle power at
+\GpuRSixRepIdleW~W per board (\GpuRSixRepIdleDiffPct\% against the previous
+session) and re-measured every OPT-2.7B and OPT-6.7B anchor: across the 32
+prefill pairs, step times differed by a median of \GpuRSixRepStepMedPct\%
+(maximum \GpuRSixRepStepMaxPct\%) and step energies by \GpuRSixRepEnMedPct\%
+(maximum \GpuRSixRepEnMaxPct\%; Supplementary Table~27). Decode pairs differ by
+a median of \GpuRSixRepDecStepMedPct\% but up to \GpuRSixRepDecStepMaxPct\%
+because the earlier decode ran on the uncached path (OPT-6.7B resident decode,
+\GpuRSixRepSixSevenDecResDiffPct\%). Recomputing the two-package law with the second-session idle
+power keeps the crossover at $s^*=\GpuRSixCrossSStar$ against the measured
 \GpuRSixCrossMeasSpeedup{} and the energy-ratio prediction within
 \GpuRSixCrossPredErrPct\%: the idle floor, not the measured speed-up, decides
-whether the second package pays. The energy--bandwidth boundary
-(Fig.~\ref{fig:design_law}d) closes the electronics view: measured links sit at
-tens to hundreds of pJ per bit, the literature HBM2 value at \HwHbmTwoPjBit~pJ
-per bit, and the measured host path is \GpuRFiveBoundHostRatioInc--\GpuRFiveBoundHostRatioGross$\times$
-above it per bit (18--105$\times$).
+whether the second package pays. In the energy--bandwidth boundary
+(Fig.~\ref{fig:design_law}d), measured links sit at tens to hundreds of pJ per
+bit, the literature HBM2 value at \HwHbmTwoPjBit~pJ per bit, and the measured
+host path is \GpuRFiveBoundHostRatioInc--\GpuRFiveBoundHostRatioGross$\times$
+above it per bit.
 
 \FloatBarrier

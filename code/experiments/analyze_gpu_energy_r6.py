@@ -61,7 +61,7 @@ B_FAST_FALLBACK = 277.2e9
 # literature / datasheet constants for the energy-bandwidth boundary panel
 E_HBM2_PJ_BIT = 3.9
 E_SRAM_PJ_BIT = (0.16, 1.6)
-E_DRAM_IO_PJ_BIT = (10.0, 20.0)
+E_DRAM_IO_PJ_BIT = (20.0, 40.0)
 
 
 def bootstrap_mean_ci(values, seed: int = BOOTSTRAP_SEED,
@@ -186,6 +186,8 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
         kw.setdefault("D", 0)
         kw.setdefault("batch", 1)
         kw.setdefault("prompt_len", None)
+        kw.setdefault("e_sd", None)
+        kw.setdefault("t_sd", None)
         pts = dict(kw)
         pts["bytes_comp"] = pts["W_dec"] + pts["kv_bytes"]
         pts["bytes_moved"] = pts["W_dec"] + pts["kv_bytes"] + pts["D"]
@@ -216,7 +218,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime=regime, clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
     # ---- Round 4: OPT-350M precision rows (resident prefill) ----
     for (mode,), rs in _group([r for r in r4_recs if r.get("experiment") == "precision"],
@@ -230,7 +234,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             prompt_len=None, S=512, n_tok=512, N_dec=ndec, W_dec=wdec, kv_bytes=0, D=0,
             t_comp=_mean(_stats([r.get("t_step_s") for r in rs])), t_transfer=None,
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="prefill_resident",
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
     # ---- Round 4: OPT-350M precision offload (fp32 / fp16, f=0.5) ----
@@ -248,7 +254,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="prefill_offload_sync" if policy == "sync_pinned" else "prefill_offload_overlap",
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
     # ---- Round 4: OPT-350M host-vs-package pinned policies ----
@@ -272,7 +280,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="prefill_resident" if not off else (
                 "prefill_offload_sync" if pol == "sync_pinned" else "prefill_offload_overlap"),
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
@@ -294,7 +304,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime=phase + ("_resident" if not off else (
                 "_offload_sync" if policy == "sync_pinned" else "_offload_overlap")),
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
@@ -307,7 +319,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             prompt_len=None, S=512, n_tok=512, N_dec=wdec // 2, W_dec=wdec, kv_bytes=0,
             D=0, t_comp=_mean(_stats([r.get("t_step_s") for r in rs])), t_transfer=None,
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="prefill_resident",
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
     # ---- Round 5: OPT-1.3B fp32 decode grid ----
@@ -326,7 +340,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="decode_resident" if not off else (
                 "decode_offload_sync" if policy == "sync_pinned" else "decode_offload_overlap"),
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
@@ -345,7 +361,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="prefill_resident" if not off else (
                 "prefill_offload_sync" if policy == "sync_pinned" else "prefill_offload_overlap"),
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
@@ -362,7 +380,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="decode_resident" if not off else "decode_offload_sync",
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
 
@@ -385,7 +405,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime=phase + ("_resident" if not off else (
                 "_offload_sync" if policy == "sync_pinned" else "_offload_overlap")),
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])), tag=tag)
@@ -406,7 +428,9 @@ def build_points(r4_recs, r5_recs, r6_recs, r5_info, r6_info, r4_info,
             t_comp=_mean(_stats([r.get("t_comp_iso_s") for r in rs])),
             t_transfer=_mean(_stats([r.get("t_transfer_iso_s") for r in rs])),
             t_step=_mean(_stats([r.get("t_step_s") for r in rs])),
+            t_sd=(_stats([r.get("t_step_s") for r in rs])).get("sd"),
             e_step=_mean(_stats([r.get("energy_per_step_j") for r in rs])),
+            e_sd=(_stats([r.get("energy_per_step_j") for r in rs])).get("sd"),
             regime="batched_decode_resident" if not off else "batched_decode_offload",
             clock=_mean(_stats([r.get("sm_clock_mhz") for r in rs])))
     for p in points:
@@ -1155,6 +1179,8 @@ def latex_macros(summary: dict) -> str:
     M("GpuRSixCorrGapRbMin", _fmt(gd.get("rb_min"), 3))
     M("GpuRSixCorrGapRbMax", _fmt(gd.get("rb_max"), 3))
     M("GpuRSixCorrGapResMs", _fmt(gd.get("resident_ms"), 1))
+    M("GpuRSixCorrGapPrefillTokMs", _fmt(gd.get("prefill_resident_tok_ms"), 2))
+    M("GpuRSixCorrGapPhaseRatio", _fmt(gd.get("phase_time_ratio"), 1))
     M("GpuRSixCorrLogitValidPct", _fmt((gd.get("logit_valid_frac") or 0) * 100, 0))
     # anchor macros for 6.7B and 2.7B
     for tag, nm in (("opt2p7b", "TwoSeven"), ("opt6p7b", "SixSeven")):
@@ -1307,7 +1333,7 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     plt.rcParams.update({"font.size": 7.2, "axes.linewidth": 0.6,
                          "xtick.major.width": 0.5, "ytick.major.width": 0.5,
                          "font.family": "DejaVu Sans"})
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.6), dpi=300)
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.45), dpi=300)
     ax = axes[0, 0]
 
     # ---------------- Panel a: predicted vs measured step energy (LOMO constants)
@@ -1323,8 +1349,10 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
             cols.append("#1f77b4"); marks.append("o")
         else:
             cols.append("#2ca02c"); marks.append("s")
-    for x, y, c, m in zip(xs, ys, cols, marks):
-        ax.scatter(x, y, s=9, c=c, marker=m, alpha=0.75, linewidths=0)
+    errs = [p.get("e_sd") or 0.0 for p in epts]
+    for x, y, c, m, er in zip(xs, ys, cols, marks, errs):
+        ax.errorbar(x, y, yerr=er, fmt=m, ms=3.0, color=c, ecolor=c,
+                    elinewidth=0.5, capsize=0, alpha=0.75, markeredgewidth=0)
     lo = min(min(xs), min(ys)) * 0.6
     hi = max(max(xs), max(ys)) * 1.6
     ax.plot([lo, hi], [lo, hi], "k-", lw=0.6)
@@ -1342,12 +1370,13 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
             "$E=P_{\\mathrm{idle}}T + e_{\\mathrm{flop}}\\mathrm{FLOPs} + e_{\\mathrm{mem}}B$\n"
             f"in-sample median {_fmt(ef['insample_median_abs_pct'], 1)}%\n"
             f"LOMO median {_fmt(el['median_abs_pct'], 1)}%, p90 {_fmt(el['p90_abs_pct'], 1)}%\n"
-            f"n={ef['n']} measured points",
+            f"LOMO max {_fmt(el['max_abs_pct'], 0)}%\n"
+            f"n={ef['n']} points; bars 1 s.d.",
             transform=ax.transAxes, va="top", ha="left", fontsize=5.6)
     from matplotlib.lines import Line2D
     handles = [Line2D([0], [0], marker="o", color="none", markerfacecolor="#1f77b4", markersize=3.5, label="prefill"),
                Line2D([0], [0], marker="s", color="none", markerfacecolor="#2ca02c", markersize=3.5, label="decode"),
-               Line2D([0], [0], marker="^", color="none", markerfacecolor="#d62728", markersize=3.5, label="batched decode (Z2)")]
+               Line2D([0], [0], marker="^", color="none", markerfacecolor="#d62728", markersize=3.5, label="batched decode")]
     ax.legend(handles=handles, loc="lower right", fontsize=5.4, frameon=False)
 
     # ---------------- Panel b: offload boundary R_B vs f with f*
@@ -1385,10 +1414,26 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     syn = [r for r in z2["rows"] if r["policy"] == "sync_pinned"]
     xs_r = [r["batch"] * r["prompt_len"] for r in res]
     ys_r = [_mean(r["t_step_ms"]) for r in res]
-    ax.scatter(xs_r, ys_r, s=12, c="#2ca02c", marker="s", label="$T_{\\mathrm{step}}$ resident", linewidths=0)
+    sd_r = [(r["t_step_ms"] or {}).get("sd") or 0.0 for r in res]
+    ax.errorbar(xs_r, ys_r, yerr=sd_r, fmt="s", ms=3.2, color="#2ca02c",
+                ecolor="#2ca02c", elinewidth=0.5, capsize=0, label="$T_{\\mathrm{step}}$ resident")
     xs_s = [r["batch"] * r["prompt_len"] for r in syn]
     ys_s = [_mean(r["t_step_ms"]) for r in syn]
-    ax.scatter(xs_s, ys_s, s=12, c="#ff7f0e", marker="^", label="$T_{\\mathrm{step}}$ sync $f=0.5$", linewidths=0)
+    sd_s = [(r["t_step_ms"] or {}).get("sd") or 0.0 for r in syn]
+    ax.errorbar(xs_s, ys_s, yerr=sd_s, fmt="^", ms=3.2, color="#ff7f0e",
+                ecolor="#ff7f0e", elinewidth=0.5, capsize=0, label="$T_{\\mathrm{step}}$ sync $f=0.5$")
+    r7_path = R6_RESULTS.parent / "gpu_energy_r7" / "summary.json"
+    r7 = json.loads(r7_path.read_text(encoding="utf-8")) if r7_path.exists() else {}
+    r7z2 = ((r7.get("r7") or {}).get("z2b") or {})
+    for pol, mk in (("resident", "s"), ("sync_pinned", "^")):
+        rr = [r for r in (r7z2.get("rows") or []) if r.get("policy") == pol]
+        if rr:
+            ax.errorbar([r["batch"] * r["prompt_len"] for r in rr],
+                        [r["t_step_ms"]["mean"] for r in rr],
+                        yerr=[r["t_step_ms"].get("sd") or 0.0 for r in rr],
+                        fmt=mk, ms=3.8, color="#d62728", ecolor="#d62728",
+                        elinewidth=0.5, capsize=0, markeredgewidth=0,
+                        label="extended grid ($B\\cdot S$ = 24,576)" if (pol == "resident") else None)
     # predicted line: measured achieved rate at the smallest point times (W+KV)
     if res and z2.get("weight_bytes"):
         w = z2["weight_bytes"]
@@ -1408,14 +1453,20 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Tokens in the batch $B\\cdot S$")
     ax.set_ylabel("Decode step time (ms)")
-    ax.set_title("c  Weight- to KV-dominated decode transition", loc="left", fontsize=7.5, fontweight="bold")
+    ax.set_title("c  From weight- to KV-dominated decode", loc="left", fontsize=7.5, fontweight="bold")
     zc = z2["checks"]
+    r7chk = r7z2.get("checks") or {}
+    rb_hi = r7chk.get("rb_max") or zc.get("rb_sync_max")
+    rb_note = (f"$R_B$ {_fmt(zc.get('rb_sync_min'), 2)}--{_fmt(rb_hi, 2)}"
+               + ("; 1 reached at {:,}".format(int(r7chk.get("max_feasible_tokens") or 0))
+                  if r7chk.get("rb_reached_one") else ""))
     ax.text(0.03, 0.97,
-            f"OPT-1.3B fp16, $B\\leq16$, $S\\leq2048$\n"
-            f"KV/$W$ up to {_fmt(zc.get('max_kv_over_weight'), 1)}; $(BS)^*$={int(round(tr)) if tr else '--'}\n"
+            f"OPT-1.3B fp16 ($B\\leq16$, $S\\leq2048$)\n"
+            f"stars: extended grid; $(BS)^*$={int(round(tr)) if tr else '--'}\n"
             f"bytes-ratio check median {_fmt(zc.get('z2_h1_pred_err_pct', {}).get('median_abs_pct'), 1)}%\n"
-            f"$R_B$ {_fmt(zc.get('rb_sync_min'), 2)}--{_fmt(zc.get('rb_sync_max'), 2)} (does not reach 1)",
-            transform=ax.transAxes, va="top", ha="left", fontsize=5.6)
+            + rb_note,
+            transform=ax.transAxes, va="top", ha="left", fontsize=5.4,
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.85))
     ax.legend(loc="lower right", fontsize=5.2, frameon=False)
 
     # ---------------- Panel d: energy-bandwidth boundary + s*
@@ -1451,7 +1502,7 @@ def make_figure(summary: dict, points: list[dict], consts: dict, path: Path) -> 
                 "two-package idle-floor law\n"
                 f"$s^*$={_fmt(d1.get('crossover_speedup_s_star'), 2)} vs measured {_fmt(d1.get('measured_speedup'), 2)}\n"
                 f"energy-ratio error {_fmt_signed(d1.get('pred_err_pct'), 1)}%\n"
-                f"$P_{{\\mathrm{{idle}}}}$ {_fmt(summary['z3b']['idle'].get('mean_w'), 1)} W (R6)",
+                f"$P_{{\\mathrm{{idle}}}}$ {_fmt(summary['z3b']['idle'].get('mean_w'), 1)} W (session 6)",
                 transform=ax.transAxes, va="bottom", ha="left", fontsize=5.6)
     from matplotlib.lines import Line2D as L2
     h2 = [L2([0], [0], marker="o", color="none", markerfacecolor="#1f77b4", markersize=3.5, label="measured link"),
@@ -1490,7 +1541,7 @@ def boundary_rows(r4_summary, r2_summary, r5_summary, r6_summary, tiers) -> dict
     # literature constants
     rows.append({"short": "HBM2 (lit.)", "bandwidth_gbs": 900.0, "pj_per_bit": E_HBM2_PJ_BIT,
                  "class": "literature"})
-    rows.append({"short": "DRAM I/O (lit.)", "bandwidth_gbs": 51.2, "pj_per_bit": 15.0,
+    rows.append({"short": "DRAM I/O (lit.)", "bandwidth_gbs": 51.2, "pj_per_bit": 30.0,
                  "class": "literature"})
     rows.append({"short": "SRAM (lit.)", "bandwidth_gbs": 4000.0, "pj_per_bit": 0.9,
                  "class": "literature"})
@@ -1505,7 +1556,7 @@ def boundary_rows(r4_summary, r2_summary, r5_summary, r6_summary, tiers) -> dict
                  "class": "datasheet"})
     return {"rows": rows,
             "note": "measured links from R4 X1 512 MiB; literature HBM2 3.9 pJ/bit (O'Connor 2017), "
-                    "DRAM I/O 10-20 pJ/bit and SRAM 0.16-1.6 pJ/bit (Horowitz 2014); datasheet bandwidths "
+                    "DRAM I/O 20-40 pJ/bit (plotted at the 30 pJ/bit midpoint) and SRAM 0.16-1.6 pJ/bit (Horowitz 2014); datasheet bandwidths "
                     "NVIDIA H100/H200 and PCIe Gen5; datasheet points carry no measured per-bit energy and are "
                     "drawn at the HBM2 reference only as bandwidth anchors (labelled datasheet)."}
 
@@ -1612,6 +1663,14 @@ def analyze(r6_recs, r6_info, r5_recs, r5_info, r4_recs, r4_info, r4_summary,
     r6_eff = r6_recs
     points = build_points(r4_eff, r5_eff, r6_eff, r5_info, r6_info, r4_info, idle_by_session)
     law = analyze_law(points, consts)
+    # corrected decode/prefill phase ratio from the cached-decode re-measurement
+    pref = next((p for p in points if p["src"] == "r4" and p["phase"] == "prefill"
+                 and p["policy"] == "resident" and "1.3b" in p["model"].lower()
+                 and p["dtype"] == "fp32"), None)
+    if z3c.get("gap_decode") and pref and z3c["gap_decode"].get("resident_ms"):
+        tok_ms = pref["t_step"] / pref["n_tok"] * 1e3
+        z3c["gap_decode"]["prefill_resident_tok_ms"] = tok_ms
+        z3c["gap_decode"]["phase_time_ratio"] = z3c["gap_decode"]["resident_ms"] / tok_ms
     cross_r6 = analyze_crossover_r6(z3b["idle"], r4_recs, r4_info)
     cross_r5 = r5_summary.get("crossover", {})
     boundary_r6 = boundary_rows(r4_summary, r2_summary, r5_summary, None, tiers)

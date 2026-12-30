@@ -999,13 +999,13 @@
         "bandwidth_gbs": null,
         "basis": "literature",
         "class": "off-chip DRAM I/O (literature)",
-        "energy_14gb_lit_hi_j": 2.2399999999999998,
-        "energy_14gb_lit_lo_j": 1.1199999999999999,
+        "energy_14gb_lit_hi_j": 4.4799999999999995,
+        "energy_14gb_lit_lo_j": 2.2399999999999998,
         "energy_gross_pj_bit": null,
         "energy_inc_pj_bit": null,
-        "energy_lit_hi": 20.0,
-        "energy_lit_lo": 10.0,
-        "link": "DRAM I/O, 10-20 pJ/bit (Horowitz 2014)",
+        "energy_lit_hi": 40.0,
+        "energy_lit_lo": 20.0,
+        "link": "DRAM I/O, 20-40 pJ/bit (Horowitz 2014)",
         "time_14gb_ms": null
       },
       {

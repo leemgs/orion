@@ -8006,9 +8006,9 @@
       "resident_step_energy_j": 0.14419710962133908,
       "movement_increment_j": 1.5817218558959023,
       "floor_hbm2_j": 0.012562779340799999,
-      "floor_dram_lo_j": 0.03221225472,
-      "floor_dram_hi_j": 0.06442450944,
-      "ratio_min": 24.55155451930908,
+      "floor_dram_lo_j": 0.06442450944,
+      "floor_dram_hi_j": 0.12884901888,
+      "ratio_min": 12.27577725965454,
       "ratio_max": 125.90540779132861
     }
   }

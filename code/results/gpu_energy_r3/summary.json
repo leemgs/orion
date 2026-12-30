@@ -9989,9 +9989,9 @@
       "resident_step_energy_j": 0.1880956923076923,
       "movement_increment_j": 1.6617112042440318,
       "floor_hbm2_j": 0.012562779340799999,
-      "floor_dram_lo_j": 0.03221225472,
-      "floor_dram_hi_j": 0.06442450944,
-      "ratio_min": 25.793152616732318,
+      "floor_dram_lo_j": 0.06442450944,
+      "floor_dram_hi_j": 0.12884901888,
+      "ratio_min": 12.896576308366159,
       "ratio_max": 132.2725775217042
     },
     "M1_H1_residency": {
@@ -10640,7 +10640,7 @@
         "overlap_mid_speedup_max": 1.343140325083972,
         "overlap_mid_ideal_min": 1.5598379454946039,
         "overlap_mid_ideal_max": 1.8611213617430158,
-        "floor_ratio_min": 24.55155451930908,
+        "floor_ratio_min": 12.27577725965454,
         "floor_ratio_max": 125.90540779132861
       },
       "r3_t4_synthetic": {
@@ -10652,7 +10652,7 @@
         "overlap_mid_speedup_max": 1.3315904929521605,
         "overlap_mid_ideal_min": 1.5072217083435782,
         "overlap_mid_ideal_max": 1.8707313871587545,
-        "floor_ratio_min": 25.793152616732318,
+        "floor_ratio_min": 12.896576308366159,
         "floor_ratio_max": 132.2725775217042
       },
       "r3_t4_real": {
