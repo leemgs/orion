@@ -37,10 +37,25 @@ def test_sign_test_toy_15_of_15():
     assert res["p_one_sided_greater"] == pytest.approx(stats.binomtest(5, 5, 0.5, alternative="greater").pvalue)
 
 
+def _assert_close(a, b, tol=1e-4):
+    if isinstance(a, dict):
+        assert set(a) == set(b)
+        for k in a:
+            _assert_close(a[k], b[k], tol)
+    elif isinstance(a, list):
+        assert len(a) == len(b)
+        for x, y in zip(a, b):
+            _assert_close(x, y, tol)
+    elif isinstance(a, (int, float)) and not isinstance(a, bool):
+        assert float(a) == pytest.approx(float(b), abs=tol)
+    else:
+        assert a == b
+
+
 def test_committed_json_is_reproducible():
-    result = rd.analyse()
+    result = json.loads(json.dumps(rd.analyse()))
     committed = json.loads(rd.DEFAULT_JSON.read_text(encoding="utf-8"))
-    assert result == committed
+    _assert_close(result, committed)
 
 
 def test_committed_diagnostics_match_manuscript_claims():

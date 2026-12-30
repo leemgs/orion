@@ -297,11 +297,27 @@ def law_error_tails(summary: dict, points: list[dict]) -> dict:
     }
 
 
+def _clean(obj, nd: int = 6):
+    """Convert numpy scalars to Python types and round floats so the committed
+    JSON is bit-stable across numpy/BLAS builds (last-digit jitter is 1e-14)."""
+    if isinstance(obj, dict):
+        return {k: _clean(v, nd) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_clean(v, nd) for v in obj]
+    if isinstance(obj, (bool, np.bool_)):
+        return bool(obj)
+    if isinstance(obj, (int, np.integer)):
+        return int(obj)
+    if isinstance(obj, (float, np.floating)):
+        return round(float(obj), nd)
+    return obj
+
+
 def analyse(probe_dir: Path = PROBE_DIR) -> dict:
     sign = sign_test_from_points(load_accel_devices(probe_dir))
     summary, points = _build_points()
     tails = law_error_tails(summary, points)
-    return {
+    return _clean({
         "provenance": {
             "note": ("Diagnostic re-analysis of committed records only; no measurement "
                      "was performed and no new data were added."),
@@ -320,7 +336,7 @@ def analyse(probe_dir: Path = PROBE_DIR) -> dict:
         },
         "residency_sign_test": sign,
         "law_error_tails": tails,
-    }
+    })
 
 
 def _fmt_sci_macro(x: float) -> str:
