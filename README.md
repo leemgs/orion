@@ -47,6 +47,7 @@ preregistered protocols preserved unmodified) are in
 
 ## Quick Start
 
+- **Visual evidence guide (dashboards, ratio framework, T4 anchor, all figures)** → [docs/README.md](docs/README.md)
 - **Paper build instructions, submission strategy, and journal priorities** → [paper/README.md](paper/README.md)
 - **Result reproduction and code usage** → [code/README.md](code/README.md)
 
